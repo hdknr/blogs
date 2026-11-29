@@ -110,6 +110,7 @@ X で、この点を指摘する中国語の投稿（[@UPing123zzz](https://x.co
 ## 関連記事
 
 - [AIエージェント時代に再注目される FDE（Forward Deployed Engineer）](/blogs/posts/2026/05/fde-forward-deployed-engineer/)
+- [ソフトウェアエンジニアが FDE（Forward Deployed Engineer）になれない 3 つの壁と 4 段階のスキル](/blogs/posts/2026/11/why-engineers-fail-to-become-fde/)
 - [データ照会チャットボットはデータ分析基盤を作ってから？ツール呼び出し・Text-to-SQL・セマンティックレイヤーの関係と進め方](/blogs/posts/2026/11/data-chatbot-and-data-platform/)
 - [AI エージェントのためのデータ基盤：レイクハウスを土台に「意味・費用・権限・取り消し」を設計する](/blogs/posts/2026/10/ai-agent-data-platform/)
 - [Apache Iceberg 入門：データレイクを「テーブル」にする仕組みと DuckDB との関係](/blogs/posts/2026/10/apache-iceberg-duckdb/)

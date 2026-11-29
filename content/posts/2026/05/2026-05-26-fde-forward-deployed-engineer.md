@@ -96,6 +96,11 @@ AIエージェントの実用化が加速する中で、技術と現場を繋ぐ
 
 自社でAIエージェントの業務活用を検討しているなら、まず「FDEを誰が担うか」を明確にすることがプロジェクト成功の第一歩です。
 
+## 関連記事
+
+- [ソフトウェアエンジニアが FDE（Forward Deployed Engineer）になれない 3 つの壁と 4 段階のスキル](/blogs/posts/2026/11/why-engineers-fail-to-become-fde/) — 従来型のエンジニアが FDE に移行するときの壁を整理した続編
+- [AI エンジニアこそデータエンジニアリングを学ぶべき理由：RAG のデモが本番で崩れるところ](/blogs/posts/2026/11/data-engineering-for-ai-engineers/)
+
 ## 参考
 
 - ソフトバンク ビジネスブログ「[FDE（Forward Deployed Engineer）とは？ AI導入を成功に導く現場主導型エンジニアの役割](https://www.softbank.jp/business/content/blog/202603/what-is-fde)」（2026年3月13日）
