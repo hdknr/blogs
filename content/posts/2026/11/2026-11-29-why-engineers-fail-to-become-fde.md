@@ -161,6 +161,40 @@ FDE にとっての仕様書は、これとは性格が違います。**実装�
 
 LLMOps の具体例として、記事は 2 つを挙げています。1 つは、Arize や Sentry などのツールで、モデル呼び出し・ツール実行・レイテンシのボトルネックをエンドツーエンドでトレースすることです。もう 1 つは、本番で起きる障害（コンテキストの欠落、ツールの誤選択、スキーマの不一致）を分類し、パイプラインを繰り返し改善することです。壁 1 で触れた「観測して制御する」を、本番運用の仕組みとして実装する段階です。LLMOps の土台にある MLOps との関係は「[MLOps 入門](/blogs/posts/2026/11/mlops-intro/)」にまとめています。
 
+### 筆者の補足：トレースとプライバシー
+
+ここは元記事にはない筆者の補足です。LLM アプリのトレースには、プロンプト、回答、ツールに渡した引数や返ってきた結果がそのまま入ります。顧客の名前、問い合わせの内容、社内文書の一部など、**プライバシーに関わる情報や機密情報が含まれることが多い**ということです。エンタープライズの現場では、それを SaaS などのサードパーティのサービスに送ること自体が問題になりがちです。FDE がトレースの仕組みを入れるときは、「何を、どこに送るか」も最初に決めておく必要があります。
+
+元記事が挙げた 2 つのツールについては、次のような選択肢があります。
+
+**Arize の場合**
+
+Arize には、マネージド SaaS の Arize AX のほかに、自社でホストできる Phoenix があります。Phoenix を自社のサーバーで動かせば、トレースは社外に出ません。ライセンスは Elastic License 2.0（ELv2）で、自社で使う範囲なら使用料はかかりません（Phoenix 自体を第三者向けのホスティングサービスとして提供することは禁じられています）。
+
+**Sentry の場合**
+
+1. **本文を送らない設定にする**：ここは **SDK のバージョンで既定の挙動が逆になる**ので注意が必要です。Python SDK 3.x（2026 年 11 月公開）では、OpenAI・Anthropic 連携は**プロンプトや回答を既定で記録します**。止めるには `data_collection` の `gen_ai` キーで、入力と出力の記録を明示的に無効にします。
+
+   ```python
+   sentry_sdk.init(
+       # ...
+       data_collection={
+           "gen_ai": {"inputs": False, "outputs": False},
+       },
+   )
+   ```
+
+   2.x までは逆で、LLM の入出力を個人情報として扱い、`send_default_pii=True` などを指定しない限り本文は送られません。`send_default_pii=True` にした場合も、連携ごとの `include_prompts=False` で除外できます。SDK を 3.x に上げると、何もしなければ本文が送られ始めることになるので、アップグレード時には必ず設定を見直してください。
+
+   本文を送らなくても、スパンの構造、モデル、トークン数などは記録されるので、ボトルネックや障害の把握には足りることが多いです。ただし、例外メッセージや URL などに個人情報が混ざることはあるので、SDK の送信前フック（`before_send` など）で消しておくと安全です。
+2. **社外に出る前に消す**：Sentry の Relay を自社のインフラに置くと、Sentry で設定したマスキングのルールを、データが社外に出る前に適用できます。ただし、この使い方（managed モード）は対象のプランが限られます。
+3. **Sentry 自体をセルフホストする**：公式のセルフホスト版があります。ライセンスは Functional Source License（FSL）で、自社で使うのは自由です。ただし、最低でもメモリ 16GB とスワップ 16GB が必要など構成が重く、運用の負担は大きくなります。
+4. **役割を分ける**：本文が入る LLM のトレースは自社でホストする Phoenix に送り、本文を含まないエラー監視・性能監視は Sentry に任せる。どちらも OpenTelemetry と相性がよいので、こうした分担もしやすくなっています。
+
+社外に出してよいのが「本文以外」なら 1、本文を見たいならトレースだけ自社に置く 4、何であれ社外に出せないなら 3、というのが目安です。なお、Sentry の EU リージョンのようなデータ所在地の選択肢は、保存場所を変えるだけで、第三者にデータを渡すこと自体は変わりません。
+
+設定名やプランの条件は変わることがあるので、導入時には各社の最新のドキュメントを確認してください。
+
 ## 二極化するキャリアと FDE の位置
 
 記事は最後に、エンジニアのキャリアが 2 つの極に分かれつつあると述べます。
@@ -192,3 +226,9 @@ LLMOps の具体例として、記事は 2 つを挙げています。1 つは�
 - [AIエージェント時代に再注目される FDE（Forward Deployed Engineer）— 前線配備型エンジニアという働き方](/blogs/posts/2026/05/fde-forward-deployed-engineer/)
 - [AI エンジニアこそデータエンジニアリングを学ぶべき理由：RAG のデモが本番で崩れるところ](/blogs/posts/2026/11/data-engineering-for-ai-engineers/) — FDE に求められるデータの力
 - [Wiki: FDE（Forward Deployed Engineer）](/blogs/wiki/concepts/fde/)
+- [Arize Phoenix ドキュメント](https://arize.com/docs/phoenix)
+- [Sentry: Anthropic（Python Agent Tracing）](https://docs.sentry.io/platforms/python/agent-tracing/anthropic/)
+- [Sentry: OpenAI（Python Agent Tracing）](https://docs.sentry.io/platforms/python/agent-tracing/openai/)
+- [Sentry: Scrubbing Sensitive Data（Python）](https://docs.sentry.io/platforms/python/data-management/sensitive-data/)
+- [Sentry: Relay](https://docs.sentry.io/product/relay/)
+- [Self-Hosted Sentry](https://develop.sentry.dev/self-hosted/)
