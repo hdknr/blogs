@@ -305,11 +305,11 @@ After drafting the post, open a PR following this procedure.
    # Use the Write tool to write the PR body to $WORKTREE_DIR/pr_body.md
    gh pr create --repo hdknr/blogs --draft --head "$BRANCH_NAME" --title "Add blog: <post-title-in-Japanese>" --body-file "$WORKTREE_DIR/pr_body.md"
    ```
-   **`--draft` is mandatory.** `linkcheck.yml` triggers on `pull_request: [ready_for_review, reopened]`, not on every push. Creating the PR as a draft means the Link check runs **once**, when `/ship` marks it ready — instead of once per intermediate push during review and follow-up edits.
+   **`--draft` is mandatory.** `linkcheck.yml` triggers on `pull_request: [ready_for_review, reopened]`, not on every push. Creating the PR as a draft means the Link check runs **once**, when `/merge-pr` marks it ready — instead of once per intermediate push during review and follow-up edits.
    **Note: do not use `cd "$WORKTREE_DIR" && gh pr create`.** Commands that start with `cd` do not match the `Bash(gh:*)` allowlist pattern and trigger a prompt every time. As long as you pass `--head`, you do not need to be inside the worktree.
    **Note: do not use the `--body "$(cat <<'EOF'...)"` style.** Lines starting with `#` inside the HEREDOC trip a security check ("quoted newline followed by #-prefixed line") and trigger a prompt every time.
 8. Note the PR URL (used when linking back to the source).
-9. **Hand off to `/ship` — do not merge or clean up here.** Tell the user the PR is a draft and that `/ship <PR-number>` will take it through ready → CI → merge → worktree removal → Wiki ingest check. Follow-up edits requested by the user are pushed to the same draft branch; because the PR is still a draft, those pushes do not fire CI.
+9. **Hand off to `/merge-pr` — do not merge or clean up here.** Tell the user the PR is a draft and that `/merge-pr <PR-number>` will take it through ready → CI → merge → worktree removal → Wiki ingest check. Follow-up edits requested by the user are pushed to the same draft branch; because the PR is still a draft, those pushes do not fire CI.
 
 ## Link back to source + 🚀-reaction mark
 
@@ -364,14 +364,14 @@ gh api /repos/{owner}/{repo}/issues/{issue_number}/comments \
 
 > The announcement comment body is written in Japanese — it is user-facing.
 
-## Handing off to `/ship`
+## Handing off to `/merge-pr`
 
 `/blog` ends at "draft PR created, source marked with 🚀". It does **not** mark the PR
 ready, wait for CI, merge, remove the worktree, or run the Wiki ingest check — all of that
-lives in `/ship` (`.claude/skills/ship/SKILL.md`).
+lives in `/merge-pr` (`.claude/skills/merge-pr/SKILL.md`).
 
 1. Send the PR URL to the user and state that it is a **draft**.
-2. Tell them `/ship <PR-number>` runs ready → Link check → merge → worktree removal →
+2. Tell them `/merge-pr <PR-number>` runs ready → Link check → merge → worktree removal →
    Wiki ingest check as one sequence.
 3. If the user asks for follow-up edits, push them to the same branch. The PR is still a
    draft, so those pushes do not fire CI — which is the entire point of the split.
