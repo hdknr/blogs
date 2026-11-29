@@ -169,7 +169,7 @@ LLMOps の具体例として、記事は 2 つを挙げています。1 つは�
 
 **Arize の場合**
 
-Arize には、マネージド SaaS の Arize AX のほかに、自社でホストできる Phoenix があります。Phoenix を自社のサーバーで動かせば、トレースは社外に出ません。ライセンスは Elastic License 2.0（ELv2）で、自社で使う範囲なら使用料はかかりません（Phoenix 自体を第三者向けのホスティングサービスとして提供することは禁じられています）。
+Arize には、マネージド SaaS の Arize AX のほかに、自社でホストできる Phoenix があります。Phoenix を自社のサーバーで動かせば、トレースは社外に出ません。ライセンスは Elastic License 2.0（ELv2）で、自社で使う範囲なら使用料はかかりません（Phoenix 自体を第三者向けのホスティングサービスとして提供することは禁じられています）。Phoenix の動かし方や AX との違いは「[Arize 入門](/blogs/posts/2026/11/arize-phoenix-intro/)」で解説しています。
 
 **Sentry の場合**
 
@@ -226,6 +226,7 @@ Arize には、マネージド SaaS の Arize AX のほかに、自社でホス�
 - [AIエージェント時代に再注目される FDE（Forward Deployed Engineer）— 前線配備型エンジニアという働き方](/blogs/posts/2026/05/fde-forward-deployed-engineer/)
 - [AI エンジニアこそデータエンジニアリングを学ぶべき理由：RAG のデモが本番で崩れるところ](/blogs/posts/2026/11/data-engineering-for-ai-engineers/) — FDE に求められるデータの力
 - [Wiki: FDE（Forward Deployed Engineer）](/blogs/wiki/concepts/fde/)
+- [Arize 入門：Phoenix と AX で LLM アプリの「中身」を見えるようにする](/blogs/posts/2026/11/arize-phoenix-intro/)
 - [Arize Phoenix ドキュメント](https://arize.com/docs/phoenix)
 - [Sentry: Anthropic（Python Agent Tracing）](https://docs.sentry.io/platforms/python/agent-tracing/anthropic/)
 - [Sentry: OpenAI（Python Agent Tracing）](https://docs.sentry.io/platforms/python/agent-tracing/openai/)
