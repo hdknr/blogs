@@ -230,6 +230,36 @@ LLM アプリのトレースと評価を扱うツールは、ほかにも Langfu
 
 どれを選ぶかは、セルフホストが必要か、使っているフレームワークとの相性、ライセンスの条件などで決まります。
 
+## Claude Code Enterprise の監査機能との違い
+
+「AI の動きを記録する」という点では、Claude Code の組織向けプラン（Team / Enterprise）にある監視・監査の機能も似て見えます。どちらも OpenTelemetry を使うのでなおさらです。しかし、見ている対象と答えようとしている問いが違います。
+
+- **Claude Code Enterprise の監査機能**：社員が Claude Code という**既製の道具をどう使ったか**を統制・監査する。誰が、いつ、何をして、いくら使い、ルールを守っていたか
+- **Phoenix**：自分たちが作った **LLM アプリがどう動き、出力の品質はどうか**を観測・評価する
+
+| 観点 | Claude Code Enterprise | Phoenix |
+|------|------------------------|---------|
+| 観測する対象 | 社員が使う Claude Code | 自社で作った LLM アプリ・エージェント |
+| 主な問い | 誰が何をしたか、コスト、ポリシーを守っているか | なぜこの回答になったか、品質は上がったか |
+| 監査ログ | あり（ログイン、メンバーの招待・削除、SSO 設定の変更などをエクスポートできる。Enterprise のみ） | セルフホスト版のドキュメントには見当たらない |
+| 組織全体の活動記録 | Compliance API で管理操作や設定変更などの活動を取得できる（Enterprise と Claude Console 向け） | なし |
+| アクセス管理 | SSO などは Claude の組織設定で管理する | ユーザー認証と、admin / member / viewer の 3 段階のロール（RBAC）がある |
+| ツール利用のポリシーの強制 | managed settings で、使えるツールや MCP サーバー、権限ルールを管理者が強制できる | なし（アプリの動きを強制する仕組みではない） |
+| 利用状況の分析 | ダッシュボード（利用者数、提案の採用率、PR 数など。Team と Enterprise） | 組織向けのダッシュボードはない（トークン数や処理時間はトレースで分かる） |
+| トレース | メトリクスとイベントが中心。トレースはベータ | 中心となる機能 |
+| 評価 | なし | LLM-as-judge、データセット、実験 |
+| プロンプト管理 | なし | バージョン管理、Playground |
+| プロンプトの中身の記録 | 既定では記録しない。環境変数で明示的に有効にする | 記録してスパンごとに表示する |
+
+重なるのは「OpenTelemetry で LLM の呼び出しを記録する」部分だけです。Claude Code は、環境変数 `CLAUDE_CODE_ENABLE_TELEMETRY=1` と OpenTelemetry の送信設定を入れると、トークン数・コスト・ツールの実行結果などを OTLP で好きな送り先に送れます（[Claude Code のモニタリング](https://code.claude.com/docs/en/monitoring-usage)）。ただし、Anthropic のドキュメントには Phoenix に送る手順は載っていません。Phoenix は OpenInference の形式を前提に画面を作っているので、Claude Code のトレースがどこまで読みやすく表示されるかは、筆者は検証できていません。
+
+使い分けは次のとおりです。
+
+- **社員の Claude Code の利用を統制・監査したい**（情報システム部門やコンプライアンスの視点）→ Claude Code Enterprise の監査ログ、Compliance API、managed settings。SIEM（セキュリティログの集約・分析基盤）への連携も想定されている
+- **自社の AI アプリの品質を上げたい**（開発者の視点）→ Phoenix
+
+両方を同時に入れるのが普通で、どちらかがもう一方の代わりになるものではありません。なお、プランによって使える機能が違います。利用状況のダッシュボードは Team と Enterprise で使えますが、監査ログは Enterprise のみと明記されています。Compliance API は Enterprise と Claude Console の顧客向けで、Team プランについての記載はありません。導入前に確認してください。
+
 ## まとめ
 
 - Arize は、LLM アプリや AI エージェントの中身を見えるようにし、品質を評価するためのツールを提供する会社
@@ -237,6 +267,7 @@ LLM アプリのトレースと評価を扱うツールは、ほかにも Langfu
 - **Arize AX** は同じ計装の上に、本番の監視・Signal・サポートを加えたマネージド SaaS。無料プランもある
 - どちらも OpenTelemetry と OpenInference の上に作られているので、計装は共通。計装コードを書き直さずに送り先を切り替えられる
 - Phoenix のライセンスは ELv2。自社利用やセルフホストは無料だが、Phoenix 自体をサービスとして他社に提供することはできない
+- Claude Code Enterprise の監査機能は「社員の道具の使い方」の統制・監査、Phoenix は「自社の AI アプリの品質」の観測・評価で、カバーする範囲が違う
 
 まずは `uvx arize-phoenix serve` で Phoenix を立ち上げ、手元のアプリの LLM 呼び出しを 1 回トレースしてみるのがおすすめです。何が LLM に渡り、何が返ってきているのかが見えるだけで、デバッグのやり方が大きく変わります。
 
@@ -249,3 +280,8 @@ LLM アプリのトレースと評価を扱うツールは、ほかにも Langfu
 - [Arize の料金ページ](https://arize.com/pricing/)
 - [Arize-ai/phoenix（GitHub）](https://github.com/Arize-ai/phoenix)
 - [Arize-ai/openinference（GitHub）](https://github.com/Arize-ai/openinference)
+- [Claude Code: Monitoring](https://code.claude.com/docs/en/monitoring-usage)
+- [Claude Code: Analytics](https://code.claude.com/docs/en/analytics)
+- [Claude Code: Managed settings](https://code.claude.com/docs/en/managed-settings)
+- [Access audit logs（Claude ヘルプセンター）](https://support.claude.com/en/articles/9970975-access-audit-logs)
+- [Compliance API（Claude Platform ドキュメント）](https://platform.claude.com/docs/en/manage-claude/compliance-api)
