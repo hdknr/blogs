@@ -31,6 +31,7 @@ tags: ["キャリア", "AI代替", "アーキテクト", "テックリード", "
 - [AI エージェント設計の階層](/blogs/wiki/concepts/ai-agent-design-layers/)
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/)
 - [AI にリファクタさせるときの完了境界](/blogs/wiki/concepts/ai-refactor-completion-boundary/) — 責任の所在を設計に落とす例
+- [FDE（Forward Deployed Engineer）](/blogs/wiki/concepts/fde/) — AI 時代に価値が増す職種の例
 
 ## ソース記事
 
