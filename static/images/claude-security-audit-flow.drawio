@@ -1,0 +1,101 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="claude-security-audit" name="Claude Security Audit Flow">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="700" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Claude Code によるセキュリティ＆プライバシー監査の流れ" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="240" y="15" width="700" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- 1. Orchestrator -->
+        <mxCell id="claude1" value="&lt;b&gt;① Claude Code&lt;/b&gt;&lt;br&gt;対象を偵察し&lt;br&gt;スキャナを選ぶ&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;言語・IaC・Dockerfile&lt;br&gt;の有無を確認&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="272" width="160" height="110" as="geometry"/>
+        </mxCell>
+
+        <!-- 2. Scanners group -->
+        <mxCell id="scan-group" value="② 決定的なスキャナ（並列実行）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="240" y="70" width="300" height="515" as="geometry"/>
+        </mxCell>
+        <mxCell id="s1" value="&lt;b&gt;シークレット&lt;/b&gt;&lt;br&gt;gitleaks / Betterleaks" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="110" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;依存・コンテナ脆弱性&lt;/b&gt;&lt;br&gt;Trivy (fs / image) / OSV-Scanner" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="185" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;IaC の設定ミス&lt;/b&gt;&lt;br&gt;Checkov / Trivy config" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="260" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;コードの脆弱性 (SAST)&lt;/b&gt;&lt;br&gt;Semgrep" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="335" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;プライバシー&lt;/b&gt;&lt;br&gt;PII の流れ・ログ出力・外部送信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="485" width="240" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5note" value="※ ここは専用ツールが乏しく Claude が読む" style="text;html=1;fontSize=10;align=center;fontColor=#b46504;" vertex="1" parent="1">
+          <mxGeometry x="270" y="545" width="240" height="20" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="s6" value="&lt;b&gt;稼働中のクラウド設定&lt;/b&gt;&lt;br&gt;Prowler（読み取り専用の認証情報）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="270" y="410" width="240" height="55" as="geometry"/>
+        </mxCell>
+
+        <!-- 3. raw output -->
+        <mxCell id="files" value="&lt;b&gt;③ 生の結果はファイルへ&lt;/b&gt;&lt;br&gt;JSON / SARIF&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;.claude/temp/audit/&lt;br&gt;文脈には件数だけ&lt;/font&gt;" style="shape=document;whiteSpace=wrap;html=1;boundedLbl=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="590" y="267" width="170" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- 4. triage -->
+        <mxCell id="claude2" value="&lt;b&gt;④ Claude がトリアージ&lt;/b&gt;&lt;br&gt;重複の統合&lt;br&gt;到達可能性・悪用条件&lt;br&gt;誤検知の判定&lt;br&gt;優先度付け" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="810" y="267" width="170" height="120" as="geometry"/>
+        </mxCell>
+
+        <!-- 5. outputs -->
+        <mxCell id="report" value="&lt;b&gt;⑤ レポート&lt;/b&gt;&lt;br&gt;根拠つきの指摘一覧" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="200" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="human" value="&lt;b&gt;⑥ 人間が判断&lt;/b&gt;&lt;br&gt;鍵の失効・修正 PR&lt;br&gt;のレビュー" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1020" y="380" width="140" height="70" as="geometry"/>
+        </mxCell>
+
+        <!-- edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;" edge="1" parent="1" source="claude1" target="scan-group">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;" edge="1" parent="1" source="scan-group" target="files">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;" edge="1" parent="1" source="files" target="claude2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;" edge="1" parent="1" source="claude2" target="report">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;" edge="1" parent="1" source="report" target="human">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- legend -->
+        <mxCell id="lg1" value="" style="rounded=1;fillColor=#ffe6cc;strokeColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="470" y="620" width="20" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg1t" value="AI（Claude）が判断する工程" style="text;html=1;fontSize=11;align=left;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="496" y="617" width="200" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2" value="" style="rounded=1;fillColor=#dae8fc;strokeColor=#6c8ebf;" vertex="1" parent="1">
+          <mxGeometry x="700" y="620" width="20" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg2t" value="決定的なツールが検出する工程" style="text;html=1;fontSize=11;align=left;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="726" y="617" width="220" height="20" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3" value="" style="rounded=1;fillColor=#d5e8d4;strokeColor=#82b366;" vertex="1" parent="1">
+          <mxGeometry x="940" y="620" width="20" height="14" as="geometry"/>
+        </mxCell>
+        <mxCell id="lg3t" value="成果物と人間の判断" style="text;html=1;fontSize=11;align=left;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="966" y="617" width="160" height="20" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
