@@ -150,7 +150,7 @@ trivy fs --format cyclonedx --output .claude/temp/audit/sbom.cdx.json .
 2026 年 3 月、Trivy はサプライチェーン攻撃の標的になりました。
 
 - **3 月 19 日**: 攻撃者が GitHub Actions の `aquasecurity/trivy-action` のバージョンタグ 77 個のうち 76 個を force-push で書き換え、悪意あるコードを指すようにした（CVE-2026-33634）
-- **影響**: タグで参照していたワークフローは、CI のシークレットを抜き取られる恐れがあった
+- **影響**: タグで参照していたワークフローは、CI のシークレットを抜き取られる恐れがあった（同時期の一連の攻撃は [PyPI の telnyx パッケージ汚染の記事](/blogs/posts/2026/03/telnyx-pypi-supply-chain-attack/) でもまとめています）
 - **3 月 22 日**: Docker Hub にも改ざんされた Trivy のイメージが公開された
 
 コミット SHA で固定していた利用者は、ほぼ影響を受けませんでした（ただしアドバイザリによると、2025 年 4 月より前の古いコミットに固定していた場合は、内部で呼ぶ `setup-trivy` 経由で影響を受けた可能性があります）。
@@ -334,7 +334,7 @@ docker run --rm -v "$(pwd)":/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
 
 ### 2. シークレットを AI の文脈に流し込まない
 
-見落としがちですが重要なポイントです。スキャナの出力にシークレットの値がそのまま含まれていると、**それが Claude の会話ログに入り、モデルの提供元に送信されます**。監査のつもりで、かえって漏洩経路を増やしてしまいます。
+見落としがちですが重要なポイントです。スキャナの出力にシークレットの値がそのまま含まれていると、**それが Claude の会話ログに入り、モデルの提供元に送信されます**。監査のつもりで、かえって漏洩経路を増やしてしまいます。実際に、Claude Code が `.env` を読んでログに出したことが被害の原因になった事例もあります（[Claude Code が .env を読んでログに出した](/blogs/posts/2026/03/101618cbfc2f38b7321f85297a65da72/)）。CI のログにシークレットが出てしまう事故にも注意が必要です（[SOPS 復号後の secrets を GitHub Actions ログに平文露出した話](/blogs/posts/2026/05/sops-github-actions-secrets-leak-postmortem/)）。
 
 - gitleaks には `--redact` を付ける（Trivy のシークレットスキャンは、既定で値をマスクして表示します）
 - `.claude/settings.json` の `permissions.deny` で、`.env` や鍵ファイルの Read を禁止しておく
@@ -400,7 +400,7 @@ Claude が出した「重大な脆弱性」が実は誤読だった、という�
 
 ## プライバシー監査の tips
 
-セキュリティ監査に比べて、プライバシー監査には gitleaks や Trivy のような定番ツールがほとんどありません。個人情報（PII）がどこから入り、どこへ流れ、どこに残るかは、アプリの意味を理解しないと追えないからです。ここは Claude の読解力が活きる領域です。
+セキュリティ監査に比べて、プライバシー監査には gitleaks や Trivy のような定番ツールがほとんどありません。個人情報（PII）がどこから入り、どこへ流れ、どこに残るかは、アプリの意味を理解しないと追えないからです。ここは Claude の読解力が活きる領域です。AI に丸投げした開発が医療データの流出を招いた事例もあります（[バイブコーディングの怖い話](/blogs/posts/2026/04/vibe-coding-security-risk/)、[バイブコーディングの落とし穴](/blogs/posts/2026/05/vibecoding-security-checklist/)）。
 
 ### Claude に確認させるとよい観点
 
@@ -437,7 +437,7 @@ Claude が出した「重大な脆弱性」が実は誤読だった、という�
 - **CI** で Trivy・Checkov を走らせ、SARIF を GitHub の Code Scanning にアップロードする（Actions は SHA で固定）
 - **Prowler** を定期実行し、IaC の外で起きた設定の変化を拾う
 - **ZAP** のベースラインスキャンをステージングへのデプロイ後に走らせ、アクティブスキャンはリリース前などに計画して実行する
-- **差分のレビュー**には Claude Code 組み込みの `/security-review` コマンドや、GitHub Action の [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) を使い、PR ごとに AI の目を通す
+- **差分のレビュー**には Claude Code 組み込みの `/security-review` コマンドや、GitHub Action の [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) を使い、PR ごとに AI の目を通す（人間の必須レビューを AI と自動チェックで置き換える考え方は [必須コードレビューをやめるなら、品質は何で担保するのか](/blogs/posts/2026/10/replacing-mandatory-code-review/) を参照）
 - 監査の手順（依頼文・保存先・レポートの形式）を **スキル**として保存し、次回は同じ品質で再実行できるようにする
 
 ## まとめ
