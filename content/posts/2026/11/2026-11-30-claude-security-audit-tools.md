@@ -27,6 +27,7 @@ Claude が実際に使ったものに加え、本文で触れる関連ツール�
 | Trivy | 総合スキャナ | 依存パッケージ・コンテナイメージの脆弱性、IaC の設定ミス、シークレット、ライセンス | Aqua Security |
 | Checkov | IaC スキャナ | Terraform・CloudFormation・Kubernetes などの設定ミス | Palo Alto Networks（旧 Bridgecrew） |
 | Prowler | クラウド診断（CSPM） | 稼働中の AWS・Azure・GCP などのアカウントの設定ミス、コンプライアンス違反 | Prowler |
+| ZAP | DAST | 動いている Web アプリの SQL インジェクション・XSS・ヘッダの不備など | OSS（Checkmarx が支援） |
 | Semgrep | SAST | ソースコードのパターンから見つかる脆弱性（SQL インジェクション等） | Semgrep |
 | OSV-Scanner | SCA | 依存パッケージの既知脆弱性（OSV データベース） | Google |
 
@@ -36,6 +37,7 @@ Claude が実際に使ったものに加え、本文で触れる関連ツール�
 |---|---|
 | 決定的（なツール） | 同じ入力なら毎回同じ結果を返すこと。LLM の出力が実行ごとに変わりうるのと対照的 |
 | SAST | Static Application Security Testing。ソースコードを実行せずに解析して脆弱性を探す手法 |
+| DAST | Dynamic Application Security Testing。動いているアプリに外から HTTP リクエストを送って脆弱性を探す手法 |
 | SCA | Software Composition Analysis。利用しているサードパーティのパッケージの既知脆弱性やライセンスを調べる手法 |
 | IaC | Infrastructure as Code。Terraform などでインフラ構成をコードとして管理すること |
 | CSPM | Cloud Security Posture Management。稼働中のクラウド環境の設定を API で調べ、設定ミスを見つけること |
@@ -255,6 +257,53 @@ Azure なら `prowler azure`、Google Cloud なら `prowler gcp` のように、
 
 Prowler を使うと、Claude に**本物のクラウドアカウントへの入口**を渡すことになります。AWS なら、AWS 管理ポリシーの `SecurityAudit` と `ViewOnlyAccess` を付けた読み取り専用のロールを用意し（一部のチェックには、Prowler が配布している追加の読み取り専用ポリシーも必要です）、短時間で失効する一時的な認証情報（AWS SSO など）で実行します。管理者権限のプロファイルが使える端末で、Claude に「Prowler で診断して」と頼むのは避けましょう。診断のついでに Claude が「修正」まで始めると、本番環境が変わってしまいます。
 
+## ZAP — 動いている Web アプリへの動的スキャン
+
+### ZAP は何をするツールか
+
+ZAP（Zed Attack Proxy）は、OSS の Web アプリ脆弱性スキャナです。2024 年からは Checkmarx が開発を支援しています。ここまでのツールがコードや設定を「読む」静的な検査だったのに対し、ZAP は**動いているアプリに実際に HTTP リクエストを送って**調べる DAST です。コードを読むだけでは分かりにくい、フレームワークの設定やリバースプロキシを含めた「実際の振る舞い」を確かめられます。
+
+ZAP のスキャンには、性質のまったく違う 2 種類があります。
+
+| | パッシブスキャン | アクティブスキャン |
+|---|---|---|
+| やること | 通過する通信を**眺めるだけ** | 対象に**攻撃リクエストを実際に送る** |
+| 見つかるもの | セキュリティヘッダの欠落、Cookie の属性の不備、情報が漏れやすいレスポンスなど | SQL インジェクション、XSS、パストラバーサル、コマンドインジェクションなど |
+| 対象への影響 | ほぼなし | **データの書き換え・削除、高負荷、アカウントのロックが起こりうる** |
+| 所要時間 | 短い | 長い（数十分〜数時間） |
+
+アクティブスキャンでは、まず Spider（リンクをたどるクローラ）で URL とパラメータを集めます。次に、そのひとつひとつに `' OR 1=1--` や `<script>` のような攻撃用の値を入れてリクエストを送ります。返ってきたレスポンス（エラーメッセージ、入力がそのまま返ってくるか、応答時間の差など）から、脆弱性の有無を判定します。
+
+### ZAP の基本的な使い方
+
+公式の Docker イメージに、用途別のスクリプトが入っています。
+
+```bash
+# パッシブのみ（ベースラインスキャン）。短時間で終わり、CI に組み込みやすい
+docker run --rm -v "$(pwd)":/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+  zap-baseline.py -t https://staging.example.com -r baseline.html
+
+# アクティブスキャンを含むフルスキャン
+docker run --rm -v "$(pwd)":/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+  zap-full-scan.py -t https://staging.example.com -r full.html
+
+# OpenAPI の定義をもとに API をスキャン（アクティブスキャンを含む）
+docker run --rm -v "$(pwd)":/zap/wrk ghcr.io/zaproxy/zaproxy:stable \
+  zap-api-scan.py -t https://staging.example.com/openapi.json -f openapi -r api.html
+```
+
+パッシブスキャンだけで済むのは `zap-baseline.py` です。`zap-full-scan.py` と `zap-api-scan.py` は攻撃リクエストを送るので、次に述べる注意がそのまま当てはまります。
+
+ログインが必要な画面を調べるには、認証の設定が必要です。設定がないと、ログイン画面の手前しか調べられません。
+
+### アクティブスキャンは「攻撃」である
+
+アクティブスキャンは、名前こそスキャンですが、やっていることは攻撃そのものです。
+
+- **許可を得た対象にだけ実行する。** 管理者の許可なく他人のサイトに実行すると、不正アクセス禁止法などに触れるおそれがあります
+- **本番環境には向けない。** フォームが大量に送信され、テストデータが作られたり、削除ボタンが押されたりします。使い捨てできるステージング環境で実行します
+- **Claude に任せるときは対象を明示する。** 依頼文で「対象はステージングの URL だけ」「アクティブスキャンは明示的に許可したときだけ」と決めておきます（tip 1 を参照）
+
 ## その他のスキャナ — Semgrep・OSV-Scanner・言語別の監査コマンド
 
 - **Semgrep** — `semgrep scan --config auto` で、言語を自動判定してルールを当てる SAST です。SQL インジェクション・XSS・危険な関数の呼び出しなど、**コードのパターン**として現れる脆弱性を見つけます。
@@ -275,6 +324,7 @@ Prowler を使うと、Claude に**本物のクラウドアカウントへの入
 
 - 対象: このリポジトリのみ。本番環境や外部の URL にはアクセスしない
   （クラウドを診断する場合は、読み取り専用のプロファイル audit だけを使う）
+  （ZAP はパッシブスキャンのみ。アクティブスキャンは staging.example.com に対して、許可したときだけ）
 - 監査中はコードもクラウドの設定も変更しない。結果のレポートまで
 - スキャナの生の出力は .claude/temp/audit/ に保存し、会話には件数と要点だけ出す
 - シークレットの値そのものは会話に出さない（gitleaks は --redact を付ける）
@@ -386,6 +436,7 @@ Claude が出した「重大な脆弱性」が実は誤読だった、という�
 - **pre-commit** に gitleaks を入れ、シークレットのコミットを止める
 - **CI** で Trivy・Checkov を走らせ、SARIF を GitHub の Code Scanning にアップロードする（Actions は SHA で固定）
 - **Prowler** を定期実行し、IaC の外で起きた設定の変化を拾う
+- **ZAP** のベースラインスキャンをステージングへのデプロイ後に走らせ、アクティブスキャンはリリース前などに計画して実行する
 - **差分のレビュー**には Claude Code 組み込みの `/security-review` コマンドや、GitHub Action の [anthropics/claude-code-security-review](https://github.com/anthropics/claude-code-security-review) を使い、PR ごとに AI の目を通す
 - 監査の手順（依頼文・保存先・レポートの形式）を **スキル**として保存し、次回は同じ品質で再実行できるようにする
 
@@ -393,6 +444,7 @@ Claude が出した「重大な脆弱性」が実は誤読だった、という�
 
 - Claude に監査を頼むと、gitleaks（シークレット）、Trivy（依存・コンテナ・IaC）、Checkov（IaC）、Semgrep（コード）などの決定的なスキャナを組み合わせて使う
 - 網羅的な検出はツール、トリアージは AI という分担が効率的
+- ZAP は動いている Web アプリを外から調べる。アクティブスキャンは攻撃そのものなので、許可を得たステージング環境だけに向ける
 - Prowler は稼働中のクラウドを診断し、コードと実環境のずれまで拾える。ただし認証情報は読み取り専用に限る
 - スキャナ自身もサプライチェーン攻撃の標的になる。2026 年 3 月の Trivy の事件を教訓に、Actions は SHA で固定し、インストール元を確認する
 - シークレットの値を AI の文脈に流さない（`--redact`、`permissions.deny`）
@@ -408,6 +460,7 @@ Claude が出した「重大な脆弱性」が実は誤読だった、という�
 - [Trivy サプライチェーン攻撃のアドバイザリ GHSA-69fq-xp46-6x23](https://github.com/aquasecurity/trivy/security/advisories/GHSA-69fq-xp46-6x23)
 - [Checkov (GitHub)](https://github.com/bridgecrewio/checkov)
 - [Prowler (GitHub)](https://github.com/prowler-cloud/prowler)
+- [ZAP (GitHub)](https://github.com/zaproxy/zaproxy)
 - [Semgrep (GitHub)](https://github.com/semgrep/semgrep)
 - [OSV-Scanner (GitHub)](https://github.com/google/osv-scanner)
 - [anthropics/claude-code-security-review (GitHub)](https://github.com/anthropics/claude-code-security-review)
