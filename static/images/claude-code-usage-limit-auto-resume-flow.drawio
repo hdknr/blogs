@@ -19,7 +19,7 @@
         <mxCell id="five" value="【5 時間枠】&lt;br&gt;リセット時刻 + 数分まで待機&lt;br&gt;（取れなければ固定時間）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="220" y="310" width="170" height="80" as="geometry" />
         </mxCell>
-        <mxCell id="weekly" value="【週次上限】&lt;br&gt;リトライを止めて&lt;br&gt;Slack などに通知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+        <mxCell id="weekly" value="【週次上限】&lt;br&gt;API キーがあれば&lt;br&gt;切り替えて続行&lt;br&gt;なければ止めて通知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
           <mxGeometry x="410" y="310" width="170" height="80" as="geometry" />
         </mxCell>
         <mxCell id="fatal" value="【認証・致命的エラー】&lt;br&gt;即停止して通知" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
