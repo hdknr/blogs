@@ -1,7 +1,7 @@
 ---
 title: "Claude Platform on AWS が GA — Amazon Bedrock との違いと day-one でフル機能を使える理由"
 date: 2026-05-13
-lastmod: 2026-05-13
+lastmod: 2026-12-06
 slug: "claude-platform-on-aws-ga"
 draft: false
 description: "Anthropic が 2026 年 5 月 11 日に GA した Claude Platform on AWS を Amazon Bedrock と比較。day-one で使える Managed Agents・Skills・MCP connector、既存 AWS コミットメントの消化など、AWS 顧客が選び分けるための判断材料をまとめる。"
@@ -26,18 +26,20 @@ Claude Platform on AWS は、**ネイティブ Claude API と完全に同じ機�
 
 ## Claude Platform on AWS と Amazon Bedrock の違い
 
-両者は競合ではなく、**運営主体とデータ処理境界が異なる別オプション**として並列に提供される。
+両者は競合ではなく、**運営主体とデータ処理者が異なる別オプション**として並列に提供される。
 
 | 観点 | Claude Platform on AWS | Claude on Amazon Bedrock |
 | --- | --- | --- |
 | 運営主体 | Anthropic | AWS |
-| データ処理 | AWS の信頼境界（バウンダリ）外 | AWS の信頼境界内 |
+| 推論データの処理者 | Anthropic（処理・保存には AWS のインフラを使う。2026-09-18 より前に作成したワークスペースは AWS の外の可能性あり） | AWS |
 | ネイティブ API 機能 | フル（day-one） | サブセット |
 | 認証 | AWS IAM | AWS IAM |
 | 請求 | AWS 単一請求書（既存コミットメント消化可） | AWS 単一請求書 |
-| 向いている用途 | 最新機能を最速で使いたい場合 | AWS 内でのデータ処理が必須の場合 |
+| 向いている用途 | 最新機能を最速で使いたい場合 | AWS を唯一のデータ処理者にする必要がある場合（FedRAMP High など） |
 
-つまり、**「データ処理を AWS 内に閉じ込める要件があるか」** が選び分けの軸になる。要件がなければ Claude Platform on AWS のほうが機能面で有利、要件があれば引き続き Bedrock という整理だ。関連: [Claude Managed Agents の公式ローンチ](/blogs/posts/2026/04/claude-managed-agents/) も Bedrock ではなくこのプラットフォームの中核機能として整理されている。
+> **2026-12-06 追記:** GA 時点ではこの表で「Claude Platform on AWS のデータ処理は AWS の信頼境界外」としていたが、その後変わった。公式ドキュメントによると、Anthropic は API リクエストの処理・推論・ワークスペースの内容の保存に AWS のインフラを使う。AWS の外で処理・保存される可能性があるのは、2026 年 9 月 18 日（UTC）より前に作成したワークスペースだけだ。一方で、運営しているのは Anthropic で、推論データの処理者も Anthropic のままである。FedRAMP High が必要な場合や、AWS を唯一のデータ処理者にする必要がある場合は、引き続き Bedrock を使うよう案内されている（出典: [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)）。
+
+つまり、**「AWS を唯一のデータ処理者にする要件があるか」** が選び分けの軸になる。要件がなければ Claude Platform on AWS のほうが機能面で有利、要件があれば引き続き Bedrock という整理だ。関連: [Claude Managed Agents の公式ローンチ](/blogs/posts/2026/04/claude-managed-agents/) も Bedrock ではなくこのプラットフォームの中核機能として整理されている。
 
 ## day-one アクセスで使える Claude ネイティブ API 機能一覧
 
@@ -91,7 +93,7 @@ Anthropic は導入前に押さえておくべき点も明示している。
 
 新規に AWS 上で Claude を採用する場合、選択は次の問いに集約される。
 
-1. **データ処理を AWS の信頼境界内に閉じ込める法令・契約上の要件があるか？**
+1. **AWS を唯一のデータ処理者にする法令・契約上の要件（FedRAMP High など）があるか？**
    - **YES** → Claude on Amazon Bedrock
    - **NO** → Claude Platform on AWS
 2. **ネイティブ API のベータや最新機能を day-one で使いたいか？**
@@ -478,7 +480,7 @@ Claude Platform on AWS では、トークン課金を **CCU** という単位に
 | `global`（デフォルト） | 1.0x | 全世界の Anthropic データセンターを使用 |
 | `us` | **1.1x** | 米国内データセンターに固定 |
 
-リクエスト単位で指定でき、Opus 4.6 / Sonnet 4.6 以降でのみサポートされる（Opus 4.5 / Sonnet 4.5 / Haiku 4.5 で `inference_geo` を渡すと 400 エラー）。Workspace レベルの強制設定（`default_inference_geo`、`allowed_inference_geos`）は Claude Platform on AWS では使えないため、アプリケーション側で必ず指定する運用が必要。
+リクエスト単位で指定でき、Opus 4.6 / Sonnet 4.6 以降でのみサポートされる（Opus 4.5 / Sonnet 4.5 / Haiku 4.5 で `inference_geo` を渡すと 400 エラー）。Workspace レベルの設定（`default_inference_geo`、`allowed_inference_geos`）も Claude Platform on AWS で使えるので、ワークスペースの既定値や許可リストで推論の場所を強制できる。リクエストで `inference_geo` を省略すると、ワークスペースの `default_inference_geo` が、それもなければ `global` が使われる（2026-12-06 追記: 公開時は「Workspace レベルの設定は使えない」としていたが、現在の公式ドキュメントでは使える）。
 
 ### コスト削減の主要レバー
 
