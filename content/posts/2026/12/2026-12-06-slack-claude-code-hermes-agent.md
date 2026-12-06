@@ -39,7 +39,7 @@ Hermes Agent が Slack の窓口と司令塔になり、実際の作業を Claud
 | Hermes Agent | Slack などのチャットとつながる、オープンソース（MIT ライセンス）の AI エージェント。記憶やスキルを蓄えながら働く |
 | スキル | AI に特定の仕事のやり方を教える手順書。Hermes には Claude Code に作業を任せる `claude-code` スキルが同梱されている |
 | AI モデル | AI エージェントの「頭脳」。Hermes 自身も、Claude Code とは別に頭脳となるモデルを必要とする |
-| API キー / Nous Portal | AI モデルを使うための契約。API キーは各社のモデルを使った分だけ支払う方式、Nous Portal は Nous Research のサブスクリプション（定額契約）でまとめて使う方式 |
+| API キー / Nous Portal | AI モデルを使うための契約。API キーはモデルの提供会社（OpenAI や Anthropic など）に使った分だけ支払う方式、Nous Portal は Nous Research のサブスクリプション（定額契約）でまとめて使う方式。Hermes Agent 本体は無料 |
 | リポジトリ | プログラムや文書を、変更の履歴ごと保管する場所（GitHub など） |
 
 **Slack 側の用語**
@@ -234,22 +234,33 @@ Slack に書かれた文章は、そのまま AI への指示になります。�
 
 ### 料金と規約
 
-この構成では、料金が 2 か所でかかります。
+Hermes Agent 本体はオープンソースなので無料です。料金がかかるのは、次の 2 か所です。
 
-- **Hermes Agent の AI モデル**: API キーなら使った分だけの従量課金。Nous Portal ならサブスクリプション（定額契約）
+- **Hermes が使う AI モデル**: API キーなら、モデルの提供会社（OpenAI や Anthropic など）に使った分だけ支払う。Nous Portal なら、Nous Research にサブスクリプション（定額契約）の料金を支払う
 - **Claude Code**: ログインに使うアカウントの料金
 
 Claude Code の Pro / Max プランは、個人による通常の利用を前提にした定額プランです。Pro / Max でログインしたまま常時稼働のボットにして、複数のメンバーからの依頼を受けさせる。これは規約の想定から外れるおそれがあります。チームで使うなら、Claude Code には API キーでログインする（`claude auth login --console`）か、Team / Enterprise の契約内容を確認したうえで使いましょう。運用を始める前に、最新の利用規約と Claude Code のドキュメントの「[Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)」を確認してください。
 
-## Claude Tag・自前ボットとの比較
+## Claude Tag・Claude Code Channels・自前ボットとの比較
 
 | 選択肢 | 導入の手間 | 向いているケース |
 |---|---|---|
 | Hermes Agent（本記事） | 中（ターミナル操作あり、コードは不要） | 非エンジニア中心のチームで、Slack から Claude Code に仕事を頼みたい |
 | 自前ボット（`@slack/bolt` + `claude -p`） | 大（コードを書いて保守する） | エンジニアがいて、挙動を細かく作り込みたい |
 | [Claude Tag](/blogs/posts/2026/06/claude-tag-slack-team-member/) | 小（Anthropic が提供） | Team / Enterprise 契約がある組織。Pro / Max の個人契約では使えない |
+| Claude Code Channels | 大（Slack では連携部品の自作が必要。2026 年 12 月時点） | Telegram・Discord・iMessage から、手元で動かしている Claude Code に話しかけたい |
 
 Hermes Agent そのものについては、[Hermes Agent を Telegram で 24 時間運用する記事](/blogs/posts/2026/04/hermes-agent-telegram-personal-ai/)でも紹介しています。
+
+### Claude Code Channels との違い（Slack は公式非対応）
+
+Slack で使うなら、現時点では Claude Code Channels より本記事の Hermes 構成のほうが手軽です。
+
+Claude Code Channels は、PC で動かしている Claude Code に、スマホなどのチャットアプリから話しかけられる公式機能です。2026 年 12 月時点ではリサーチプレビュー（試験提供中の機能）です。詳しくは [Claude Code Channels の概要とセットアップ](/blogs/posts/2026/03/claude-code-channels/)で紹介しています。
+
+公式の連携部品（プラグイン）が用意されているのは Telegram・Discord・iMessage で、Slack には対応していません。また、プレビュー中は承認済みのプラグインしか使えません。Slack で使うには、エンジニアがプラグインを自作したうえで、テスト用の特別な起動方法で読み込むか、Team / Enterprise の管理者に承認してもらう必要があります。
+
+本記事の構成は Channels を使いません。Slack とのやりとりは Hermes のゲートウェイが受け持つので、Claude Code 側が Slack に対応している必要がないのです。Claude Code は、前述の `claude -p` の形で依頼のたびに呼び出されます。
 
 ## まとめ
 
