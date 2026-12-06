@@ -39,7 +39,7 @@ Hermes Agent が Slack の窓口と司令塔になり、実際の作業を Claud
 | Hermes Agent | Slack などのチャットとつながる、オープンソース（MIT ライセンス）の AI エージェント。記憶やスキルを蓄えながら働く |
 | スキル | AI に特定の仕事のやり方を教える手順書。Hermes には Claude Code に作業を任せる `claude-code` スキルが同梱されている |
 | AI モデル | AI エージェントの「頭脳」。Hermes 自身も、Claude Code とは別に頭脳となるモデルを必要とする |
-| API キー / Nous Portal | AI モデルを使うための契約。API キーは各社のモデルを使った分だけ支払う方式、Nous Portal は Nous Research のサブスクリプション（定額契約）でまとめて使う方式 |
+| API キー / Nous Portal | AI モデルを使うための契約。API キーはモデルの提供会社（OpenAI や Anthropic など）に使った分だけ支払う方式、Nous Portal は Nous Research のサブスクリプション（定額契約）でまとめて使う方式。Hermes Agent 本体は無料 |
 | リポジトリ | プログラムや文書を、変更の履歴ごと保管する場所（GitHub など） |
 
 **Slack 側の用語**
@@ -234,9 +234,9 @@ Slack に書かれた文章は、そのまま AI への指示になります。�
 
 ### 料金と規約
 
-この構成では、料金が 2 か所でかかります。
+Hermes Agent 本体はオープンソースなので無料です。料金がかかるのは、次の 2 か所です。
 
-- **Hermes Agent の AI モデル**: API キーなら使った分だけの従量課金。Nous Portal ならサブスクリプション（定額契約）
+- **Hermes が使う AI モデル**: API キーなら、モデルの提供会社（OpenAI や Anthropic など）に使った分だけ支払う。Nous Portal なら、Nous Research にサブスクリプション（定額契約）の料金を支払う
 - **Claude Code**: ログインに使うアカウントの料金
 
 Claude Code の Pro / Max プランは、個人による通常の利用を前提にした定額プランです。Pro / Max でログインしたまま常時稼働のボットにして、複数のメンバーからの依頼を受けさせる。これは規約の想定から外れるおそれがあります。チームで使うなら、Claude Code には API キーでログインする（`claude auth login --console`）か、Team / Enterprise の契約内容を確認したうえで使いましょう。運用を始める前に、最新の利用規約と Claude Code のドキュメントの「[Legal and compliance](https://code.claude.com/docs/en/legal-and-compliance)」を確認してください。
