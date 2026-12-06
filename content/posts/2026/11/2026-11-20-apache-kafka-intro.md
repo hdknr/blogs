@@ -338,6 +338,7 @@ Redis Streams を使った配信基盤の事例は、[Redis Pub/Sub から Strea
 - [RDS の Blue/Green 切替で DMS が静かに死んだ話 — 18日間気付かなかった監視の三重の穴](/blogs/posts/2026/08/rds-blue-green-dms-cdc-incident/)
 - [Redis Pub/Sub から Streams への移行で帯域 99% 削減 --- 同時接続 30 万超チャットの実践記録](/blogs/posts/2026/03/92ce5b95cd28ffb9ca25100b1991d6d3/)
 - [Iceberg と DuckLake の先へ：2026 年に注目したいレイクハウスの技術とプロダクト](/blogs/posts/2026/10/lakehouse-ecosystem-2026/)
+- [イベント駆動アーキテクチャ（EDA）の基本 — 設計・パターン・運用の 3 つの領域](/blogs/posts/2026/12/event-driven-architecture-fundamentals/)
 - [wiki: RAG (Retrieval-Augmented Generation)](/blogs/wiki/concepts/rag/)
 - [wiki: Redis](/blogs/wiki/tools/redis/)
 
