@@ -1,7 +1,7 @@
 ---
 title: "AWS Context が一般提供開始 — 業務知識をコンテキストグラフにして MCP でエージェントに渡す"
 date: 2026-12-04
-lastmod: 2026-12-04
+lastmod: 2026-12-06
 slug: "aws-context-ga"
 draft: false
 source_url: "https://github.com/hdknr/blogs/issues/694#issuecomment-7405275662"
@@ -26,6 +26,8 @@ tags: ["aws", "mcp", "AIエージェント", "セマンティックレイヤー"
 | AWS Quick / AWS Strands | AWS のエージェント製品。Quick はナレッジソースとして AWS Context を使い、Strands とも連携する |
 | Claude Code / Kiro | MCP クライアントとして AWS Context の MCP サーバーに接続できるコーディングエージェント |
 | mcp-proxy-for-aws | リモートの AWS MCP サーバーへのリクエストを AWS 認証情報で署名するローカルプロキシ |
+| Claude Platform on AWS | Anthropic が運営し、AWS の IAM 認証と請求で Claude API を使える経路。MCP connector や Managed Agents も使える |
+| AgentCore Gateway | Bedrock AgentCore の機能。API や MCP サーバーをまとめて 1 つの MCP サーバーとして公開し、受け口と送信先の認証を中継する |
 
 ### 用語
 
@@ -152,6 +154,65 @@ Kiro などほかの MCP クライアントでは、同じ内容を JSON で設�
 
 `Resource` を個別の ID にしておけば、「経理エージェントは会計の Agent Context だけ」といった分離ができます（`ac-*` と書くとアカウント内のすべての Agent Context が対象になります）。Data query ツールで SQL を実行させるなら、`context:ExecuteSql` も別途必要です。
 
+## Claude Platform on AWS から AWS Context を使う
+
+Claude Code はローカルで `mcp-proxy-for-aws` を動かせるので、そのまま AWS Context につながります。では、アプリやエージェントから Claude Platform on AWS の Claude に AWS Context を直接渡せるでしょうか。
+
+### 直接はつなげない理由
+
+Claude Platform on AWS では、Claude API の **MCP connector**（beta）と **Managed Agents**（beta）が使えます。リモートの MCP サーバーに Claude からつなぐ仕組み自体はあります。
+
+問題は認証方式の違いです。
+
+- **AWS Context 側**: MCP エンドポイントは **AWS SigV4 署名**を求める。Claude Code の設定で `mcp-proxy-for-aws` を挟んでいるのは、この署名をローカルで付けるため
+- **Claude 側**: MCP connector の認証はベアラートークン（`authorization_token`）だけで、Managed Agents の vault も `mcp_oauth` と `static_bearer` だけ。どちらも SigV4 の署名は作れない
+- Claude Platform on AWS を呼ぶときの IAM 認証は Claude を呼ぶためのもので、MCP サーバーへの接続には引き継がれない
+
+そのため、間に自分のコードかゲートウェイを置くことになります。
+
+| 構成 | 内容 | 向いている場面 |
+|---|---|---|
+| アプリ側で呼ぶ | AWS 上のアプリが IAM ロールで AWS Context を呼び、結果をツールの実行結果として Claude に渡す | ユーザーごとの権限を効かせたいとき（いちばん確実） |
+| AgentCore Gateway で中継 | Gateway がベアラートークンを受け、SigV4 で署名し直して AWS Context に送る | MCP connector や Managed Agents からそのまま使いたいとき |
+| Managed Agents のセルフホスト環境 | ツールを自分の AWS 環境で実行し、そこから IAM で呼ぶ | エージェントの実行環境ごと自社に置きたいとき |
+
+### AgentCore Gateway で中継する
+
+![Anthropic のクラウドにある Claude Platform on AWS の MCP connector や Managed Agents が、ベアラートークンで自分の AWS アカウントの AgentCore Gateway に接続する。Gateway は IdP（Cognito など）が発行した JWT を検証し、service に context-mcp を指定した IAM（SigV4）署名で AWS Context の MCP エンドポイントへ中継する。AWS Context は Gateway のロールの権限で応答する構成図](/blogs/images/aws-context-ga-claude-platform-gateway.png)
+
+AgentCore Gateway は MCP サーバーを「ターゲット」として登録でき、ターゲットへの送信を **IAM（SigV4）で署名**できます。署名に使うサービス名も指定できます（`service` は必須）。Claude からの受け口は **OAuth（JWT）** で認証できるので、ベアラートークンしか送れない MCP connector とも噛み合います。コードはほぼ書かず、設定だけで組める構成です。
+
+ターゲットの認証設定は次の形です。
+
+```json
+{
+  "credentialProviderType": "GATEWAY_IAM_ROLE",
+  "credentialProvider": {
+    "iamCredentialProvider": {
+      "service": "context-mcp",
+      "region": "us-east-1"
+    }
+  }
+}
+```
+
+`context-mcp` は、AWS Context のドキュメントが `mcp-proxy-for-aws` に渡しているサービス名です。Gateway のドキュメントは「ターゲット側が SigV4 を検証できるサービスであること」を条件にしており、対応先の例に AWS Context は挙がっていません。この組み合わせは公式に案内された構成ではないので、まず動くかを確かめるところから始めます。既定の同期モードでは、Gateway はターゲットの登録時に `tools/list` を呼ぶため、つながるかどうかは登録の時点で分かります。
+
+### 設計で悩むところ
+
+設定よりも、次の点の判断が難しいところです。
+
+1. **ユーザーごとの権限が効かなくなる**: Gateway は自分のサービスロールで AWS Context を呼ぶ。誰が質問しても AWS Context から見えるのは Gateway のロールの権限なので、「問い合わせたユーザーの権限で絞る」という AWS Context の強みが失われる。Agent Context を用途ごとに分け、Gateway も分けて、ロールで見える範囲を絞ることになる
+2. **受け口のトークンの管理**: JWT を発行する IdP（Cognito など）が要る。Messages API の MCP connector はリクエストごとに `authorization_token` を渡すだけなので、期限切れ前の取り直しはアプリ側で持つ。Managed Agents の vault で自動更新されるのは、リフレッシュトークンを持つ `mcp_oauth` だけ
+3. **公開エンドポイントになる**: Anthropic のクラウドからつなぐため、Gateway はインターネットから届く必要がある。Gateway は「認証なし」も選べるが、これは開発・テスト用で、本番では受け口の認証を必ず設定する
+4. **タイムアウト**: AWS Context の Agentic retrieval は時間がかかることがあり、ドキュメントは MCP クライアント側のタイムアウトを延ばす設定を勧めている。Gateway と MCP connector の上限時間は事前に確かめておく
+
+Lambda などで「トークンを検証して SigV4 で署名し直す」プロキシを自作することもできます。ただし MCP のストリーミング（Streamable HTTP）を正しく中継する必要があり、Gateway より作り込みが大きくなります。
+
+動作確認までなら、Gateway の作成・IdP の設定・ターゲットの登録で半日から 1 日ほどが目安です。本番で使えるかは 1 の権限設計で決まります。ユーザーごとの権限が必要なら、アプリ側が利用者の権限で AWS Context を呼ぶ構成のほうが素直です。
+
+なお、Claude Platform on AWS は Anthropic が運営しており、AWS が推論基盤を運営する Amazon Bedrock とは別物です。データ処理者は Anthropic で、Anthropic のデータ利用条件が適用されます。処理と保存には AWS のインフラが使われますが、2026 年 9 月 18 日より前に作成したワークスペースは AWS の外で処理・保存される可能性があります。AWS Context から取り出した社内の知識が Anthropic 側に渡ることを社内のルールが許すか、確認しておきましょう。AWS が運営するサービスの中で閉じる必要があるなら、Amazon Bedrock と AgentCore の組み合わせを選ぶことになります。
+
 ## AWS Context の対応リージョンと料金
 
 GA リージョンは **米国東部（バージニア北部）・米国西部（オレゴン）・欧州（アイルランド）** の 3 つで、執筆時点では東京リージョンは含まれていません。
@@ -183,6 +244,7 @@ RAG（検索拡張生成。文書を検索して回答の根拠にする手法�
 - 変更は changeset として提案され、キュレーションポリシーと評価シナリオで品質を統制する
 - アクセスはユーザー権限に従い、回答には出典が付く
 - Claude Code や Kiro からは `mcp-proxy-for-aws` 経由で接続できる
+- Claude Platform on AWS の MCP connector からは SigV4 で署名できないため、AgentCore Gateway などの中継が要る。その場合はユーザーごとの権限が効かなくなる
 - GA は米国 2 リージョンと欧州（アイルランド）。AWS データサービスのグラフ作成・保存は無料で、エージェント操作は従量課金
 
 オントロジーやフィードバックループ、Databricks / Snowflake 連携はまだプレビューなので、本番導入では GA 機能の範囲を確認してから進めるのがよさそうです。
@@ -194,3 +256,7 @@ RAG（検索拡張生成。文書を検索して回答の根拠にする手法�
 - [AWS Context is now generally available（What's New）](https://aws.amazon.com/about-aws/whats-new/2026/12/aws-context-is-now-generally-available/)
 - [AWS Context ドキュメント](https://docs.aws.amazon.com/context/)
 - [AWS Context 料金](https://aws.amazon.com/data/context/pricing/)
+- [AgentCore Gateway: MCP サーバーターゲット](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-target-MCPservers.html)
+- [AgentCore Gateway: ターゲットの認証設定](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-building-adding-targets-authorization.html)
+- [AgentCore Gateway: 送信側の認証](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/gateway-outbound-auth.html)
+- [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)

@@ -1,0 +1,47 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="aws-context-gateway" name="Claude Platform on AWS via AgentCore Gateway">
+    <mxGraphModel dx="1200" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="420" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Claude Platform on AWS から AWS Context を使う構成" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="250" y="15" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="anthropic" value="Anthropic のクラウド" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="260" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="claude" value="&lt;b&gt;Claude Platform on AWS&lt;/b&gt;&lt;br&gt;MCP connector /&lt;br&gt;Managed Agents" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="60" y="150" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="note-a" value="SigV4 では署名できない&lt;br&gt;（ベアラートークンのみ）" style="text;html=1;fontSize=10;align=center;verticalAlign=middle;fontColor=#b85450;" vertex="1" parent="1">
+          <mxGeometry x="60" y="250" width="200" height="40" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="aws" value="自分の AWS アカウント" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="370" y="70" width="700" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="idp" value="IdP（Cognito など）&lt;br&gt;JWT を発行" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="410" y="270" width="180" height="55" as="geometry"/>
+        </mxCell>
+        <mxCell id="gw" value="&lt;b&gt;AgentCore Gateway&lt;/b&gt;&lt;br&gt;受け口: OAuth（JWT）&lt;br&gt;送信: IAM（SigV4）&lt;br&gt;service = context-mcp" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="530" y="140" width="220" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="ctx" value="&lt;b&gt;AWS Context&lt;/b&gt;&lt;br&gt;MCP エンドポイント&lt;br&gt;（Gateway のロールの権限で応答）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="830" y="140" width="210" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" value="ベアラートークン" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#9673a6;endArrow=block;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="claude" target="gw">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" value="SigV4 署名" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#d79b00;endArrow=block;strokeWidth=2;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gw" target="ctx">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" value="トークン検証" style="edgeStyle=orthogonalEdgeStyle;rounded=1;html=1;strokeColor=#999999;endArrow=block;dashed=1;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="gw" target="idp">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
