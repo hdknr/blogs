@@ -2,12 +2,13 @@
 title: "状態遷移モデル（statechart）"
 description: "システムの振る舞いを状態と遷移で書くモデルと、その図（状態遷移図）。エージェントには図を描かせずモデル（TLA+ や SCXML）を書かせて図はレンダリングする考え方、形式検証の前に状態遷移を見せて守るべき性質を言語化する手順、pstack の /statechart、TLA+ と SCXML の使い分け"
 date: 2026-11-19
-lastmod: 2026-11-19
+lastmod: 2026-12-06
 aliases: ["statechart", "statecharts", "ステートチャート", "状態遷移図", "状態遷移", "ステートマシン", "状態機械", "SCXML", "State Chart XML", "XState", "Harel statechart", "pstack", "/statechart", "create-formal-verification-skill"]
 related_posts:
   - "/posts/2026/11/statechart-before-formal-verification/"
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
   - "/posts/2026/11/requirements-definition-book-ai/"
+  - "/posts/2026/11/tlc-dot-state-graph/"
 tags: ["状態遷移図", "SCXML", "形式手法", "TLA+", "モデル検査", "Agent Skills"]
 ---
 
@@ -43,6 +44,17 @@ pstack は poteto さんの Skill 集で、Cursor のプラグインとして配
 
 `/statechart` は図を描いていない。正本は TLA+ の仕様で、エージェントはビューの関数（状態のラベルを返す `state()`、遷移のラベルを返す `step()`）だけを書き、変換は自動で行われる。ラベルは「再生ボタンを押す」のようなユーザーから見た出来事にし、条件付き遷移は `[while the file loads]` のように角括弧で添え、矢印は 20 本前後に抑える。図に出た反例は 1 アクションずつ実コードで再現し、再現しなければモデルを疑う。
 
+### TLC の状態グラフから図を作る
+
+モデルから図をレンダリングする具体的な経路が、TLC の `-dump dot` が書き出す状態グラフ（全状態と全遷移の DOT ファイル）である。TLC の標準出力には状態数と反例しか出ないので、状態空間の全体が要るツールはこれを読む。spec-loop の `formal-statechart.py` は次の手順で、利用者が読める状態遷移図を TLC が検査したとおりに作る。
+
+1. モデルを `-continue -dump dot,actionlabels` を足して走らせる（`-continue` で違反後も探索を続け、違反したすべての状態を拾う）
+2. `.dot` のノード（変数の値）とエッジ（アクション名）を読む
+3. 対応表で利用者の言葉に置き換える。**当たらない状態やアクションがあれば図を作らずに止まる**
+4. 規則を破る状態に印を付け、Mermaid の `stateDiagram-v2` として出す。遷移が多すぎれば反例までの経路だけを描き、探索が途中で止まったら「全体ではない」と書く
+
+`.dot` を Graphviz で直接画像にしても、出ていく矢印のないノードとしてデッドロックが目で見える。ただし全状態を書き出すので、使えるのは数十〜数百状態の小さなモデルに限られる。オプションの詳細は [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) を参照。
+
 ### 正本の選び方：TLA+ と SCXML
 
 | 正本 | 得意なこと | 苦手なこと | 向く用途 |
@@ -74,3 +86,4 @@ pstack の「README やチュートリアルを先に書かせる」、`/in-your
 - [形式検証 Skill を作る前に状態遷移をモデルにする — 図は描かせずレンダリングする（pstack /statechart・TLA+・SCXML）](/blogs/posts/2026/11/statechart-before-formal-verification/) — 2026-11-17
 - [TLA+ のモデル検査器 TLC とは — 起こりうる全状態を総当たりして設計バグを見つける](/blogs/posts/2026/11/tla-plus-tlc-model-checker/) — 2026-11-06
 - [『図と事例でやさしく学べる 要件定義 基本からAI対応まで』を目次から読む — 5 領域モデルと生成 AI の使いどころ](/blogs/posts/2026/11/requirements-definition-book-ai/) — 2026-11-17
+- [TLA+ の TLC が出力する .dot ファイルとは — 状態グラフを Graphviz で可視化する](/blogs/posts/2026/11/tlc-dot-state-graph/) — 2026-11-27

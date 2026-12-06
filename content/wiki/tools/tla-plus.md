@@ -2,8 +2,8 @@
 title: "TLA+ と TLC"
 description: "Leslie Lamport が考案した形式仕様記述言語 TLA+ と、そのモデル検査器 TLC。設計の到達しうる全状態を探索し、不変条件違反・デッドロック・活性の破れを反例トレースつきで返す。並行処理や分散システムの設計バグを実装前に見つける道具"
 date: 2026-11-09
-lastmod: 2026-11-20
-aliases: ["TLA+", "TLC", "tla2tools", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器"]
+lastmod: 2026-12-06
+aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器"]
 related_posts:
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
   - "/posts/2026/11/quint-formal-specification-language/"
@@ -12,6 +12,7 @@ related_posts:
   - "/posts/2026/11/contract-formal-verification/"
   - "/posts/2026/11/positive-control-in-systems/"
   - "/posts/2026/11/tla-plus-tlc-performance-tuning/"
+  - "/posts/2026/11/tlc-dot-state-graph/"
 tags: ["TLA+", "形式手法", "モデル検査", "ソフトウェア検証", "同時実行制御"]
 ---
 
@@ -84,6 +85,19 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 - **モデルと実装の差**：TLC が見るのはモデルであって実装ではない。反例は実装のテストで再現させてからバグと判断する
 - **「違反なし」は空振りを疑う**：ガード条件の書き間違いで肝心の状態に到達しないモデルでも検査は「成功」する。`stock = InitStock` のような**破られるべき性質**を置き、違反が出ることを確かめる
 
+### 状態グラフを出力する（`-dump dot`）
+
+`-dump dot <ファイル>` を付けると、TLC が到達した**全状態（ノード）と遷移（エッジ）**を Graphviz の DOT 言語で書き出す（`dot` を省くと TLA+ の式で状態を列挙した `.dump`）。Toolbox では「TLC Options」の「Visualize state graph after completion of model checking」に当たる。既定はオフ。
+
+- `dot` の後ろにカンマ区切りで `colorize`（アクションごとに色分けと凡例）、`actionlabels`（矢印にアクション名）、`constrained`（`CONSTRAINT` で外れた状態も薄い黄色で含める）、`snapshot`（途中経過の DOT を書き出す）を足せる
+- ノード ID は状態のフィンガープリント（64 ビット）、`label` に `/\ 変数 = 値`、塗りつぶし（`style = filled`）が初期状態、`{rank = same; ...}` は初期状態からの深さでそろえる指定
+- **出ていく矢印のないノードがデッドロック**。`-deadlock` で検査を外すと探索が最後まで進み、行き止まりがグラフに残る
+- 画像化は `dot -Tpng` / `-Tsvg`。SVG ならツールチップで状態の値を見られる。オンラインの描画ツールに貼るときは仕様の値が外に出る点に注意
+- 出力のオン・オフで検査結果は変わらない（失うのは全体図だけ）。数十〜数百状態の小さなモデルで、遷移の形を確かめる・学習する・ツールの入力にする用途に限り、**大きなモデルでオンのままにしない**（ファイルが巨大になり描画が終わらず、検査も遅くなる）
+- 反例だけを図にするなら `-dumpTrace dot <ファイル>`（CommunityModules がクラスパスに必要）
+
+プログラムで読むときは `-continue`（違反後も探索を続けてグラフを最後まで書き、違反した全状態を報告）と `-fp 0`（実行ごとにランダムな多項式を固定してノード ID を安定させる）を付ける。spec-loop の `formal-statechart.py` は `-continue -dump dot,actionlabels` の出力を読み、対応表で利用者の言葉に置き換えて Mermaid の状態遷移図にする。図を LLM に描かせずに TLC が到達した状態だけから作るためで、対応表の当て漏れも全ノード・全エッジと突き合わせて検出する（[状態遷移モデル](/blogs/wiki/concepts/statechart/)）。
+
 ### TLAPS との使い分け
 
 TLC は有限のモデルを総当たりするので、保証は絞った範囲内に限られる。任意の台数・任意の長さで成り立つことを示すには TLAPS で証明する（人間が証明の構造を書き、各ステップを自動証明器に検査させる）。手間が大きいので、まず TLC で設計の穴を潰し、特に重要な性質だけを TLAPS で証明するのが現実的な順番。
@@ -104,6 +118,7 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 
 ## 関連ページ
 
+- [状態遷移モデル（statechart）](/blogs/wiki/concepts/statechart/) — `-dump dot` の状態グラフを図の正本にする
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 道具の選び方と LLM との役割分担
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きの構文で書き、Apalache・TLC で検査する
 - [要求仕様書作成ループ](/blogs/wiki/concepts/requirements-spec-loop/) — Formal Checker が TLC で業務フローを検査する
@@ -121,3 +136,4 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 - [契約書を形式手法で検証する — モデル検査と SMT ソルバで条項の矛盾・デッドロックを見つける](/blogs/posts/2026/11/contract-formal-verification/) — 2026-11-11
 - [陽性対照（ポジティブコントロール）とは？ IT の監視・テストで「異常なし」を信じる前に確かめること](/blogs/posts/2026/11/positive-control-in-systems/) — 2026-11-13
 - [TLA+ のモデル検査器 TLC を速くする — 状態数を減らすモデリングと実行オプションの調整](/blogs/posts/2026/11/tla-plus-tlc-performance-tuning/) — 2026-11-20
+- [TLA+ の TLC が出力する .dot ファイルとは — 状態グラフを Graphviz で可視化する](/blogs/posts/2026/11/tlc-dot-state-graph/) — 2026-11-27

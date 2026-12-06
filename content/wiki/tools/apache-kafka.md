@@ -73,6 +73,7 @@ Kafka 4.0（2025 年 3 月）で ZooKeeper のサポートが削除され、メ�
 - [Apache Airflow](/blogs/wiki/tools/apache-airflow/) — イベント駆動ではなく定時バッチで同期する場合の選択肢
 - [沈黙する失敗](/blogs/wiki/concepts/silent-failure/) — CDC が止まっても気づけない問題
 - [レイクハウス](/blogs/wiki/concepts/lakehouse/) — CDC の流し先の 1 つ
+- [イベント駆動アーキテクチャ（EDA）](/blogs/wiki/concepts/event-driven-architecture/) — Kafka は 3 つのメッセージングパターンのうちイベントストリームの代表。キュー（SQS）・pub/sub（SNS・EventBridge）との使い分けと、イベントの文書化・標準化
 
 ## ソース記事
 

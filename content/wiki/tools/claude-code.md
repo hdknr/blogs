@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Anthropic 公式の CLI ベース AI コーディングエージェント"
 date: 2026-04-06
-lastmod: 2026-11-19
+lastmod: 2026-12-06
 aliases: ["claude-code"]
 related_posts:
   - "/posts/2026/04/claude-code-context-compression/"
@@ -56,6 +56,7 @@ related_posts:
   - "/posts/2026/11/claude-code-code-mode/"
   - "/posts/2026/11/claude-code-autocompact-window/"
   - "/posts/2026/11/claude-code-team-verification/"
+  - "/posts/2026/12/claude-code-usage-limit-auto-resume/"
 tags: ["claude-code", "claude", "anthropic", "AIエージェント", "hooks", "mcp"]
 ---
 
@@ -179,6 +180,10 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 
 コマンドより効くのは、CLAUDE.md・hooks・サブエージェントといった **常設物** のほう。
 
+## 使用量制限と無人運用
+
+サブスクリプション（Pro / Max）の利用枠は **5 時間ごとにリセットされる枠と週次上限の二層**で、週次上限を使い切ると 5 時間枠が戻っても再開できない。無人ループでは、止まった理由をラッパーで分類して「5 時間枠ならリセット時刻まで待って `claude -p --continue`、週次上限・認証エラーなら通知して止まる」と分岐させ、進捗を `PROGRESS.md` に書かせておく。`ANTHROPIC_API_KEY` が設定されているとサブスクリプションより API キーの認証が優先されるので、週次上限の後だけ従量課金に切り替えることもできる（常時設定すると最初から従量課金になる）。詳細: [claude -p ヘッドレス実行](/blogs/wiki/guides/claude-p-headless/)
+
 ## 関連ページ
 
 - [コンテキスト圧縮](/blogs/wiki/concepts/context-compression/) — Claude Code のコンテキスト管理戦略
@@ -215,6 +220,8 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [Remote Control ガイド](/blogs/wiki/guides/claude-code-remote-control/) / [claude -p ヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — iPhone からの遠隔操作と非対話実行
 - [APM（Agent Package Manager）](/blogs/wiki/tools/apm/) — スキル・プロンプト・MCP サーバーを apm.yml で宣言的に管理する
 - [Supabase](/blogs/wiki/tools/supabase/) — Claude Code 向けの agent-skills を提供する PostgreSQL ベースの BaaS
+- [Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/) — スキャナに検出を任せ、Claude はトリアージ
+- [fast-anything](/blogs/wiki/tools/fast-anything/) — 重い関数だけを Claude Code に Rust へ移植させるプラグイン
 
 ## ソース記事
 
@@ -241,3 +248,4 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [Claude Code の Code Mode を試す — ツール呼び出しを JavaScript で束ねる実験的機能の使いどころと起動のコツ](/blogs/posts/2026/11/claude-code-code-mode/) — 2026-11-17
 - [Claude Code の /autocompact 設定 — 1M コンテキストの自動圧縮を 400K に早めるコストと品質の得失](/blogs/posts/2026/11/claude-code-autocompact-window/) — 2026-11-17
 - [Claude Code チームは「検証」をどう考えているか — テストの選び方からレビューのレビューまで](/blogs/posts/2026/11/claude-code-team-verification/) — 2026-11-17
+- [Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/) — 2026-12-04

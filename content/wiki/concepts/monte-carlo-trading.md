@@ -62,6 +62,7 @@ GBM は log-normal を仮定するため、現実市場のジャンプ（決算�
 - [kabu ステーション API](/blogs/wiki/tools/kabu-station-api/) — 自動発注
 - [株式投資の売買スタイル](/blogs/wiki/concepts/stock-trading-styles/) — 取引スタイル整理
 - [損益分岐勝率](/blogs/wiki/concepts/breakeven-winrate/) — 勝率と利確・損切り幅の関係
+- [論文由来の売買戦略のバックテスト](/blogs/wiki/concepts/strategy-backtesting/) — LLM は読むだけ、成績は決定的なコードで測る戦略検証パイプライン
 
 ## ソース記事
 
