@@ -2,13 +2,14 @@
 title: "セマンティックレイヤー"
 description: "「売上」「アクティブユーザー」などの指標の定義（計算式・粒度・結合）を 1 か所にまとめ、BI と AI が同じ定義で数字を出すための層"
 date: 2026-11-15
-lastmod: 2026-11-15
+lastmod: 2026-12-06
 aliases: ["Semantic Layer", "メトリクスレイヤー", "Metrics Layer", "dbt Semantic Layer", "指標定義"]
 related_posts:
   - "/posts/2026/11/ai-native-data-platform-lightdash-mcp/"
   - "/posts/2026/11/aws-only-ai-native-data-platform/"
   - "/posts/2026/11/data-chatbot-and-data-platform/"
   - "/posts/2026/10/ai-agent-data-platform/"
+  - "/posts/2026/12/aws-context-ga/"
 tags: ["セマンティックレイヤー", "データ基盤", "dbt", "Text-to-SQL", "AI-ready"]
 ---
 
@@ -43,6 +44,9 @@ PKSHA の事例は DIKW モデルを Data / Information / Knowledge / Insight / 
 | dbt Semantic Layer | dbt のメトリクス定義 | dbt MCP サーバー（`list_metrics`・`query_metrics` など） |
 | Lightdash | dbt の `schema.yml` の `meta` | Lightdash の MCP（Enterprise）または OSS ベースの自前 MCP サーバー |
 | 軽量な自前定義 | `dataset.yaml` などでカラムの意味・単位・値域 | 自前の MCP サーバー（[AI-ready データ設計](/blogs/wiki/concepts/ai-ready-data/)） |
+| マネージド（[AWS Context](/blogs/wiki/tools/aws-context/)） | データと文書から作るコンテキストグラフ（用語・計算方法・業務ルールと実データの対応） | AWS Context の MCP サーバー（SigV4 署名、`mcp-proxy-for-aws` 経由） |
+
+AWS Context は、文書を探すだけの RAG では伝わらない「どの数字が正しいか」をマネージドで持つ例。定義の変更を changeset として提案させ、用語定義の変更だけは人がレビューする、更新のたびに評価シナリオを回す、といった**定義そのものの変更管理**まで含めている点が、指標をコードで書く dbt 系と違う。アクセスは問い合わせたユーザーの権限に従うので、ゲートウェイなどで中継してサービスロールで呼ぶとこの利点は失われる。
 
 ### オントロジーとの関係
 
@@ -69,6 +73,7 @@ PKSHA の事例は DIKW モデルを Data / Information / Knowledge / Insight / 
 - [オントロジー](/blogs/wiki/concepts/ontology/) — より広い業務の意味の層
 - [AI ネイティブなデータ分析基盤](/blogs/wiki/concepts/ai-native-data-platform/) — セマンティックレイヤーを中心にした基盤設計
 - [AI-ready データ設計](/blogs/wiki/concepts/ai-ready-data/) — LLM に計算させない設計パターン
+- [AWS Context](/blogs/wiki/tools/aws-context/) — 意味の層をコンテキストグラフとして提供するマネージドサービス
 - [レイクハウス](/blogs/wiki/concepts/lakehouse/) — エージェント向け基盤の 4 つの守りの「意味」
 
 ## ソース記事
@@ -77,3 +82,4 @@ PKSHA の事例は DIKW モデルを Data / Information / Knowledge / Insight / 
 - [AWS だけで作る AI ネイティブなデータ分析基盤：Aurora zero-ETL × Redshift × dbt 構成案](/blogs/posts/2026/11/aws-only-ai-native-data-platform/) — 2026-11-15
 - [データ照会チャットボットはデータ分析基盤を作ってから？ツール呼び出し・Text-to-SQL・セマンティックレイヤーの関係と進め方](/blogs/posts/2026/11/data-chatbot-and-data-platform/) — 2026-11-15
 - [AI エージェントのためのデータ基盤：レイクハウスを土台に「意味・費用・権限・取り消し」を設計する](/blogs/posts/2026/10/ai-agent-data-platform/) — 2026-10-13
+- [AWS Context が一般提供開始 — 業務知識をコンテキストグラフにして MCP でエージェントに渡す](/blogs/posts/2026/12/aws-context-ga/) — 2026-12-04

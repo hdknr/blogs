@@ -2,11 +2,12 @@
 title: "Meta Muse"
 description: "Meta が 2026 年 9 月に発表したパーソナル AI エージェント。専用のクラウド VM 上で長時間タスクをこなすマネージド型。活用例が多すぎる問題と、セルフホスト型の Hermes Agent との使い分け"
 date: 2026-11-09
-lastmod: 2026-11-09
+lastmod: 2026-12-06
 aliases: ["Muse", "Meta AI エージェント", "Muse Secure VM", "Muse Spark", "Sentinel"]
 related_posts:
   - "/posts/2026/11/meta-muse-use-case-inventory/"
   - "/posts/2026/11/meta-muse-vs-hermes-agent/"
+  - "/posts/2026/11/claude-plugins-small-business-vs-meta-muse/"
 tags: ["AIエージェント", "Meta", "Muse", "GTD", "Hermes"]
 ---
 
@@ -59,6 +60,20 @@ X では「Muse にまとめさせただけで活用例が 500 件以上、類�
 
 Muse から Claude や Codex を使えるかは 2 つに分けて考える。**頭脳としては替えられない**が、**外部の作業役としてなら組み込める**（手元のマシンに仕事を渡す構成など。VM 内から外部 API を呼ぶ使い方は公式案内ではない）。
 
+### Claude のプラグインとの比較
+
+Claude のプラグイン（Claude for Small Business など）も「仕事を AI に任せる」製品だが、Muse とは作りが反対。
+
+| 項目 | Claude のプラグイン | Meta Muse |
+|---|---|---|
+| 使い方を決めるのは誰か | プラグインを作った側（Anthropic・パートナー各社）。任せられることがコマンド名になっている | 利用者 |
+| 外部サービスとのつなぎ方 | 公式コネクタ（MCP）で API につなぐ。画面の変更に左右されにくい | クラウド VM のブラウザで画面を操作。API のないサイトでも使えるが、画面が変わると止まりやすい |
+| 承認 | 承認モードが標準。送信・投稿・支払いの前で止まる | 送信・購入の前に通知、外部送信は Sentinel が承認 |
+| 費用 | プラグインは無料だが、Claude の有料プランと各サービスの契約が要る | ほとんど無料、多用者向けにサブスク |
+| 向いている人 | 会計・CRM・EC のツールを契約済みの事業者 | 予約・買い物・リサーチの雑務を任せたい個人 |
+
+違いは「使い方を見つける手間」を誰が持つか。プラグインは用意されていない作業ができない代わりに、388 通りの活用例を眺める必要もない。併用するなら、データが契約済みサービスの中にある定型業務はプラグイン、API のないサイトでの雑務は Muse、どちらも承認付きで始めて手戻りのない作業から自動化する。詳細は [Claude Cowork](/blogs/wiki/tools/claude-cowork/) を参照。
+
 ### 併用例：Muse を指揮官にする
 
 X で紹介された「Muse に全振り」の運用例では、役割を次のように分けている。
@@ -75,10 +90,12 @@ X で紹介された「Muse に全振り」の運用例では、役割を次の�
 - **Muse**: 買い物・スケジュール調整・Web リサーチなどの雑務をセットアップなしで任せたい
 - **Hermes Agent**: 機密データを手元で完結させたい、任意の LLM を自作パイプラインに組み込みたい
 - **併用**: 窓口と雑務は Muse、タスク管理や重い実作業は Hermes・Claude・Codex に
+- **Claude のプラグイン**: 会計・CRM・EC の定型業務を、契約済みサービスの公式コネクタ経由で任せたい
 
 ## 関連ページ
 
 - [Hermes Agent](/blogs/wiki/tools/hermes-agent/) — 対照的なセルフホスト型の常駐エージェント
+- [Claude Cowork](/blogs/wiki/tools/claude-cowork/) — 使い方をベンダーが先に決めた業務プラグインの置き場所
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — エージェント基盤の分類（マネージド型・ローカル自律型）
 - [Claude Managed Agents](/blogs/wiki/tools/claude-managed-agents/) — 開発者向けのマネージド型エージェント基盤
 - [Obsidian](/blogs/wiki/tools/obsidian/) — 併用例で「第二の脳」として使われる
@@ -88,3 +105,4 @@ X で紹介された「Muse に全振り」の運用例では、役割を次の�
 
 - [Meta の AI エージェント Muse は「使い方の凡例が 388 通り」— 汎用エージェントは GTD で棚卸しする](/blogs/posts/2026/11/meta-muse-use-case-inventory/) — 2026-11-04
 - [Meta Muse と Hermes Agent の違い — マネージド型とセルフホスト型、常駐 AI エージェントの選び方と併用例](/blogs/posts/2026/11/meta-muse-vs-hermes-agent/) — 2026-11-09
+- [「Claude プラグイン 532 個で月 3.8 万ドルのチームが不要」を検証する — Claude for Small Business と Meta Muse の比較](/blogs/posts/2026/11/claude-plugins-small-business-vs-meta-muse/) — 2026-11-21

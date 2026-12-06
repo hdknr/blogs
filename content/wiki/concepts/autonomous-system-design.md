@@ -2,13 +2,14 @@
 title: "自律改善システムの設計と盲点"
 description: "目標駆動で自律的に改善するシステムを Claude Code で作るときの設計原則と、なぜ自分の欠陥に気づけないのか。データ鮮度・観測と制御の分離・サバイバーシップバイアス・安全ゲート・メタ盲点を実インシデントから整理する"
 date: 2026-07-15
-lastmod: 2026-07-28
+lastmod: 2026-12-06
 aliases: ["自律システム", "自律改善", "autonomous system", "GIGO", "鮮度ガード", "メタ盲点"]
 related_posts:
   - "/posts/2026/07/autonomous-improvement-best-practices/"
   - "/posts/2026/07/autonomous-system-blind-spots/"
   - "/posts/2026/07/already-swarm-autonomous-trader/"
   - "/posts/2026/07/ai-agent-rate-limit-circuit-breaker/"
+  - "/posts/2026/12/claude-code-usage-limit-auto-resume/"
 tags: ["claude-code", "agent", "自律システム", "自己改善", "設計原則"]
 ---
 
@@ -47,12 +48,17 @@ tags: ["claude-code", "agent", "自律システム", "自己改善", "設計原�
 
 上の原則 2（境界での能動チェック）の続きにあたる論点として、**外部 API のレートリミットに対する冷却機構**がある。個々のコンポーネントが degrade-first に書かれていても、待たずに retry すると並列ワーカーが同時に壁に当たり系全体で雪崩れる。指数バックオフとサーキットブレーカーの設計、および「制御機能は壊れるより no-op で失敗する」という検証の話は [外部境界の耐障害性とサーキットブレーカー](/blogs/wiki/concepts/circuit-breaker/) に分けてある。
 
+### 止まり方を分類する：利用枠の上限
+
+無人ループが外部の利用枠に当たったとき、「止まった」を 1 種類として扱うと失敗する。Claude Code のサブスクリプションでは 5 時間枠と週次上限が二層になっており、週次上限なのに数時間おきに再起動すると、リセットまで枠を削りながら空回りする。**終了理由を分類し、待てば直るもの（5 時間枠）だけ待ち、待っても直らないもの（週次上限・認証エラー・想定外）は通知して止まる**。待機と再開回数には必ず上限を付け、分類に使う生出力は毎回残す（文言が変わったときに `other` へ落ちた原因を追うため）。状態は会話ではなく進捗ファイルに持たせ、どこで止まっても復旧できるようにする。実装は [claude -p ヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) を参照。
+
 ### 段階モデルによる自己診断
 
 自律システムの現在地は「プロンプト → ループ → スワーム → グラフ」の 4 段階モデルで名指しできる。ただし段階を**ツール名（名詞）ではなく性質**——並列がネイティブか、失敗がノードに限定されるか——で判定しないと、すでに持っているものを別の名前で買い直すことになる。詳細は [グラフエンジニアリング](/blogs/wiki/concepts/graph-engineering/) を参照。
 
 ## 関連ページ
 
+- [claude -p ヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — 使用量制限で止まったループの自動再開
 - [ループエンジニアリング](/blogs/wiki/concepts/loop-engineering/) — 無人ループを設計する側の手法
 - [自己改善エージェント](/blogs/wiki/concepts/self-improving-agents/) — ハーネス自体を AI が改善するパターン
 - [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/) — Proactive ループの4分類
@@ -69,3 +75,4 @@ tags: ["claude-code", "agent", "自律システム", "自己改善", "設計原�
 - [自律システムはなぜ自分の欠陥に気づけないのか](/blogs/posts/2026/07/autonomous-system-blind-spots/) — 2026-07-01（インシデント編）
 - [すでにスワームだった —— 自律トレーディングシステムに「スワーム導入」が不要な理由](/blogs/posts/2026/07/already-swarm-autonomous-trader/) — 2026-07-24（自己診断編）
 - [AI エージェントのレートリミット対策 — 指数バックオフとサーキットブレーカー](/blogs/posts/2026/07/ai-agent-rate-limit-circuit-breaker/) — 2026-07-28（外部境界編）
+- [Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/) — 2026-12-04

@@ -2,7 +2,7 @@
 title: "ローカルLLM比較（2026年春）"
 description: "2026年春時点のローカル実行可能LLMの比較。Gemma 4、Qwen3.5、BitNetの特性とユースケース別の選び方"
 date: 2026-04-15
-lastmod: 2026-08-05
+lastmod: 2026-12-06
 aliases: ["ローカルLLM", "local-llm", "オープンソースLLM比較"]
 related_posts:
   - "/posts/2026/04/gemma4-vs-qwen35-local-llm/"
@@ -11,6 +11,7 @@ related_posts:
   - "/posts/2026/04/claude-rate-limit-mac-mini-local-model/"
   - "/posts/2026/08/local-model-delegation-dev-loop/"
   - "/posts/2026/08/kimi-k3-memory-architecture/"
+  - "/posts/2026/11/small-local-llm-future/"
 tags: ["ローカルLLM", "Gemma", "qwen", "BitNet", "オープンソースLLM", "Apple Silicon"]
 ---
 
@@ -80,12 +81,21 @@ Gemma 4 の Apache 2.0 ライセンスと E2B モデルのスマートフォン�
 
 「安そうな工程」という直感は当たらない。なお haiku ティアを使えば 0 インフラで同じ分担が組める場合がある。
 
+## 「1000 回のうち賢いモデルが要ったのは何回か」
+
+アプリやエージェントの呼び出しを棚卸しすると、分類・抽出・整形・短い要約・検索の前処理のように推論力がほとんど要らないものがかなりの割合を占める。共通点は「答えの形が決まっていて、正誤を機械的に判定できる」ことで、3B〜8B の小型モデル（4bit で 2〜5GB、ノート PC で動く）に回せることが多い。
+
+- 全面移行も全面クラウドも選ばず、**ルールで振り分け → ローカルで処理 → 機械的に検証 → 不合格のときだけフロンティアモデル**のカスケードにする（[LLM ルーティングとカスケード](/blogs/wiki/concepts/llm-routing/)）
+- ローカルで済んだ割合をログに残せば、置き換えの範囲を勘ではなく数字で決められる
+- 「小さなローカル LLM で有料サブスクは不要」という煽りは言い過ぎ。ローカルが効くのは呼び出しの多い定型処理と、データを外に出せない場面
+
 ## 関連ページ
 
 - [Gemma 4](/blogs/wiki/concepts/gemma4/) — Google DeepMind のオープンソース LLM 詳細
 - [Qwen](/blogs/wiki/tools/qwen/) — Alibaba のオープンソース LLM 詳細
 - [BitNet](/blogs/wiki/tools/bitnet/) — Microsoft の 1-bit LLM 詳細
 - [Ollama](/blogs/wiki/tools/ollama/) — ローカル LLM 実行環境
+- [LLM ルーティングとカスケード](/blogs/wiki/concepts/llm-routing/) — 小型モデルとフロンティアモデルの振り分け方
 - [Kimi K3](/blogs/wiki/tools/kimi-k3/) — 記憶設計から見る大規模モデル
 - [ループエンジニアリング](/blogs/wiki/concepts/loop-engineering/) — 反復工程をどのモデルに振るかの設計
 - [DFlash](/blogs/wiki/tools/dflash/) — Apple Silicon（MLX）での推測デコードによる推論高速化
@@ -98,3 +108,4 @@ Gemma 4 の Apache 2.0 ライセンスと E2B モデルのスマートフォン�
 - [Claude のレート制限対策に Mac Mini とローカルモデルを活用する](/blogs/posts/2026/04/claude-rate-limit-mac-mini-local-model/) — 2026-04-15
 - [ローカルモデルに何を任せるか — Claude Code の開発ループに小さいモデルを混ぜる設計](/blogs/posts/2026/08/local-model-delegation-dev-loop/) — 2026-08-03（委譲は「高ボリューム・低判断」に限る）
 - [Kimi K3 は2.8兆パラメータより「忘れ方」が新しい](/blogs/posts/2026/08/kimi-k3-memory-architecture/) — 2026-08-03
+- [1000回の呼び出しのうち賢いモデルが要ったのは何回か — ローカルLLMとフロンティアモデルの振り分け方](/blogs/posts/2026/11/small-local-llm-future/) — 2026-11-22

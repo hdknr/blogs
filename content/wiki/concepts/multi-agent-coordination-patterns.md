@@ -2,7 +2,7 @@
 title: "マルチエージェント調整パターン"
 description: "複数 AI エージェントを協調させる5つの設計パターン。Anthropic が体系化した Generator-Verifier・Orchestrator-Subagent・Agent Teams・Message Bus・Shared State"
 date: 2026-04-11
-lastmod: 2026-11-15
+lastmod: 2026-12-06
 aliases: ["マルチエージェントパターン", "multi-agent-coordination", "エージェント同士の会話"]
 related_posts:
   - "/posts/2026/04/anthropic-multi-agent-coordination-patterns/"
@@ -12,6 +12,7 @@ related_posts:
   - "/posts/2026/10/claude-code-routines-proactive-agent-workshop/"
   - "/posts/2026/10/celery-claude-recursive-orchestration/"
   - "/posts/2026/11/agents-talking-to-agents/"
+  - "/posts/2026/12/event-driven-architecture-fundamentals/"
 tags: ["マルチエージェント", "AIアーキテクチャ", "設計パターン", "anthropic", "エージェント"]
 ---
 
@@ -47,7 +48,7 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 エージェントが共有ルーター経由でパブリッシュ・サブスクライブ。実行順序があらかじめ決まらないイベント駆動型。
 
 - **向いているケース**: セキュリティアラートが動的に多段階調査をトリガーするようなパイプライン
-- **注意点**: イベント連鎖のトレーサビリティが低下しやすい
+- **注意点**: イベント連鎖のトレーサビリティが低下しやすい。従来の[イベント駆動アーキテクチャ](/blogs/wiki/concepts/event-driven-architecture/)と同じく、数か月後に「どのエージェントが何を発行し、誰が受け取っているか」が分からなくなる。キューを SQLite のテーブルで済ませる軽量な構成でも、イベント名の付け方・共通の外枠（発行元・版・相関 ID）・発行と購読の対応表は最初の数個のうちに決めておく
 
 ### 5. Shared State（共有ステート）
 
@@ -113,6 +114,7 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - [オーケストレーター／コーダー分業と承認ゲート](/blogs/wiki/concepts/orchestrator-coder-split/) — 2役に絞った最小の協調構成
 - [AI 自律型組織](/blogs/wiki/concepts/ai-autonomous-organization/) — 4階層の企業組織として実装された協調構造
 - [社会シミュレーション](/blogs/wiki/concepts/social-simulation/) — 多数のエージェントを住民として動かし、創発を観察する応用
+- [イベント駆動アーキテクチャ（EDA）](/blogs/wiki/concepts/event-driven-architecture/) — Message Bus の土台。誰が何を発行・購読しているかを文書化しないとブラックボックス化する点はエージェントでも同じ
 
 ## ソース記事
 
@@ -122,3 +124,4 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - [「従業員なしで会社を立ち上げるマニュアル」の中身 — Anthropic の Routines ワークショップを読み解く](/blogs/posts/2026/10/claude-code-routines-proactive-agent-workshop/) — 2026-10-30
 - [Celery と claude -p で組む再帰的なエージェントオーケストレーション](/blogs/posts/2026/10/celery-claude-recursive-orchestration/) — 2026-10-30
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
+- [イベント駆動アーキテクチャ（EDA）の基本 — 設計・パターン・運用の 3 つの領域](/blogs/posts/2026/12/event-driven-architecture-fundamentals/) — 2026-12-06

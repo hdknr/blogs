@@ -2,11 +2,12 @@
 title: "デザイントークン（W3C DTCG）"
 description: "色・余白・タイポグラフィなどのデザイン要素を、意味のある名前と用途の説明つきで JSON に構造化する仕様。AI エージェントにデザインの意図を伝える中核で、言語化できる範囲の限界（デザインハーネス批判）とセットで理解する"
 date: 2026-11-19
-lastmod: 2026-11-19
+lastmod: 2026-12-06
 aliases: ["Design Tokens", "W3C DTCG", "DTCG", "Design Tokens Community Group", "tokens.json", "デザインハーネス"]
 related_posts:
   - "/posts/2026/11/design-concept-and-design-tokens-for-ai-agents/"
   - "/posts/2026/11/design-harness-illusion/"
+  - "/posts/2026/11/design-system-basics/"
 tags: ["デザイントークン", "デザインシステム", "AIエージェント", "仕様駆動開発", "ハーネスエンジニアリング"]
 ---
 
@@ -19,6 +20,10 @@ AI エージェントに UI を作らせるときの価値は、`#0066CC` のよ
 一方で、ルールとトークンで品質のすべてを担保できるわけではない。デザインの良し悪しの多くは言語化しきれず、ユーザーの反応を見るまでわからない。トークンが強くするのは「意図どおりに作れたか」（verification）で、「正しいものを作ったか」（validation）は別の層で確かめる必要がある。
 
 ## 詳細
+
+### デザインシステムの中での位置
+
+トークンは[デザインシステム](/blogs/wiki/concepts/design-system/)の 5 つの構成要素（原則・トークン・スタイルガイド・コンポーネント・運用ルール）のうち、**原則を名前つきの値に落とす層**にあたる。コンポーネントは生の値ではなくトークン名を参照するので、ブランドカラーの変更はトークン 1 か所の修正で全部品に反映される。DTCG の JSON を使わなくても、CSS カスタムプロパティ（`--color-primary`）と Figma の変数に同じ名前を付けるだけで、デザインと実装が同じ語彙を共有できる。小さなチームでは、デザインシステム全体を作る前にトークンだけを共有するところから始めるのが現実的。
 
 ### DTCG 形式の基本
 
@@ -83,6 +88,7 @@ AI エージェントに UI を作らせるときの価値は、`#0066CC` のよ
 
 ## 関連ページ
 
+- [デザインシステム](/blogs/wiki/concepts/design-system/) — トークンを原則・スタイルガイド・コンポーネントと積み重ねる仕組み全体
 - [仕様駆動開発（SDD）](/blogs/wiki/concepts/spec-driven-development/) — spec.md と受け入れ基準でループを回す
 - [BDD と Gherkin 構文](/blogs/wiki/concepts/bdd-gherkin/) — 受け入れ基準を Given-When-Then で書く
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) — コードでハーネスが効く前提と、デザインへの持ち込み
@@ -94,3 +100,4 @@ AI エージェントに UI を作らせるときの価値は、`#0066CC` のよ
 
 - [AIエージェントにデザインの意図を伝える：コンセプトの言語化とW3C DTCGデザイントークン](/blogs/posts/2026/11/design-concept-and-design-tokens-for-ai-agents/) — 2026-11-16
 - [「デザインハーネスという虚像」を読む — 評価ループからユーザーが抜け落ちるとき](/blogs/posts/2026/11/design-harness-illusion/) — 2026-11-16
+- [デザインシステムとは何か：構成要素・導入メリット・代表例を整理する](/blogs/posts/2026/11/design-system-basics/) — 2026-11-25

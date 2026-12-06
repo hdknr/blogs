@@ -2,7 +2,7 @@
 title: "MCP (Model Context Protocol)"
 description: "LLM が外部ツール・データベースと通信するためのオープンプロトコル"
 date: 2026-04-06
-lastmod: 2026-11-15
+lastmod: 2026-12-06
 aliases: ["MCP", "Model Context Protocol"]
 related_posts:
   - "/posts/2026/03/openclaw-claude-code-setup/"
@@ -11,6 +11,7 @@ related_posts:
   - "/posts/2026/11/ai-native-data-platform-lightdash-mcp/"
   - "/posts/2026/11/nvidia-auto-ontology/"
   - "/posts/2026/11/data-chatbot-and-data-platform/"
+  - "/posts/2026/12/aws-context-ga/"
 tags: ["mcp", "protocol", "agent", "integration"]
 ---
 
@@ -42,12 +43,22 @@ Anthropic が主導する、AI モデルと外部システムの連携のため�
 
 詳細: [AI ネイティブなデータ分析基盤](/blogs/wiki/concepts/ai-native-data-platform/)、[NVIDIA Auto Ontology](/blogs/wiki/tools/nvidia-auto-ontology/)
 
+## リモート MCP サーバーの認証方式の食い違い
+
+リモートの MCP サーバーは、サーバー側とクライアント側で対応する認証方式が揃っているとは限らない。[AWS Context](/blogs/wiki/tools/aws-context/) の MCP エンドポイントは **AWS SigV4 署名**を求めるが、Claude API の MCP connector はベアラートークン、Managed Agents の vault は OAuth と静的ベアラーしか扱えない。
+
+- **ローカルのクライアント**（Claude Code・Kiro など）: 署名用のローカルプロキシ（`mcp-proxy-for-aws`）を stdio の MCP サーバーとして登録し、手元の AWS 認証情報で署名させる
+- **クラウドのクライアント**: 間にゲートウェイ（AgentCore Gateway など）を置き、受け口を OAuth（JWT）で認証して送信先へ署名し直す。ただしサーバーから見える権限はゲートウェイのロールになり、「問い合わせたユーザーの権限で絞る」性質が失われる。受け口がインターネットに公開される点、トークン更新を誰が持つか、長い処理のタイムアウトも設計に入る
+- **アプリ側で呼ぶ**: アプリが利用者の権限でサーバーを呼び、結果をツールの実行結果として LLM に渡す。ユーザーごとの権限が要るならこれが素直
+
 ## 関連ページ
 
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — MCP を利用してツール連携するシステム
 - [Claude Code](/blogs/wiki/tools/claude-code/) — MCP の主要クライアント実装
 - [AI-ready データ設計](/blogs/wiki/concepts/ai-ready-data/) — MCP でデータを公開する設計パターン
 - [Lightdash](/blogs/wiki/tools/lightdash/) / [dbt](/blogs/wiki/tools/dbt/) — MCP から定義済み指標を引く BI と変換ツール
+- [AWS Context](/blogs/wiki/tools/aws-context/) — SigV4 署名を求めるリモート MCP サーバーの例
+- [Firecrawl](/blogs/wiki/tools/firecrawl/) — `init` でエージェントに MCP 登録できる手元のスクレイパー
 
 ## ソース記事
 
@@ -56,3 +67,4 @@ Anthropic が主導する、AI モデルと外部システムの連携のため�
 - [BigQuery × dbt × Lightdash × MCP で作る AI ネイティブなデータ分析基盤：PKSHA の事例に学ぶ設計](/blogs/posts/2026/11/ai-native-data-platform-lightdash-mcp/) — 2026-11-15
 - [NVIDIA Auto Ontology とは — オントロジー自動生成で AI エージェントの Text-to-SQL 精度を上げる](/blogs/posts/2026/11/nvidia-auto-ontology/) — 2026-11-15
 - [データ照会チャットボットはデータ分析基盤を作ってから？ツール呼び出し・Text-to-SQL・セマンティックレイヤーの関係と進め方](/blogs/posts/2026/11/data-chatbot-and-data-platform/) — 2026-11-15
+- [AWS Context が一般提供開始 — 業務知識をコンテキストグラフにして MCP でエージェントに渡す](/blogs/posts/2026/12/aws-context-ga/) — 2026-12-04

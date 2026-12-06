@@ -2,13 +2,14 @@
 title: "claude -p によるヘッドレス実行"
 description: "Claude Code の非対話モード claude -p を、構造化出力を返す関数としてスクリプトやジョブから呼ぶための手順と注意点。--bare による入力トークン削減、Celery からの呼び出し"
 date: 2026-10-30
-lastmod: 2026-11-15
-aliases: ["claude -p", "headless", "ヘッドレスモード", "--bare", "--json-schema", "apiKeyHelper"]
+lastmod: 2026-12-06
+aliases: ["claude -p", "headless", "ヘッドレスモード", "--bare", "--json-schema", "apiKeyHelper", "usage limit", "週次上限", "--continue", "PROGRESS.md"]
 related_posts:
   - "/posts/2026/10/claude-p-input-tokens-bare/"
   - "/posts/2026/10/celery-claude-recursive-orchestration/"
   - "/posts/2026/11/agents-talking-to-agents/"
-tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "celery"]
+  - "/posts/2026/12/claude-code-usage-limit-auto-resume/"
+tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "celery", "レート制限"]
 ---
 
 ## 概要
@@ -75,8 +76,30 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 - セッション間メッセージは、ドキュメント上は `claude -p` のセッションも受け取れる（bare モードを除く）。ただし非対話のセッションは承認ダイアログを出せないので、受信側の `crossSessionInbound` を `accept` にしておかないと、保留されたメッセージは期限切れで落ちる
 - 親ループから `claude -p` の子を回す構成では、メッセージではなく台帳ファイルなどで状態を引き継ぐのが確実（[マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/)）
 
+### 使用量制限で止まった無人ループを再開する
+
+サブスクリプションで `claude -p` を回すと、いずれ `usage limit reached` などで止まる。「30 分おきに起動して止まっていたら再開」のポーリングは堅牢だが、最大 30 分の停止が出て、**週次上限**を区別しないと再開できない状態でリトライし続ける。
+
+| 終了理由 | 判定の目安 | 次の動作 |
+|---|---|---|
+| 正常終了 | 終了コード 0（本文の "limit" は見ない） | 終了。次のタスクは外側の cron が拾う |
+| 5 時間枠 | `usage limit` / `limit reached` / `session limit` など | リセット時刻＋1〜3 分待って `--continue`。時刻が取れなければ固定待機、再開回数に上限 |
+| 週次上限 | `weekly.*limit`（5 時間枠より先に判定） | 通知して停止。予備の API キーがあれば 1 回だけ切り替えて続行 |
+| API キーでの上限 | 切り替え後の limit 系エラー（支出上限・429） | 5 時間枠と取り違えず即停止 |
+| 認証エラー | `authentication` / `invalid api key` / `/login` | リトライせず通知 |
+
+- リセット時刻は `Claude AI usage limit reached|1751234400` のような Unix 時刻付きの形が観測されている一方、新しい版では `resets 5am (Asia/Tokyo)` のような人間向けの文言もある。**生出力を毎回ログに残し、自分の環境の文言に合わせて正規表現を書く**
+- 再開は同じディレクトリの直近会話を続ける `--continue` が手軽。複数ループが同居するなら `--resume <session-id>`
+- セッション継続だけに頼らず、`PROGRESS.md`（完了・次の手順・ブロッカー）を「作業前に読み、1 タスクごとに更新して commit する」とプロンプトに書く。`--continue` が効かなくても新しいセッションで復旧できる
+- API キーへの切り替えは、予備のキーを `FALLBACK_API_KEY` のような別名で持ち、週次上限の分岐でだけ `ANTHROPIC_API_KEY` に入れる。会話履歴はローカルなので認証方法が変わっても `--continue` で続く。支出上限は Claude Console の組織側で決める。他人のサブスクリプションに切り替えるのはアカウント共有にあたる
+- 終了コードを理由ごとに分けておくと（完了・再開回数超過・週次上限・認証・想定外・API 上限）、外側のスケジューラが次の起動を判断できる
+- そもそも当たりにくくするには、Issue 単位で区切って 1 タスクごとに commit し、定型作業は `--model sonnet` など軽いモデルに寄せる
+
+429 / 529 への指数バックオフやサーキットブレーカーは [外部境界の耐障害性とサーキットブレーカー](/blogs/wiki/concepts/circuit-breaker/) を参照。
+
 ## 関連ページ
 
+- [自律改善システムの設計と盲点](/blogs/wiki/concepts/autonomous-system-design/) — 止まった理由を分類して止まり方を設計する
 - [Claude Code](/blogs/wiki/tools/claude-code/) — エージェント同士の会話経路
 - [マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/)
 - [Celery](/blogs/wiki/tools/celery/) — `claude -p` を呼ぶタスクキュー
@@ -89,3 +112,4 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 - [claude -p の入力トークンを実測 — Claude Code の既定 1 万前後を --bare で約 700 に減らす](/blogs/posts/2026/10/claude-p-input-tokens-bare/) — 2026-10-30
 - [Celery と claude -p で組む再帰的なエージェントオーケストレーション](/blogs/posts/2026/10/celery-claude-recursive-orchestration/) — 2026-10-30
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
+- [Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/) — 2026-12-04
