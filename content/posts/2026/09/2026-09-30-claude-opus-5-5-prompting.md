@@ -171,6 +171,7 @@ Text inside <pasted_content> tags was pasted into the message by the user from s
 
 ## 参考
 
+- [Claude Opus 5 は「AI組織の経営者」として使う](/blogs/posts/2026/12/opus-5-ai-organization-manager/)（前世代の Opus 5 で、サブエージェントの分担・反証・権限設計を整理した記事）
 - [Prompting Claude Opus 5.5](https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5)（Claude Platform Docs）
 - [What's new in Claude Opus 5.5](https://platform.claude.com/docs/en/models/opus-5-5/whats-new-opus-5-5)（Claude Platform Docs）
 - [Introducing Claude Opus 5.5](https://www.anthropic.com/claude-opus-5-5)（Anthropic）

@@ -166,3 +166,5 @@ const survives = votes.filter(Boolean).filter(v => !v.refuted).length >= 2
 とはいえ、これは「がっかり」な話ではありません。むしろ、暴走的にエージェントとトークンを消費しないよう**意図的にオプトイン設計**になっているのは健全です。`/effort ultracode` を試すにせよ、プロンプトに "workflow" と入れて手動で起動するにせよ、まずは小さなレビューや調査タスクで `/workflows` の画面を眺めてみるのが、この新しいパラダイムを掴む一番の近道でしょう。
 
 「進化が早すぎてついていけない」——その感覚は正常です。ただ、誇張に振り回されず一次情報で仕様を確かめる癖さえあれば、変化はちゃんと追えます。
+
+> Opus 5 で ultracode やサブエージェントを使い分ける実践例は「[Claude Opus 5 は「AI組織の経営者」として使う](/blogs/posts/2026/12/opus-5-ai-organization-manager/)」にまとめました。その後の Claude Code では `/effort ultracode` の挙動も変わっているので、あわせて確認してください。
