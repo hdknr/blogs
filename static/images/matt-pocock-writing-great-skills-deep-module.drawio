@@ -1,0 +1,56 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="deep-module-skills" name="Deep Module Skills">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="520" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="小さい窓口・大きい裏方：スキルの合成" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="500" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Entry layer -->
+        <mxCell id="entry-group" value="窓口（人間が呼ぶスキル）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="70" width="780" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="gwd" value="/grill-with-docs&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;本文は 1 行の合成指示&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="140" y="115" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="ica" value="/improve-codebase-architecture&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;3 つの部品を組み合わせる&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="500" y="115" width="260" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Building block layer -->
+        <mxCell id="block-group" value="裏方（共通部品になるスキル）" style="rounded=1;align=left;spacingLeft=12;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="60" y="300" width="780" height="170" as="geometry"/>
+        </mxCell>
+        <mxCell id="grilling" value="grilling&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;インタビューループの&lt;br&gt;共通エンジン&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="100" y="350" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="dm" value="domain-modeling&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;ドメインモデルの&lt;br&gt;構築・更新&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="350" y="350" width="200" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="cd" value="codebase-design&lt;br&gt;&lt;font style=&quot;font-size:10px&quot;&gt;Deep Module 語彙の&lt;br&gt;共通定義&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="600" y="350" width="200" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="endArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="gwd" target="grilling">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="endArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=2;" edge="1" parent="1" source="gwd" target="dm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="endArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" edge="1" parent="1" source="ica" target="grilling">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="endArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" edge="1" parent="1" source="ica" target="dm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="endArrow=classic;html=1;strokeColor=#6c8ebf;strokeWidth=2;dashed=1;" edge="1" parent="1" source="ica" target="cd">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
