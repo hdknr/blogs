@@ -295,6 +295,8 @@ Claude Code ではプラグインのコマンドに接頭辞が付くため、`/
 
 形式検証というと「どの道具で何を証明するか」に目が向きがちですが、実際には「何を守るべきか」を決めることこそが最も難しい部分です。そこをモデルとその図で埋めるのは、エージェント時代の形式手法の現実的な入り口だと思います。
 
+> pstack の `/create-formal-verification-skill`・`/statechart`・`/maintain-formal-verification-skill` を、会議室予約の二重予約の例で通して使う流れは「[PStack と TLA+ で始める AI 時代の形式検証](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/)」にまとめました。予約モデルを実際に TLC で回した結果も載せています。
+
 ## 参考
 
 - [poteto さんの投稿（X）](https://x.com/poteto/status/2112736749281759566)
