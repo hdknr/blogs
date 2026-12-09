@@ -78,6 +78,7 @@ Web 層（HTML・CSS・JS）だけをサーバーから配信して差し替え�
 
 ## 関連ページ
 
+- [Apple の非表示 App（Unlisted App）で配信する](/blogs/wiki/guides/apple-unlisted-app/) — 作った iOS アプリを検索に載せずリンクだけで配る
 - [GitHub Actions のセキュリティ](/blogs/wiki/guides/github-actions-security/) — CI で署名鍵などのシークレットを扱う際の注意
 - [JWT Bearer Grant](/blogs/wiki/concepts/jwt-bearer-grant/) — モバイルの認証・トークン発行に関わる仕組み
 - [Git](/blogs/wiki/tools/git/) — `ios/`・`android/` をソースとして管理する前提

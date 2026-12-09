@@ -2,7 +2,7 @@
 title: "TLA+ と TLC"
 description: "Leslie Lamport が考案した形式仕様記述言語 TLA+ と、そのモデル検査器 TLC。設計の到達しうる全状態を探索し、不変条件違反・デッドロック・活性の破れを反例トレースつきで返す。並行処理や分散システムの設計バグを実装前に見つける道具"
 date: 2026-11-09
-lastmod: 2026-12-06
+lastmod: 2026-12-09
 aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器"]
 related_posts:
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
@@ -13,6 +13,7 @@ related_posts:
   - "/posts/2026/11/positive-control-in-systems/"
   - "/posts/2026/11/tla-plus-tlc-performance-tuning/"
   - "/posts/2026/11/tlc-dot-state-graph/"
+  - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
 tags: ["TLA+", "形式手法", "モデル検査", "ソフトウェア検証", "同時実行制御"]
 ---
 
@@ -45,6 +46,8 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 - `Init`（初期状態）と `Next`（遷移ルール）を書き、`Spec == Init /\ [][Next]_vars /\ WF_vars(Next)` のようにまとめる
 - 設定ファイルの `CONSTANTS` で定数（購入者 `{b1, b2}` などのモデル値）を与え、`INVARIANT` に不変条件、`PROPERTY` に時相性質を指定する
 - 全員が終わったあとに何も変えないステップ（`Done`）を置かないと、正常終了がデッドロックとして報告される
+  - 「確定して終わる」のが正常な終わり方なら、`.cfg` に `CHECK_DEADLOCK FALSE` を書いて検査自体を外してもよい（CLI の `-deadlock` と同じ）
+- `Cardinality` を使うには `FiniteSets`、`<=` などの比較演算子には `Naturals` が要る。`EXTENDS Naturals, FiniteSets` を忘れると `Could not find declaration or definition of symbol '<='` で止まる
 
 ### 探索の仕組み
 
@@ -55,6 +58,8 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 既定は**幅優先**なので、安全性の違反は**最短の反例トレース**として返る（複数ワーカーでは厳密に最短とは限らない）。`-dfid` で反復深化の深さ優先、`-simulate` でランダムシミュレーション、`-continue` で最初の違反で止めずに続行する。
 
 例：在庫 1 個を 2 人が「確認 → 減算」の 2 ステップで買うモデルでは、到達状態は 10 個。「b1 確認 → b2 確認 → b1 減算 → b2 減算」の 4 ステップで在庫が -1 になる反例を TLC が返す。確認と減算を 1 ステップ（アトミック）にすると、この実行順は存在しなくなる。
+
+最短の反例は、人が思い描いたシナリオと一致するとは限らない。会議室予約のモデル（仮押さえ → 期限切れ → 遅れて届く決済通知）では、想定した「B が先に確定し、A の遅延通知で二重予約」ではなく、「A の遅延通知で A が確定し、枠は空いたままなので B も確定」という別の経路が返った。同じ欠陥から来る別の道筋で、反例が想定とずれたこと自体が「枠の持ち主を更新していない」という 2 つ目の欠陥の手がかりになった。修正版（仮押さえ中だけ確定し、期限切れ後の通知は返金に回す）は 21 状態を探索して違反なし。壊れた版で違反が出ることを先に見ておくのが[陽性対照](/blogs/wiki/concepts/positive-control/)になる。
 
 ### 検証できる性質
 
@@ -118,6 +123,7 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 
 ## 関連ページ
 
+- [PStack](/blogs/wiki/tools/pstack/) — TLA+ を既定の検査器にして、形式検証をプロジェクト専用の Skill として組み込む
 - [状態遷移モデル（statechart）](/blogs/wiki/concepts/statechart/) — `-dump dot` の状態グラフを図の正本にする
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 道具の選び方と LLM との役割分担
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きの構文で書き、Apalache・TLC で検査する
@@ -137,3 +143,4 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 - [陽性対照（ポジティブコントロール）とは？ IT の監視・テストで「異常なし」を信じる前に確かめること](/blogs/posts/2026/11/positive-control-in-systems/) — 2026-11-13
 - [TLA+ のモデル検査器 TLC を速くする — 状態数を減らすモデリングと実行オプションの調整](/blogs/posts/2026/11/tla-plus-tlc-performance-tuning/) — 2026-11-20
 - [TLA+ の TLC が出力する .dot ファイルとは — 状態グラフを Graphviz で可視化する](/blogs/posts/2026/11/tlc-dot-state-graph/) — 2026-11-27
+- [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09

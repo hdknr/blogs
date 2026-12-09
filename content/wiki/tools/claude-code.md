@@ -186,6 +186,7 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 
 ## 関連ページ
 
+- [エージェントスキルの設計原則](/blogs/wiki/concepts/agent-skill-design/) — SKILL.md を予測可能に書くための 6 つの概念
 - [コンテキスト圧縮](/blogs/wiki/concepts/context-compression/) — Claude Code のコンテキスト管理戦略
 - [Context Rot](/blogs/wiki/concepts/context-rot/) — コンテキスト劣化現象と 5 つの対処法
 - [LLM Wiki パターン](/blogs/wiki/concepts/llm-wiki-pattern/) — Claude Code を活用した知識管理パターン

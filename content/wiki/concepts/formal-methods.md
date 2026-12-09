@@ -2,7 +2,7 @@
 title: "形式手法（Formal Methods）"
 description: "仕様や設計を数学的に厳密な形で書き、その性質を機械で検査する技術群。AI コード生成の普及で再評価され、LLM に形式化させて検査器に判定させる使い方が実用になっている"
 date: 2026-07-15
-lastmod: 2026-11-15
+lastmod: 2026-12-09
 aliases: ["形式手法", "Formal Methods", "形式検証", "verification bottleneck", "検証ボトルネック", "モデル検査", "SMT ソルバ", "Z3", "TLA+", "TLC", "Quint", "Apalache", "有界モデル検査", "契約書の形式検証"]
 related_posts:
   - "/posts/2026/06/formal-methods-ai-verification/"
@@ -14,6 +14,7 @@ related_posts:
   - "/posts/2026/11/quint-formal-specification-language/"
   - "/posts/2026/11/contract-formal-verification/"
   - "/posts/2026/11/positive-control-in-systems/"
+  - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
 tags: ["形式手法", "ソフトウェア検証", "AI", "プログラミング言語", "品質保証", "モデル検査", "TLA+"]
 ---
 
@@ -73,6 +74,8 @@ tags: ["形式手法", "ソフトウェア検証", "AI", "プログラミング�
 - **LLM（Claude Code など）**：主張の抽出、形式化、反例の説明、修正案、例え話での説明
 - **検査器（Z3、TLC など）**：正しさの判定。LLM の「問題ありません」は判定にならない
 
+この分担を Skill として配る例が [PStack](/blogs/wiki/tools/pstack/)。人が業務ルールと前提を決め、AI がモデル案と反例の再現テストを書き、PStack が検証器の選択と「変更のたびに再検査する」手順を揃え、TLC が探索する。コードが変わったのに検証が変わらず、存在しないコードを表したモデルが通り続ける「ずれ（drift）」を見張る Skill まで含む点が、単発の検証との違い。
+
 mizchi さんが挙げるプロンプト例は、「今あるコードを形式化できる部分を形式化して、それをテストオラクルに、実装がそれに従ってるか確認して」「モデル検査で反例が出たら、それを実際のテストケースに落として」「何を検査したか、ドメインの言葉を使わずに例え話で説明して」。
 
 ### 実践で効く 4 つの規律
@@ -110,6 +113,7 @@ AI エージェントがコード生成を担うと構図が逆転する。
 
 ## 関連ページ
 
+- [PStack](/blogs/wiki/tools/pstack/) — 形式検証をプロジェクト専用の再検査 Skill にする
 - [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) — 状態遷移・並行実行を全探索するモデル検査器
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きで書き、Apalache・TLC で検査する
 - [SMT ソルバ（Z3）](/blogs/wiki/concepts/smt-solver/) — 数値・条件式の両立を判定する。契約書の検証例
@@ -134,3 +138,4 @@ AI エージェントがコード生成を担うと構図が逆転する。
 - [Quint とは — TLA+ の論理をプログラマ向けの構文で書く形式仕様記述言語と、TLC との使い分け](/blogs/posts/2026/11/quint-formal-specification-language/) — 2026-11-09
 - [契約書を形式手法で検証する — モデル検査と SMT ソルバで条項の矛盾・デッドロックを見つける](/blogs/posts/2026/11/contract-formal-verification/) — 2026-11-11
 - [陽性対照（ポジティブコントロール）とは？ IT の監視・テストで「異常なし」を信じる前に確かめること](/blogs/posts/2026/11/positive-control-in-systems/) — 2026-11-13
+- [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09

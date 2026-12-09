@@ -2,13 +2,14 @@
 title: "状態遷移モデル（statechart）"
 description: "システムの振る舞いを状態と遷移で書くモデルと、その図（状態遷移図）。エージェントには図を描かせずモデル（TLA+ や SCXML）を書かせて図はレンダリングする考え方、形式検証の前に状態遷移を見せて守るべき性質を言語化する手順、pstack の /statechart、TLA+ と SCXML の使い分け"
 date: 2026-11-19
-lastmod: 2026-12-06
+lastmod: 2026-12-09
 aliases: ["statechart", "statecharts", "ステートチャート", "状態遷移図", "状態遷移", "ステートマシン", "状態機械", "SCXML", "State Chart XML", "XState", "Harel statechart", "pstack", "/statechart", "create-formal-verification-skill"]
 related_posts:
   - "/posts/2026/11/statechart-before-formal-verification/"
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
   - "/posts/2026/11/requirements-definition-book-ai/"
   - "/posts/2026/11/tlc-dot-state-graph/"
+  - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
 tags: ["状態遷移図", "SCXML", "形式手法", "TLA+", "モデル検査", "Agent Skills"]
 ---
 
@@ -44,6 +45,8 @@ pstack は poteto さんの Skill 集で、Cursor のプラグインとして配
 
 `/statechart` は図を描いていない。正本は TLA+ の仕様で、エージェントはビューの関数（状態のラベルを返す `state()`、遷移のラベルを返す `step()`）だけを書き、変換は自動で行われる。ラベルは「再生ボタンを押す」のようなユーザーから見た出来事にし、条件付き遷移は `[while the file loads]` のように角括弧で添え、矢印は 20 本前後に抑える。図に出た反例は 1 アクションずつ実コードで再現し、再現しなければモデルを疑う。
 
+図にするのは「利用者 1 人分」の遷移でもよい。会議室予約の例では、未予約 → 仮押さえ中 → 予約確定の一本道に、10 分経過による期限切れと、期限切れの後に遅れて届く決済通知の遷移を足すだけで、二重予約の原因になる遷移（期限切れ → 予約確定）が 1 本の矢印として見える。修正版ではその矢印を「期限切れ → 返金」に付け替える。PStack 全体の構成と、コード変更後に検証を見直す `/maintain-formal-verification-skill` は [PStack](/blogs/wiki/tools/pstack/) にまとめた。
+
 ### TLC の状態グラフから図を作る
 
 モデルから図をレンダリングする具体的な経路が、TLC の `-dump dot` が書き出す状態グラフ（全状態と全遷移の DOT ファイル）である。TLC の標準出力には状態数と反例しか出ないので、状態空間の全体が要るツールはこれを読む。spec-loop の `formal-statechart.py` は次の手順で、利用者が読める状態遷移図を TLC が検査したとおりに作る。
@@ -74,6 +77,7 @@ pstack の「README やチュートリアルを先に書かせる」、`/in-your
 
 ## 関連ページ
 
+- [PStack](/blogs/wiki/tools/pstack/) — `/statechart` と形式検証 Skill を含む Skill 集
 - [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) — 状態遷移モデルの正本と、到達状態を全探索するモデル検査器
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 問いの形による道具の選び方と LLM との分担
 - [Lean 4（仕様記述言語として）](/blogs/wiki/tools/lean/) — 形式仕様を正本にして生成物を人に見せる、同じ向きの方式
@@ -87,3 +91,4 @@ pstack の「README やチュートリアルを先に書かせる」、`/in-your
 - [TLA+ のモデル検査器 TLC とは — 起こりうる全状態を総当たりして設計バグを見つける](/blogs/posts/2026/11/tla-plus-tlc-model-checker/) — 2026-11-06
 - [『図と事例でやさしく学べる 要件定義 基本からAI対応まで』を目次から読む — 5 領域モデルと生成 AI の使いどころ](/blogs/posts/2026/11/requirements-definition-book-ai/) — 2026-11-17
 - [TLA+ の TLC が出力する .dot ファイルとは — 状態グラフを Graphviz で可視化する](/blogs/posts/2026/11/tlc-dot-state-graph/) — 2026-11-27
+- [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09
