@@ -2,7 +2,7 @@
 title: "マルチエージェント調整パターン"
 description: "複数 AI エージェントを協調させる5つの設計パターン。Anthropic が体系化した Generator-Verifier・Orchestrator-Subagent・Agent Teams・Message Bus・Shared State"
 date: 2026-04-11
-lastmod: 2026-12-06
+lastmod: 2026-12-09
 aliases: ["マルチエージェントパターン", "multi-agent-coordination", "エージェント同士の会話"]
 related_posts:
   - "/posts/2026/04/anthropic-multi-agent-coordination-patterns/"
@@ -13,6 +13,7 @@ related_posts:
   - "/posts/2026/10/celery-claude-recursive-orchestration/"
   - "/posts/2026/11/agents-talking-to-agents/"
   - "/posts/2026/12/event-driven-architecture-fundamentals/"
+  - "/posts/2026/12/opus-5-ai-organization-manager/"
 tags: ["マルチエージェント", "AIアーキテクチャ", "設計パターン", "anthropic", "エージェント"]
 ---
 
@@ -99,6 +100,9 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - **spec-loop / dev-loop** — 使う経路はサブエージェントだけ。cruise の親と周ごとの子が Orchestrator-Subagent、実装役と Verifier・Planner と 3 体の判定役が Generator-Verifier、状態は親だけが書ける台帳（Shared State）で受け渡す。`claude -p` の子プロセスとはメッセージではなく台帳ファイルで状態を引き継ぐ。関門は 2 パスで打ち切り、閉じる条件は「指摘 0 件」ではなく受入基準の確認。子の生出力はファイルに落とし、親は要約行だけ読む
 - **Celery による再帰的 Orchestrator-Subagent** — 計画役の `claude -p` が次の子タスクを JSON で提案し、コードが許可リスト・上限・重複を検査してから `chord` で並列実行、結果を持って計画役に戻る。オーケストレーターの「判断」と「権限」を分け、権限はコードが握る。計画役を Claude と Codex で切り替えれば、ベンダーをまたいだ生成と批評の分離にも広げられる（[Celery](/blogs/wiki/tools/celery/)）
 
+- **調査を 4 つの波で回す** — Scout（少数で論点と一次情報源を確かめる）→ Fan-out（論点ごとに並列調査）→ Adversarial Verification（別のエージェントが結論を否定する証拠を探す）→ Completeness Critic（さらに別のエージェントが調べ忘れを探し、あれば Fan-out に戻る）。Orchestrator-Subagent の上に Generator-Verifier を 2 段重ねた形で、最後まで反証に耐えた主張だけを採る。Claude Code のワークフローが名前を挙げるのは fan-out と adversarial verification までで、Scout・Completeness Critic は元記事の整理
+- **工程ごとに権限を差し替える** — 調査中は読み取り系のツールだけ、実装で編集・実行を足し、監査では再び書き込みとデプロイを外す。会話の途中でツールを付け外しできる API（ベータ）を使えば、プロンプトキャッシュを捨てずに「社員証」を替えられる。モデルの Effort を常に最大にするより、工程と権限の設計のほうが結果を左右する
+
 ## 関連ページ
 
 - [A2A プロトコル](/blogs/wiki/concepts/a2a-protocol/) — ベンダーをまたぐエージェント間通信の標準
@@ -125,3 +129,4 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - [Celery と claude -p で組む再帰的なエージェントオーケストレーション](/blogs/posts/2026/10/celery-claude-recursive-orchestration/) — 2026-10-30
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
 - [イベント駆動アーキテクチャ（EDA）の基本 — 設計・パターン・運用の 3 つの領域](/blogs/posts/2026/12/event-driven-architecture-fundamentals/) — 2026-12-06
+- [Claude Opus 5 は「AI組織の経営者」として使う — ultracode・反証エージェント・権限設計の実践プロンプト](/blogs/posts/2026/12/opus-5-ai-organization-manager/) — 2026-12-07
