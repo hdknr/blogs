@@ -172,6 +172,8 @@ Rocq では、証明はカーネルと呼ばれる小さな検査器にかけら
 
 だから、証明を書くのが人でも AI でも、信頼すべきなのは検査器と、定理の書き方（仕様）だけになります。証明そのものがどれだけ長くても、人が読む必要はありません。AI がでたらめな証明を書いても、カーネルを通らなければ「合格」にはならないからです。
 
+Rocq の仕組みや実際の書き方、Lean との違いは「[Rocq（旧 Coq）とは？ 証明支援系の仕組みと書き方、Lean との違いを解説](/blogs/posts/2026/12/rocq-prover-intro/)」で詳しく解説しています。
+
 ## Anthropic の研究: Claude は何を証明したのか
 
 Anthropic は 2026 年 10 月 22 日、研究「[LLMs are making formal software verification feasible at a much larger scale](https://www.anthropic.com/research/formal-verification)」を公開しました。Theorem 社との共同研究です。全体の流れは次の図のとおりです。
