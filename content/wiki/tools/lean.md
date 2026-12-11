@@ -85,6 +85,7 @@ theorem discount_le_total (t : Nat) (m : Bool) : discount t m ≤ t := by
 ## 関連ページ
 
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 問いの形による道具の選び方
+- [Rocq（旧 Coq）](/blogs/wiki/tools/rocq/) — 同じ設計の定理証明支援系。プログラム検証の蓄積に重心
 - [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) — 状態遷移・並行実行を全探索するモデル検査器
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付き構文で書く
 - [SMT ソルバ（Z3）](/blogs/wiki/concepts/smt-solver/) — 有限の述語の反例を探す

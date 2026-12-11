@@ -116,6 +116,8 @@ AI エージェントがコード生成を担うと構図が逆転する。
 - [PStack](/blogs/wiki/tools/pstack/) — 形式検証をプロジェクト専用の再検査 Skill にする
 - [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) — 状態遷移・並行実行を全探索するモデル検査器
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きで書き、Apalache・TLC で検査する
+- [Rocq（旧 Coq）](/blogs/wiki/tools/rocq/) — 無限の範囲の定理を証明する定理証明支援系。小さなカーネルだけを信頼する設計
+- [Lean 4](/blogs/wiki/tools/lean/) — 定理証明支援系を仕様の正本として使う
 - [SMT ソルバ（Z3）](/blogs/wiki/concepts/smt-solver/) — 数値・条件式の両立を判定する。契約書の検証例
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 「反例なし」を信じる前に、壊したモデルで反例が出ることを見る
 - [要求仕様書作成ループ](/blogs/wiki/concepts/requirements-spec-loop/) — 仕様レビューループの Formal Checker として使う
