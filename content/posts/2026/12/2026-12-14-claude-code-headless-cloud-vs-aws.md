@@ -43,7 +43,7 @@ tags: ["claude-code", "aws", "Amazon Bedrock", "コーディングエージェ�
 | 社内リソースへのアクセス | 前提にしていない | できる | できる |
 | 起動のしかた | Web・モバイル・`claude --cloud`・Routines | Web・`claude --cloud`・Routines など | EventBridge などで自前で組む |
 | 構築・運用の手間 | ほぼなし | ランナーの運用が必要 | すべて自前 |
-| 利用条件・費用 | Pro / Max / Team / Enterprise など。プランの使用量に含まれる | Team / Enterprise | AWS の利用料 |
+| 利用条件・費用 | Pro / Max / Team / Enterprise など。プランの使用量に含まれる | Team / Enterprise。組織の使用量に含まれる | Bedrock のトークン料金と実行環境の利用料 |
 
 以下、順に見ていきます。
 
@@ -241,6 +241,38 @@ AWS の公式ブログ「[Extend Claude Code to remote sessions on Amazon Bedroc
 
 GitHub のトークンを VM の外に置く A の作りを、AWS の部品で組み直すイメージです。
 
+### 6. 料金：サブスクリプションではなく Bedrock の従量課金が前提になる
+
+C の構成では、Claude のモデル呼び出しは **API の従量課金（トークン量に応じた課金）** を前提に組みます。公式ドキュメントがサーバーでの実行向けに案内している認証は、クラウド事業者の認証情報か API キーです。呼び出し先は 2 通りあります。
+
+| 呼び出し先 | 設定 | 課金 |
+|---|---|---|
+| Amazon Bedrock | `CLAUDE_CODE_USE_BEDROCK=1`。認証は実行ロール（IAM） | AWS の請求にトークン料金として載る |
+| Anthropic API（直接） | `ANTHROPIC_API_KEY` を渡す | Anthropic の API 料金を別途支払う |
+
+AWS 上で動かすなら、Bedrock を使うのが自然です。長期の API キーを持たせずに IAM ロールで認証でき、費用も呼び出しログも AWS の中で管理できるからです。
+
+サブスクリプションの認証とは、次のような関係になります。
+
+- **`--bare` では使えない**：2 節で触れたとおり、`--bare` はサブスクリプションのログインも、後述の `CLAUDE_CODE_OAUTH_TOKEN` も使わない
+- **長期トークンという手段はある**：`claude setup-token` で発行する長期トークンを `CLAUDE_CODE_OAUTH_TOKEN` で渡せば、`--bare` なしの `claude -p` はサブスクリプションの認証で動く。公式ドキュメントでは CI やスクリプト向けの手段として紹介されている
+- **Agent SDK で作ったものを他の人に提供するなら使えない**：Anthropic は、事前の承認がない限り、Agent SDK で作ったエージェントを含め、第三者が自社の製品で claude.ai のログインや利用枠を提供することを認めていない。API キーによる認証を使うよう案内している
+
+AgentCore のような実行基盤に載せるなら、Bedrock の従量課金で組むのが素直です。サブスクリプションの枠の中で無人実行を回したいなら、A（Claude Code on the web）か B を使う手があります。B のセッションも、A と同じく組織の Claude Code 使用量に数えられます。ただし前述のとおり、Bedrock を使う設定にした Claude Code からは、`--cloud` で A を起動できません。
+
+費用は大きく 2 つに分かれます。
+
+1. **Bedrock のトークン料金**：入力・出力・キャッシュの読み書きのトークン量に応じてかかる
+2. **実行環境の料金**：AgentCore Runtime（microVM 型）なら、CPU とメモリの使用量に応じた秒単位の課金。ECS などでも、エージェントを動かす基盤の利用料がかかる
+
+従量課金なので、次の 3 つで費用を管理します。
+
+- **モデルを固定する**：`ANTHROPIC_MODEL` を指定する。固定しないと Opus の単価で課金される（公式ドキュメントの注意書き）
+- **1 回の上限を決める**：CLI なら `--max-budget-usd`、Agent SDK なら `maxBudgetUsd` や `maxTurns` を設定する。上限の判定は手元での費用の見積もりに基づくため、少し超えることがある。余裕を持たせて設定する
+- **プロンプトキャッシュを活かす**：Claude Code は Bedrock でもプロンプトキャッシュを自動で使う。ただし、リージョンによっては使えない場合がある
+
+具体的な単価は変わることがあるため、導入前に Amazon Bedrock と AgentCore の料金ページで確認してください。
+
 ## どれを選ぶか
 
 | やりたいこと | おすすめ |
@@ -261,6 +293,7 @@ GitHub のトークンを VM の外に置く A の作りを、AWS の部品で�
 - Claude Code on the web は、隔離 VM・通信のプロキシ・VM の外に置いた GitHub トークンで安全性を確保している。ただし Bedrock 経由では使えない
 - 社内ネットワークの資源に触らせるなら、B か C を使う
 - AWS 上では、Bedrock・IAM ロール・`claude -p --bare`（または Agent SDK）・AgentCore や ECS を組み合わせる
+- AWS 上の構成は Bedrock の従量課金を前提に組み、モデルの固定と 1 回あたりの上限で費用を管理する
 - どの置き場所でも、権限を用途ごとに絞り、最終判断を人に残す設計が肝になる
 
 ## 参考
@@ -271,6 +304,9 @@ GitHub のトークンを VM の外に置く A の作りを、AWS の部品で�
 - [Self-hosted environments（Claude Code Docs）](https://code.claude.com/docs/en/self-hosted-environments)
 - [Amazon Bedrock（Claude Code Docs）](https://code.claude.com/docs/en/amazon-bedrock)
 - [Headless mode（Claude Code Docs）](https://code.claude.com/docs/en/headless)
+- [Authentication（Claude Code Docs）](https://code.claude.com/docs/en/authentication)
+- [Agent SDK overview（Claude Code Docs）](https://code.claude.com/docs/en/agent-sdk/overview)
+- [Amazon Bedrock AgentCore の料金（AWS）](https://aws.amazon.com/bedrock/agentcore/pricing/)
 - [Hosting the Agent SDK（Claude Code Docs）](https://code.claude.com/docs/en/agent-sdk/hosting)
 - [Secure deployment（Claude Code Docs）](https://code.claude.com/docs/en/agent-sdk/secure-deployment)
 - [What is Amazon Bedrock AgentCore?（AWS ドキュメント）](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
