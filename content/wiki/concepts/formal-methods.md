@@ -15,6 +15,7 @@ related_posts:
   - "/posts/2026/11/contract-formal-verification/"
   - "/posts/2026/11/positive-control-in-systems/"
   - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
+  - "/posts/2026/12/verification-at-scale-layers/"
 tags: ["形式手法", "ソフトウェア検証", "AI", "プログラミング言語", "品質保証", "モデル検査", "TLA+"]
 ---
 

@@ -20,6 +20,7 @@ related_posts:
   - "/posts/2026/10/harness-design-intro-guardrails-boundary/"
   - "/posts/2026/10/jev-system-one-model/"
   - "/posts/2026/10/harness2-recursive-agent-harnessing/"
+  - "/posts/2026/12/verification-at-scale-layers/"
 tags: ["agent", "品質保証", "CLAUDE.md", "設計パターン", "ロックイン"]
 ---
 
