@@ -95,6 +95,8 @@ X の紹介投稿と Newbee Passport の記事によれば、落ち着いたの�
 
 ブームの熱が引いた後に差がつくのは、どのツールを使うかより、**仕組みにどこまで任せ、どこを人が握るか**の設計だと筆者は考えます。
 
+Claude Code を例に、クラウドのヘッドレス実行をどこで動かすか（Claude Code on the web・self-hosted environment・AWS 上の自前構成）は「[Claude Code をヘッドレスで動かす 3 つの置き場所 — on the web の仕組みと AWS 上の構成](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/)」で整理しています。
+
 ## まとめ
 
 - 「コーディングエージェントブームが去った」は、AI コーディングが廃れたという意味ではない。使うのが当たり前になり、重心が移ったという意味
