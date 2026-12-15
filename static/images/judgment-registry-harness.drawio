@@ -1,0 +1,96 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="registry" name="Judgment registry harness">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="720" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="判断の台帳を中心にしたハーネス" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="300" y="15" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Runtime lane -->
+        <mxCell id="lane1" value="実行時: 1 回の判断の流れ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="20" y="60" width="1160" height="250" as="geometry"/>
+        </mxCell>
+        <mxCell id="r1" value="&lt;b&gt;① ルール&lt;/b&gt;&lt;br&gt;決まればここで終わり" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="40" y="100" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="r2" value="&lt;b&gt;② 台帳を引く&lt;/b&gt;&lt;br&gt;版・モード・閾値&lt;br&gt;評価記録の有無" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="100" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="r3" value="&lt;b&gt;③ 判定モデル&lt;/b&gt;&lt;br&gt;P(yes) を受け取る&lt;br&gt;失敗したら人へ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="450" y="100" width="170" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="r4" value="&lt;b&gt;④ モードと閾値&lt;/b&gt;&lt;br&gt;enforce かつ&lt;br&gt;P ≥ 閾値 か" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="660" y="85" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5a" value="&lt;b&gt;自動で処理&lt;/b&gt;&lt;br&gt;一部をラベル待ちへ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="890" y="85" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="r5b" value="&lt;b&gt;人に回す&lt;/b&gt;&lt;br&gt;（shadow では常にこちら）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="890" y="150" width="160" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="r6" value="&lt;b&gt;⑤ ログ&lt;/b&gt;：入力・P・判断の版・振り分け先（人の判断も同じログへ）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="240" y="230" width="810" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Registry -->
+        <mxCell id="reg" value="&lt;b&gt;判断の台帳&lt;/b&gt;（registry.yaml）&lt;br&gt;判断ごとに：版・質問文・モデル・モード・閾値・抜き取り率・評価記録&lt;br&gt;&lt;font color=&quot;#b85450&quot;&gt;評価記録の版とモデルが一致しなければ enforce にならない&lt;/font&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="300" y="335" width="600" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Lifecycle lane -->
+        <mxCell id="lane2" value="判断の一生: 評価が enforce への関門" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;align=left;spacingLeft=10;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="20" y="440" width="1160" height="260" as="geometry"/>
+        </mxCell>
+        <mxCell id="l1" value="&lt;b&gt;候補&lt;/b&gt;&lt;br&gt;人が毎回見ている&lt;br&gt;判断を洗い出す" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="40" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l2" value="&lt;b&gt;定義&lt;/b&gt;&lt;br&gt;質問文と判断基準&lt;br&gt;（人が確認）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="200" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l3" value="&lt;b&gt;shadow&lt;/b&gt;&lt;br&gt;記録だけ取る" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="360" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l4" value="&lt;b&gt;ラベル&lt;/b&gt;&lt;br&gt;確率を伏せて&lt;br&gt;人が付ける" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="520" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l5" value="&lt;b&gt;評価&lt;/b&gt;&lt;br&gt;指標を計算し&lt;br&gt;台帳に記録" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="680" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l6" value="&lt;b&gt;enforce&lt;/b&gt;&lt;br&gt;人が閾値を決めて&lt;br&gt;有効にする" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="840" y="490" width="140" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="l7" value="&lt;b&gt;監視&lt;/b&gt;&lt;br&gt;抜き取りに&lt;br&gt;ラベルを付け続ける" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1000" y="490" width="160" height="70" as="geometry"/>
+        </mxCell>
+        <mxCell id="legend" value="緑＝人が持つ工程　青＝エージェントに任せられる工程" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="40" y="660" width="400" height="25" as="geometry"/>
+        </mxCell>
+
+        <!-- runtime edges -->
+        <mxCell id="er1" value="決まらない" style="endArrow=block;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="r1" target="r2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er2" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="r2" target="r3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er3" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="r3" target="r4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er4" value="はい" style="endArrow=block;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="r4" target="r5a"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er5" value="いいえ" style="endArrow=block;html=1;strokeColor=#333333;fontSize=10;" edge="1" parent="1" source="r4" target="r5b"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="er6" style="endArrow=block;html=1;strokeColor=#9673a6;dashed=1;edgeStyle=orthogonalEdgeStyle;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="r5b" target="r6"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1100" y="175"/><mxPoint x="1100" y="255"/></Array></mxGeometry></mxCell>
+
+        <!-- registry edges -->
+        <mxCell id="eg1" value="読む" style="endArrow=block;html=1;strokeColor=#d6b656;dashed=1;fontSize=10;exitX=0.15;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;edgeStyle=orthogonalEdgeStyle;" edge="1" parent="1" source="reg" target="r2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="390" y="320"/><mxPoint x="210" y="320"/><mxPoint x="210" y="185"/><mxPoint x="325" y="185"/></Array></mxGeometry></mxCell>
+        <mxCell id="eg2" value="評価記録を書く" style="endArrow=block;html=1;strokeColor=#d6b656;dashed=1;fontSize=10;entryX=0.75;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="l5" target="reg"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="eg3" value="ログから層化抽出" style="endArrow=block;html=1;strokeColor=#9673a6;dashed=1;fontSize=10;edgeStyle=orthogonalEdgeStyle;exitX=0;exitY=0.5;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="r6" target="l4"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="225" y="255"/><mxPoint x="225" y="430"/><mxPoint x="590" y="430"/></Array></mxGeometry></mxCell>
+
+        <!-- lifecycle edges -->
+        <mxCell id="el1" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l1" target="l2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el2" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l2" target="l3"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el3" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l3" target="l4"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el4" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l4" target="l5"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el5" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l5" target="l6"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el6" style="endArrow=block;html=1;strokeColor=#333333;" edge="1" parent="1" source="l6" target="l7"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="el7" value="正答率が落ちた／質問文・モデルの版が変わった → shadow に戻す" style="endArrow=block;html=1;strokeColor=#b85450;dashed=1;fontSize=11;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="l7" target="l3"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1080" y="620"/><mxPoint x="430" y="620"/></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
