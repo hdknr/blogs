@@ -4,6 +4,7 @@ date: 2026-12-14
 lastmod: 2026-12-14
 slug: "claude-code-headless-cloud-vs-aws"
 draft: false
+description: "Claude Code をヘッドレスで動かす置き場所を、Claude Code on the web・self-hosted environment・AWS 上の自前構成の 3 つで比較。隔離 VM と GitHub プロキシの仕組み、Bedrock と claude -p --bare・AgentCore での構成、IAM とセキュリティ、従量課金の管理、選び方までを公式ドキュメントをもとに整理する。"
 categories: ["AI/LLM", "クラウド/インフラ"]
 tags: ["claude-code", "aws", "Amazon Bedrock", "コーディングエージェント", "AIエージェント"]
 ---
@@ -205,7 +206,7 @@ claude -p "CloudWatch Logs の直近 1 時間のエラーを調べ、原因の�
 | `--permission-mode dontAsk` | 確認が必要な操作を、聞かずに拒否する。無人実行向け |
 | `--max-budget-usd` | 1 回の実行にかける費用の上限 |
 
-`--bare` を付けないと、`-p` はリポジトリの `.claude/settings.json` の hooks や `.mcp.json` の MCP サーバーを読み込みます。このとき、信頼してよいかの確認はありません。外部から渡されたリポジトリを扱うなら、`--bare` を付けておくのが安全です。
+`--bare` を付けないと、`-p` はリポジトリの `.claude/settings.json` の hooks や `.mcp.json` の MCP サーバーを読み込みます。このとき、信頼してよいかの確認はありません。外部から渡されたリポジトリを扱うなら、`--bare` を付けておくのが安全です。`--bare` で入力トークンがどれだけ減るかは「[claude -p の入力トークンを実測 — Claude Code の既定 1 万前後を --bare で約 700 に減らす](/blogs/posts/2026/10/claude-p-input-tokens-bare/)」で実測しています。
 
 なお、`--bare` ではサブスクリプションのログインが使われません。Bedrock 経由なら AWS の認証情報がそのまま読まれますが、Anthropic API を直接使う場合は `ANTHROPIC_API_KEY` が必要です。
 
@@ -252,10 +253,12 @@ C の構成では、Claude のモデル呼び出しは **API の従量課金（�
 
 AWS 上で動かすなら、Bedrock を使うのが自然です。長期の API キーを持たせずに IAM ロールで認証でき、費用も呼び出しログも AWS の中で管理できるからです。
 
+なお、AWS の認証と請求で Anthropic の API を使う経路として、Bedrock とは別に Claude Platform on AWS もあります。両者の違いは「[Claude Platform on AWS が GA — Amazon Bedrock との違いと day-one でフル機能を使える理由](/blogs/posts/2026/05/claude-platform-on-aws-ga/)」で、課金の上限の掛け方は「[Claude Platform on AWS には Spend Limit がない — AWS Budgets と Rate Limit で課金暴走を防ぐ](/blogs/posts/2026/06/claude-platform-on-aws-no-spend-limit/)」で扱っています。
+
 サブスクリプションの認証とは、次のような関係になります。
 
 - **`--bare` では使えない**：2 節で触れたとおり、`--bare` はサブスクリプションのログインも、後述の `CLAUDE_CODE_OAUTH_TOKEN` も使わない
-- **長期トークンという手段はある**：`claude setup-token` で発行する長期トークンを `CLAUDE_CODE_OAUTH_TOKEN` で渡せば、`--bare` なしの `claude -p` はサブスクリプションの認証で動く。公式ドキュメントでは CI やスクリプト向けの手段として紹介されている
+- **長期トークンという手段はある**：`claude setup-token` で発行する長期トークンを `CLAUDE_CODE_OAUTH_TOKEN` で渡せば、`--bare` なしの `claude -p` はサブスクリプションの認証で動く。公式ドキュメントでは CI やスクリプト向けの手段として紹介されている。この場合は 5 時間枠や週次の使用量上限で止まることがある。止まった無人ループの再開方法は「[Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/)」を参照
 - **Agent SDK で作ったものを他の人に提供するなら使えない**：Anthropic は、事前の承認がない限り、Agent SDK で作ったエージェントを含め、第三者が自社の製品で claude.ai のログインや利用枠を提供することを認めていない。API キーによる認証を使うよう案内している
 
 AgentCore のような実行基盤に載せるなら、Bedrock の従量課金で組むのが素直です。サブスクリプションの枠の中で無人実行を回したいなら、A（Claude Code on the web）か B を使う手があります。B のセッションも、A と同じく組織の Claude Code 使用量に数えられます。ただし前述のとおり、Bedrock を使う設定にした Claude Code からは、`--cloud` で A を起動できません。
