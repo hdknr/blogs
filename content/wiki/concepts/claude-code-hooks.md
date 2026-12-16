@@ -2,13 +2,15 @@
 title: "Claude Code Hooks"
 description: "Claude Code のライフサイクルイベント（PostToolUse / Stop / SessionEnd など）にスクリプトをフックして、AI Agent の挙動を周辺ツールから制御する仕組み"
 date: 2026-05-18
-lastmod: 2026-10-30
+lastmod: 2026-12-16
 aliases: ["claude-code-hooks", "PostToolUse", "Stop hook", "SessionEnd hook"]
 related_posts:
   - "/posts/2026/05/claude-code-vault-writeback-automation/"
   - "/posts/2026/05/self-hosted-runner-vault-writeback/"
   - "/posts/2026/10/jev-system-one-model/"
   - "/posts/2026/10/harness-design-intro-guardrails-boundary/"
+  - "/posts/2026/12/end-of-judgment-call-jev-hooks/"
+  - "/posts/2026/12/ael-agentic-engineering-language/"
 tags: ["claude-code", "hooks", "automation", "PostToolUse"]
 ---
 
@@ -77,6 +79,21 @@ Claude Code のフックは、エージェントのライフサイクル上の�
 - hook が `allow` を返しても確認プロンプトが省かれるだけで、settings の deny / ask ルールは上書きされない
 - フックの遅延は Bash 実行ごとに上乗せされる（外部 API 呼び出しで 0.4〜0.5 秒程度）
 
+## Stop で「本当に終わったか」を判定する（完了の柵）
+
+`Stop` フックが `{"decision": "block", "reason": ...}` を返すと、エージェントは `reason` を受け取って作業を続ける。これを完了判定の関門に使える。
+
+- まずテストの終了コード・lint・ビルドなど**コードで決まることをコードで判定**し、落ちていれば block する
+- 「差分が自然言語の要求（GOAL.md など）を満たしたか」のように機械的に決められない部分だけを判定モデル（[Jev](/blogs/wiki/tools/jev/) など）に聞き、確率が閾値未満なら block する
+- 入力の `stop_hook_active` が真なら（続行させた直後の再判定）そのまま終了させ、無限ループを防ぐ
+- 判定モデルに到達できないときは止めない（人が結果を確認する）。テストを同期実行するのでフックのタイムアウトに注意
+
+同じ考え方で、cron から無人エージェント（`claude -p`）を起こす前に「直すべき再現可能なバグがあるか」を安く判定し、yes のときだけ起動する構成もある。判定モデルの確率をそのまま信じず、自分のデータで測ってから閾値を決める点は [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/) を参照。
+
+xAI の Grok Build は Claude Code 互換のフックを持ち、`.claude/settings.json` のフック定義も既定で読み込む。ただし入力 JSON のキーが camelCase（`stopHookActive`）で、プロジェクト側のフックを動かすにはフォルダを信頼済みにする必要がある。
+
+外部ツールがフックを配る例として、[AEL](/blogs/wiki/tools/ael/) は `ael hook install claude-code` でセッション開始・ツール実行後・停止時に仕様とコードの整合検査を差し込む。
+
 ## セキュリティ上の注意
 
 - `settings.json` のフック設定は **任意コード実行と等価** なので、信頼できないリポジトリの `<proj>/.claude/settings.json` を無批判に有効化しない
@@ -89,7 +106,9 @@ Claude Code のフックは、エージェントのライフサイクル上の�
 - [Obsidian Vault Writeback Loop](/blogs/wiki/concepts/obsidian-vault-writeback-loop/) — フックの代表的な応用例
 - [Claude Code × Obsidian 統合ガイド](/blogs/wiki/guides/claude-code-obsidian-integration/) — 具体実装
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) — 馬具・柵・境界の中での hooks の位置づけ
-- [Jev](/blogs/wiki/tools/jev/) — PreToolUse から呼ぶ判定特化モデル
+- [Jev](/blogs/wiki/tools/jev/) — PreToolUse・Stop から呼ぶ判定特化モデル
+- [判断の台帳](/blogs/wiki/concepts/judgment-registry/) — フックから判定モデルを呼ぶ前に通す台帳
+- [AEL](/blogs/wiki/tools/ael/) — フックで仕様とコードの整合を検査するツール
 
 ## ソース記事
 
@@ -97,3 +116,5 @@ Claude Code のフックは、エージェントのライフサイクル上の�
 - [GitHub Actions self-hosted runner で Obsidian Vault 書き戻しを完成させる](/blogs/posts/2026/05/self-hosted-runner-vault-writeback/) — 2026-05-18
 - [Jev とは何か — 文章を書かず「判断だけ」を返す System One モデル](/blogs/posts/2026/10/jev-system-one-model/) — 2026-10-13
 - [ハーネスエンジニアリング入門 — 馬具・柵・境界の3層で AI エージェントを自走させる](/blogs/posts/2026/10/harness-design-intro-guardrails-boundary/) — 2026-10-25
+- [「主観的判断の終焉」— エージェントの yes/no 判断を判定モデル Jev に任せる 3 つのフック](/blogs/posts/2026/12/end-of-judgment-call-jev-hooks/) — 2026-12-14
+- [AEL（Agentic Engineering Language）とは？ 仕様とコードのズレを ael check で機械検査する](/blogs/posts/2026/12/ael-agentic-engineering-language/) — 2026-12-13

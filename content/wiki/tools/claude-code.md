@@ -219,10 +219,13 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [A2A プロトコル](/blogs/wiki/concepts/a2a-protocol/) / [マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/) — エージェント同士の会話経路と設計
 - [Modern Web Guidance](/blogs/wiki/concepts/modern-web-guidance/) — フロントエンド向け Agent Skills
 - [Remote Control ガイド](/blogs/wiki/guides/claude-code-remote-control/) / [claude -p ヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — iPhone からの遠隔操作と非対話実行
+- [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/) — on the web・self-hosted environment・AWS（Bedrock / AgentCore）の置き場所
 - [APM（Agent Package Manager）](/blogs/wiki/tools/apm/) — スキル・プロンプト・MCP サーバーを apm.yml で宣言的に管理する
 - [Supabase](/blogs/wiki/tools/supabase/) — Claude Code 向けの agent-skills を提供する PostgreSQL ベースの BaaS
 - [Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/) — スキャナに検出を任せ、Claude はトリアージ
 - [fast-anything](/blogs/wiki/tools/fast-anything/) — 重い関数だけを Claude Code に Rust へ移植させるプラグイン
+- [agency-agents](/blogs/wiki/tools/agency-agents/) — サブエージェントのペルソナ集
+- [AEL](/blogs/wiki/tools/ael/) — 仕様とコードのずれを検査し、hook で組み込める
 
 ## ソース記事
 

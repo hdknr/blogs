@@ -51,6 +51,7 @@ tags: ["マーケティング", "ma", "crm", "コンテンツマーケティン�
 
 - [HubSpot](/blogs/wiki/tools/hubspot/) — インバウンド思想を製品化した代表的プラットフォーム
 - [STP分析](/blogs/wiki/concepts/stp-analysis/) — 「誰に・何を」を決める基本戦略。CRM/MA のデータで検証可能に回せる
+- [コミュニティ型サブスク](/blogs/wiki/concepts/community-subscription/) — Delight のコミュニティ施策を商品の中心に置いたモデル
 
 ## ソース記事
 

@@ -84,6 +84,7 @@ ssh -G app1 | grep -i '^proxyjump'
 - [WSL2 に SSH で入る設定と罠](/blogs/wiki/guides/wsl2-ssh-setup/) — 接続先側（sshd）の設定
 - [WireGuard](/blogs/wiki/tools/wireguard/) — SSH を開けずに SSM で管理する VPN ハブ
 - [CloudFront + ALB で HTTPS](/blogs/wiki/guides/cloudfront-alb-https/) — AWS 上の別の到達経路
+- [TailRemote](/blogs/wiki/tools/tailremote/) — 画面操作が必要な場面のリモートデスクトップ
 
 ## ソース記事
 

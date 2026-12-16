@@ -68,6 +68,7 @@ AI を活用して動画広告を自動生成するツールカテゴリ。特�
 - [Higgsfield](/blogs/wiki/tools/higgsfield/) — 30 以上の動画・画像モデルを MCP で使える生成プラットフォーム
 - [ショート動画のシナリオ設計と生成](/blogs/wiki/guides/short-video-scenario-generation/) — リバース生成とシナリオ量産の手順
 - [OpenClaw](/blogs/wiki/tools/openclaw/) — AI エージェント（Arcads API と連携実績あり）
+- [生成 AI 販促物の消費者受容](/blogs/wiki/concepts/genai-promo-consumer-perception/) — AI 製の広告・販促物を消費者がどう受け止めるか
 
 ## ソース記事
 

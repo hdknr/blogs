@@ -2,7 +2,7 @@
 title: "マルチエージェント調整パターン"
 description: "複数 AI エージェントを協調させる5つの設計パターン。Anthropic が体系化した Generator-Verifier・Orchestrator-Subagent・Agent Teams・Message Bus・Shared State"
 date: 2026-04-11
-lastmod: 2026-12-09
+lastmod: 2026-12-16
 aliases: ["マルチエージェントパターン", "multi-agent-coordination", "エージェント同士の会話"]
 related_posts:
   - "/posts/2026/04/anthropic-multi-agent-coordination-patterns/"
@@ -14,6 +14,7 @@ related_posts:
   - "/posts/2026/11/agents-talking-to-agents/"
   - "/posts/2026/12/event-driven-architecture-fundamentals/"
   - "/posts/2026/12/opus-5-ai-organization-manager/"
+  - "/posts/2026/12/agency-agents-ai-agent-personas/"
 tags: ["マルチエージェント", "AIアーキテクチャ", "設計パターン", "anthropic", "エージェント"]
 ---
 
@@ -103,10 +104,13 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - **調査を 4 つの波で回す** — Scout（少数で論点と一次情報源を確かめる）→ Fan-out（論点ごとに並列調査）→ Adversarial Verification（別のエージェントが結論を否定する証拠を探す）→ Completeness Critic（さらに別のエージェントが調べ忘れを探し、あれば Fan-out に戻る）。Orchestrator-Subagent の上に Generator-Verifier を 2 段重ねた形で、最後まで反証に耐えた主張だけを採る。Claude Code のワークフローが名前を挙げるのは fan-out と adversarial verification までで、Scout・Completeness Critic は元記事の整理
 - **工程ごとに権限を差し替える** — 調査中は読み取り系のツールだけ、実装で編集・実行を足し、監査では再び書き込みとデプロイを外す。会話の途中でツールを付け外しできる API（ベータ）を使えば、プロンプトキャッシュを捨てずに「社員証」を替えられる。モデルの Effort を常に最大にするより、工程と権限の設計のほうが結果を左右する
 
+- **役割別ペルソナを既製品で揃える** — [agency-agents](/blogs/wiki/tools/agency-agents/) は職種ごとの専門家サブエージェントを 230 体以上集め、MVP 開発なら Frontend Developer・Backend Architect・Growth Hacker・Rapid Prototyper・Reality Checker の 5 体を組むといった「チーム編成」例を載せている。CEO・財務担当など複数のペルソナに同じ問いを投げて視点を比べる使い方もある。ただし委譲先は `description` で選ばれるので、入れすぎると選択がぶれる。必要な部門だけに絞る
+
 ## 関連ページ
 
 - [A2A プロトコル](/blogs/wiki/concepts/a2a-protocol/) — ベンダーをまたぐエージェント間通信の標準
 - [作る役と確かめる役の分離（maker-checker）](/blogs/wiki/concepts/maker-checker/) — Generator-Verifier を機能させる条件
+- [agency-agents](/blogs/wiki/tools/agency-agents/) — 職種別の専門家サブエージェント集
 - [Celery](/blogs/wiki/tools/celery/) — 再帰的 Orchestrator-Subagent の実装基盤
 - [Claude Managed Agents](/blogs/wiki/tools/claude-managed-agents/)
 - [グラフエンジニアリング](/blogs/wiki/concepts/graph-engineering/) — ノードとエッジによる協調構造の設計
@@ -130,3 +134,4 @@ Anthropic が 2026年4月に公開した、複数 AI エージェントを協調
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
 - [イベント駆動アーキテクチャ（EDA）の基本 — 設計・パターン・運用の 3 つの領域](/blogs/posts/2026/12/event-driven-architecture-fundamentals/) — 2026-12-06
 - [Claude Opus 5 は「AI組織の経営者」として使う — ultracode・反証エージェント・権限設計の実践プロンプト](/blogs/posts/2026/12/opus-5-ai-organization-manager/) — 2026-12-07
+- [agency-agents とは？ Claude Code や Cursor に入れて使う 230 超の専門家エージェント集](/blogs/posts/2026/12/agency-agents-ai-agent-personas/) — 2026-12-14

@@ -2,7 +2,7 @@
 title: "仕様駆動開発（SDD）"
 description: "コードより先に構造化された仕様を書き、それを唯一の情報源として AI に設計・実装・テストを進めさせる手法。4 段階のワークフロー、Spec-First / Spec-Anchored / Spec-as-Source の 3 アプローチ、Kiro・Spec Kit・cc-sdd などのツール比較、TDD との関係、dpolivaev/spec-loop・hdknr 版 spec-loop の違い"
 date: 2026-10-30
-lastmod: 2026-11-20
+lastmod: 2026-12-16
 aliases: ["SDD", "Spec-Driven Development", "Spec Loop", "spec-loop", "dpolivaev/spec-loop", "設計先行", "Design-First", "Spec-First", "Spec-Anchored", "Spec-as-Source", "タスクファイル", "生きたドキュメント", "Living Project Documents"]
 related_posts:
   - "/posts/2026/10/spec-loop-design-first-ai-development/"
@@ -15,6 +15,7 @@ related_posts:
   - "/posts/2026/11/spec-workflow-mcp-intro/"
   - "/posts/2026/11/spec-driven-development-org-maturity/"
   - "/posts/2026/11/sdd-ai-driven-development-practice/"
+  - "/posts/2026/12/ael-agentic-engineering-language/"
 tags: ["仕様駆動開発", "SDD", "AI駆動開発", "Agent Skills", "開発手法", "claude-code", "要求定義", "tdd"]
 ---
 
@@ -65,6 +66,8 @@ Thoughtworks の Birgitta Böckeler 氏が martinfowler.com で示した分類�
 | [cc-sdd](/blogs/wiki/tools/cc-sdd/) | 既存エージェントに足すスキル（MIT） | discovery → 要件 → 設計 → タスク → 実装 | Kiro と同じ文書構成。サブエージェントで実装とレビュー |
 | [Spec Workflow MCP](/blogs/wiki/tools/spec-workflow-mcp/) | MCP サーバー（GPL-3.0） | 要件 → 設計 → タスク | ダッシュボードで承認を記録。メンテナンス休止中 |
 | [OpenSpec](/blogs/posts/2026/05/openspec-spec-driven-development/) | 既存エージェントに足すスキル（MIT） | 提案 → 適用 → アーカイブ | 変更を差分で扱う |
+
+文書ベースのツールに共通する弱点は、仕様が Markdown の文章なので、エージェントが書き換え続けるコードと揃っているかを人の目でしか確かめられないこと。[AEL](/blogs/wiki/tools/ael/) は仕様を KCL の型付きデータとして `.ael/` に置き、ファイルやシンボルに結びつけて `ael check` が LLM なしで食い違いを検出する。コミット済みの仕様をエージェントが書き換えて検査を通すこともできない。ただし守るのは構造（依存の向き・所有・シグネチャ）までで、振る舞いの正しさはテストや形式検証で別に確かめる。
 
 選び方の目安は、IDE ごと統合したいなら Kiro、手元のエージェントで決まった手順を試すなら Spec Kit、Kiro の文書構成を Claude Code や Codex で使うなら cc-sdd、既存コードへの変更を軽く回すなら OpenSpec。どのツールでも、**小さな変更にまで仕様を作るとレビューの手間が上回る**ので、変更の大きさで使い分ける（cc-sdd の `/kiro-discovery` のように入口で振り分ける仕組みもある）。
 
@@ -137,6 +140,7 @@ Vibe Coding の根には「業務を持つ側が要求・条件・例外を定�
 - [EARS 記法](/blogs/wiki/concepts/ears/) — 要件を決まった型で書く記法
 - [BDD と Gherkin 構文](/blogs/wiki/concepts/bdd-gherkin/) — 受け入れテストを振る舞いで書く
 - [Kiro](/blogs/wiki/tools/kiro/) / [GitHub Spec Kit](/blogs/wiki/tools/github-spec-kit/) / [cc-sdd](/blogs/wiki/tools/cc-sdd/) / [Spec Workflow MCP](/blogs/wiki/tools/spec-workflow-mcp/) — SDD のツール
+- [AEL](/blogs/wiki/tools/ael/) — 仕様とコードのズレを機械検査する言語と CLI
 - [要求仕様書作成ループ](/blogs/wiki/concepts/requirements-spec-loop/) — hdknr 版 spec-loop。開発の手前で要求と予算を確定させる
 - [Vibe Coding](/blogs/wiki/concepts/vibe-coding/) — SDD が防ごうとする失敗パターン
 - [形式手法](/blogs/wiki/concepts/formal-methods/) — 決定表の抜け・矛盾や業務フローの反例を検査器で探す
@@ -156,3 +160,4 @@ Vibe Coding の根には「業務を持つ側が要求・条件・例外を定�
 - [Spec Workflow MCP とは？ ダッシュボードで仕様を承認しながら進める MCP サーバーの使い方と注意点](/blogs/posts/2026/11/spec-workflow-mcp-intro/) — 2026-11-13
 - [組織で仕様駆動開発（SDD）を広げる 6 つの段階 — Spec Kit を個人の実験からチームの開発能力へ](/blogs/posts/2026/11/spec-driven-development-org-maturity/) — 2026-11-16
 - [仕様駆動開発（SDD）の実践事例 — PRD から PR まで AI に渡す設計書と 2 つの課題](/blogs/posts/2026/11/sdd-ai-driven-development-practice/) — 2026-11-17
+- [AEL（Agentic Engineering Language）とは？ 仕様とコードのズレを ael check で機械検査する](/blogs/posts/2026/12/ael-agentic-engineering-language/) — 2026-12-13

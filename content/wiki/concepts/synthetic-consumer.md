@@ -85,6 +85,7 @@ MA や CRM に蓄積した顧客属性を条件付けに使う組み合わせも
 - [社会シミュレーション](/blogs/wiki/concepts/social-simulation/) — エージェント同士の相互作用から創発を見る、別系統の「人間を演じる LLM」
 - [インバウンドマーケティング](/blogs/wiki/concepts/inbound-marketing/) — 条件付けに使える顧客属性を溜める CRM/MA の文脈
 - [HubSpot](/blogs/wiki/tools/hubspot/) — CRM・MA の代表的なプラットフォーム
+- [生成 AI 販促物の消費者受容](/blogs/wiki/concepts/genai-promo-consumer-perception/) — 実在の消費者に聞いた意識調査と、その数字の読み方
 
 ## ソース記事
 
