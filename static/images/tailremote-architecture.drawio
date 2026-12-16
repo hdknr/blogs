@@ -1,0 +1,94 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="tailremote-arch" name="TailRemote Architecture">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="TailRemote の構成（中継サーバーなしの P2P）" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="250" y="15" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Viewer group -->
+        <mxCell id="viewer-group" value="操作する側（ビューア）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="70" width="230" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="phone" value="iPhone / iPad&lt;br&gt;Safari" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="55" y="115" width="180" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="pc" value="ノート PC&lt;br&gt;Chrome / Edge など" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="55" y="175" width="180" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="viewer-note" value="専用ビューアアプリ不要&lt;br&gt;ブラウザで HEVC をハードウェアデコード&lt;br&gt;（Tailscale 参加は必要）" style="text;html=1;fontSize=10;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#555555;" vertex="1" parent="1">
+          <mxGeometry x="45" y="235" width="200" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="url" value="https://&amp;lt;machine&amp;gt;.ts.net:7443&lt;br&gt;を開く / QR を読む" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;fontSize=10;fontFamily=Courier New;" vertex="1" parent="1">
+          <mxGeometry x="55" y="310" width="180" height="45" as="geometry"/>
+        </mxCell>
+
+        <!-- Tailnet -->
+        <mxCell id="tailnet" value="Tailscale の tailnet&lt;br&gt;（WireGuard で暗号化されたトンネル）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;fontStyle=1;verticalAlign=top;spacingTop=5;" vertex="1" parent="1">
+          <mxGeometry x="300" y="120" width="260" height="230" as="geometry"/>
+        </mxCell>
+        <mxCell id="tcp" value="Web UI / シグナリング&lt;br&gt;HTTPS（tcp:7443）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="325" y="185" width="210" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="udp" value="映像・音声・入力・ファイル&lt;br&gt;WebRTC（DTLS/SRTP, udp:*）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#6c8ebf;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="325" y="250" width="210" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="norelay" value="ベンダーのクラウド中継サーバーは経由しない" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=10;dashed=1;fontColor=#7a2f2c;" vertex="1" parent="1">
+          <mxGeometry x="295" y="70" width="270" height="35" as="geometry"/>
+        </mxCell>
+
+        <!-- Host group -->
+        <mxCell id="host-group" value="操作される側（ホスト）&lt;br&gt;例: モニターなしの Mac mini" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=12;verticalAlign=top;spacingTop=5;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="600" y="70" width="470" height="330" as="geometry"/>
+        </mxCell>
+        <mxCell id="host-app" value="TailRemote ホスト（約 0.5 MB, 純 C / ネイティブ API）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=11;fontStyle=1;verticalAlign=top;spacingTop=4;" vertex="1" parent="1">
+          <mxGeometry x="620" y="125" width="430" height="175" as="geometry"/>
+        </mxCell>
+        <mxCell id="capture" value="画面キャプチャ&lt;br&gt;ScreenCaptureKit など" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="635" y="160" width="125" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="encode" value="HEVC ハードウェア&lt;br&gt;エンコード（最大 120fps）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="775" y="160" width="125" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="tailrtc" value="TailRTC&lt;br&gt;（自前の WebRTC）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="915" y="160" width="120" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="vdisplay" value="仮想ディスプレイ&lt;br&gt;（ヘッドレス対応）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="635" y="230" width="125" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="tailhttp" value="TailHTTP&lt;br&gt;（Web UI 配信）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="915" y="230" width="120" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="unlock" value="リモート解除&lt;br&gt;（ロック画面 / UAC）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#d6b656;fontSize=10;" vertex="1" parent="1">
+          <mxGeometry x="775" y="230" width="125" height="45" as="geometry"/>
+        </mxCell>
+        <mxCell id="agent" value="AI エージェント（Claude Code など）&lt;br&gt;SKILL.md を読み tailremote CLI で導入・診断" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="620" y="320" width="430" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- edges -->
+        <mxCell id="e1" style="rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.415;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="viewer-group" target="tcp"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.612;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="viewer-group" target="udp"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.469;entryDx=0;entryDy=0;" edge="1" parent="1" source="tcp" target="host-app"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" style="rounded=0;html=1;strokeColor=#6c8ebf;strokeWidth=2;startArrow=classic;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.84;entryDx=0;entryDy=0;" edge="1" parent="1" source="udp" target="host-app"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;endArrow=classic;" edge="1" parent="1" source="capture" target="encode">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;endArrow=classic;" edge="1" parent="1" source="encode" target="tailrtc">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#d6b656;endArrow=classic;" edge="1" parent="1" source="vdisplay" target="capture">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- footer -->
+        <mxCell id="footer" value="リレーが必要な NAT 環境では Tailscale 自身の DERP リレーを経由することがある（暗号化は維持）" style="text;html=1;fontSize=10;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#666666;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="150" y="420" width="800" height="25" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
