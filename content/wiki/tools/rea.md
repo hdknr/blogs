@@ -61,6 +61,7 @@ Evidence は SHA-256 ベースの ID、対象ファイルのハッシュ、使�
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 解析対象からの誘導リスク
 - [AI エージェント時代のシークレット管理](/blogs/wiki/guides/ai-agent-secret-management/) — 秘密情報をエージェントやクライアントに置かない設計
 - [Claude Code](/blogs/wiki/tools/claude-code/)
+- [Decepticon](/blogs/wiki/tools/decepticon/) — REA を任意のワークロードとして起動する
 
 ## ソース記事
 

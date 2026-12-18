@@ -1,11 +1,12 @@
 ---
 title: "Claude Code でセキュリティ監査をする"
-description: "gitleaks・Trivy・Checkov・Prowler・ZAP などの決定的なスキャナに網羅的な検出を任せ、Claude Code には範囲設定とトリアージを担わせる監査の進め方。シークレットを AI の文脈に流さない工夫、スキャナ自身のサプライチェーンリスク、プライバシー監査、CI への定着まで"
+description: "gitleaks・Trivy・Checkov・Prowler・ZAP などの決定的なスキャナに網羅的な検出を任せ、Claude Code には範囲設定とトリアージを担わせる監査の進め方。脆弱性の影響判定を毎朝回す運用、シークレットを AI の文脈に流さない工夫、スキャナ自身のサプライチェーンリスク、プライバシー監査、CI への定着まで"
 date: 2026-12-06
-lastmod: 2026-12-06
-aliases: ["セキュリティ監査", "gitleaks", "Betterleaks", "Trivy", "Checkov", "Prowler", "Semgrep", "OSV-Scanner", "SAST", "DAST", "SCA", "CSPM", "プライバシー監査", "/security-review"]
+lastmod: 2026-12-16
+aliases: ["セキュリティ監査", "gitleaks", "Betterleaks", "Trivy", "Checkov", "Prowler", "Semgrep", "OSV-Scanner", "SAST", "DAST", "SCA", "CSPM", "プライバシー監査", "/security-review", "脆弱性の影響判定", "KEV", "EPSS", "VEX"]
 related_posts:
   - "/posts/2026/11/claude-security-audit-tools/"
+  - "/posts/2026/12/claude-vulnerability-impact-triage/"
 tags: ["claude-code", "セキュリティ", "Trivy", "gitleaks", "Checkov", "Prowler", "IaC", "DevSecOps"]
 ---
 
@@ -70,6 +71,29 @@ PII がどこから入り、どこに流れ、どこに残るかはアプリの�
 - 手順：スキーマから個人情報のフィールドを洗い出す → 入力 → 保存 → ログ → 外部送信の経路をコードで追う → 外部通信と SDK 初期化を列挙する。先に `logger.*(request|body|email|password)` や `fetch(`・`requests.post` などの機械的な検索で候補を絞ると精度が上がる
 - 法令に照らした最終判断は法務が行う。Claude の役割はデータの流れを漏れなく可視化するところまで
 
+### 脆弱性の「うちは影響ある？」を毎朝回す
+
+同じ分担を定期運用にした事例（mediba、11 リポジトリ）。**照合は機械、判定は AI、決めるのは人**。
+
+1. **検知（決まった処理）**: osv-scanner をオフライン DB で回し、公式リリース一覧・KEV（実際に悪用が確認された脆弱性のカタログ）・EPSS（30 日以内に悪用される確率の推定）も参照する。「この版は脆弱な範囲か」はデータベースと比較で答えが出るので、**LLM に版を推測させない**
+2. **判定（AI）**: 該当候補について `claude -p` が判定するのは「本番で使っているか（開発・テスト用依存ではないか）」「脆弱な機能を呼んでいるか」の 2 点だけ。ツールは `--tools "Read,Grep,Glob"` で読み取り系に絞り、結果は `--json-schema` で構造化して後段に機械的につなぐ（[claude -p によるヘッドレス実行](/blogs/wiki/guides/claude-p-headless/)）
+3. **最終判断（人）**: 判定は「影響あり・要確認・影響なし」の 3 区分で、VEX のステータス（`affected` / `under_investigation` / `not_affected`）にそろえておくと将来 VEX 文書に変換できる。根拠（ファイル:行）を `evidence` に入れさせ、リポジトリ担当者が確かめて決める
+
+通知と起票の工夫:
+
+- Slack に新規の脆弱性を 1 行ずつ投稿し、スレッドに判定根拠・JIRA 起票結果を返す。**何もない日も「0 件」と投稿**すると、「脆弱性がなかった」と「ジョブが落ちた」を区別できる
+- 本番影響分は JIRA に自動起票（エピック → リポジトリ → パッケージ）し、修正は翌朝の検知で「解消」を確認する
+
+**毎日 Web 検索で答え合わせ**し、漏れを理由ごとに分類して検知段を直す。運用で見えた漏れは次の 3 種類。
+
+| 漏れ | 補い方 |
+|---|---|
+| コンテナイメージに入った OS パッケージ（ベースイメージの openssl など） | `trivy image --pkg-types os` や Amazon Inspector を併用 |
+| 公開直後でデータベースに未登録 | 公式告知やチーム内の共有で補う |
+| 照合ロジックの誤り、言語ランタイム同梱ライブラリの見落とし | 答え合わせで拾う前提にする |
+
+自動化しても検知と判定は完全にならないので、**漏れを数えて直す順番を決める改善ループ**まで含めて運用する。優先度づけの考え方は [Exposure Management](/blogs/wiki/concepts/exposure-management/) を参照。
+
 ### 一度きりで終わらせない
 
 - pre-commit に gitleaks を入れてシークレットのコミットを止める
@@ -89,7 +113,11 @@ PII がどこから入り、どこに流れ、どこに残るかはアプリの�
 - [作る役と確かめる役の分離（maker-checker）](/blogs/wiki/concepts/maker-checker/) — AI の指摘を別の目で検証する
 - [Vibe Coding](/blogs/wiki/concepts/vibe-coding/) — AI 任せの開発で起きたセキュリティ事故
 - [セキュリティ体制（CTO 不在組織の 3 層構造）](/blogs/wiki/concepts/security-governance/) — 見つかった問題を誰が判断し誰が直すか
+- [claude -p によるヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — 判定役を読み取り専用で呼ぶ
+- [Exposure Management](/blogs/wiki/concepts/exposure-management/) — KEV・EPSS を使った優先度づけ
+- [Decepticon](/blogs/wiki/tools/decepticon/) — 攻撃側から防御を試す自律型レッドチームエージェント
 
 ## ソース記事
 
 - [Claude Code でセキュリティ監査 — gitleaks・Trivy・Checkov の使い方と AI に任せる tips](/blogs/posts/2026/11/claude-security-audit-tools/) — 2026-11-30
+- [脆弱性の「うちは影響ある？」を毎朝 Claude に下書きさせる — 照合は機械、判定は AI、決めるのは人](/blogs/posts/2026/12/claude-vulnerability-impact-triage/) — 2026-12-15

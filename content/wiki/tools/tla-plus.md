@@ -2,8 +2,8 @@
 title: "TLA+ と TLC"
 description: "Leslie Lamport が考案した形式仕様記述言語 TLA+ と、そのモデル検査器 TLC。設計の到達しうる全状態を探索し、不変条件違反・デッドロック・活性の破れを反例トレースつきで返す。並行処理や分散システムの設計バグを実装前に見つける道具"
 date: 2026-11-09
-lastmod: 2026-12-09
-aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器"]
+lastmod: 2026-12-16
+aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器", "PlusCal", "design accelerator", "TLC の終了コード", "UNCHANGED"]
 related_posts:
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
   - "/posts/2026/11/quint-formal-specification-language/"
@@ -14,7 +14,10 @@ related_posts:
   - "/posts/2026/11/tla-plus-tlc-performance-tuning/"
   - "/posts/2026/11/tlc-dot-state-graph/"
   - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
-tags: ["TLA+", "形式手法", "モデル検査", "ソフトウェア検証", "同時実行制御"]
+  - "/posts/2026/12/tla-plus-design-accelerator/"
+  - "/posts/2026/12/tlc-performance-issues/"
+  - "/posts/2026/12/tla-plus-tlc-read-then-write-race/"
+tags: ["TLA+", "TLC", "形式手法", "モデル検査", "ソフトウェア検証", "同時実行制御", "分散システム"]
 ---
 
 ## 概要
@@ -48,6 +51,10 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 - 全員が終わったあとに何も変えないステップ（`Done`）を置かないと、正常終了がデッドロックとして報告される
   - 「確定して終わる」のが正常な終わり方なら、`.cfg` に `CHECK_DEADLOCK FALSE` を書いて検査自体を外してもよい（CLI の `-deadlock` と同じ）
 - `Cardinality` を使うには `FiniteSets`、`<=` などの比較演算子には `Naturals` が要る。`EXTENDS Naturals, FiniteSets` を忘れると `Could not find declaration or definition of symbol '<='` で止まる
+- `'` のない行はその手を進めてよい条件、`'` のある行は手の後の値。**手の中で触れない変数は `UNCHANGED` に必ず書く**（書かないと任意の値になってよいと解釈される）。`Next` に並べなかった手は一度も使われない
+- `INVARIANT` に書けるのは 1 つの状態で評価できる述語だけで、`'` を含む手を書くと `is not a state predicate` で止まる。不変条件は「最終値が 2」ではなく「カウンター = 登録人数」のような**値と値の関係**で書く
+- **1 手の区切りが検出力を決める**：1 手は割り込まれない単位（DB の 1 回の読み出しや 1 トランザクション）。後で使う値を読み出す操作も独立した手にしないと、「読んだ後、書く前に割り込まれる」順番を TLC が試せない（[競合状態](/blogs/wiki/concepts/race-condition/)）。区切りはリポジトリのインターフェースではなく、トランザクションの境界が見えるストア層を見て決める
+- 終了コードは 0（違反なし）・11（デッドロック）・12（不変条件違反）で、そのまま CI の成否に使える
 
 ### 探索の仕組み
 
@@ -75,6 +82,19 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 
 2015 年の論文「How Amazon Web Services Uses Formal Methods」（Communications of the ACM）は、S3 や DynamoDB の設計に TLA+ を使った経験を報告している。DynamoDB では、TLC が見つけたバグの最短反例が **35 ステップ**に及んだ。Microsoft は Azure Cosmos DB の 5 つの一貫性レベルの仕様を [Azure/azure-cosmos-tla](https://github.com/Azure/azure-cosmos-tla) で公開している。
 
+### 検証より「設計を加速する道具」として
+
+Murat Demirbas（AWS を経て MongoDB Research）は、WPaxos・Cosmos DB・Aurora DSQL・LeaseGuard・MongoDB 分散トランザクションなど 8 つの案件の経験から、TLA+ の主な価値は検証ではなく**設計の探索を速めること**だと論じている（2026-03）。実装の操作的な発想から離れ、システム全体の状態に対する述語で考えるので、プロトコル案を素早く試して捨てられる。誤った設計を忠実に実装したコードは、実装のテストをいくら厚くしても欠陥が見えない。教訓は 4 つの軸にまとまる。
+
+| 軸 | 教訓 | 案件 |
+|---|---|---|
+| いつ書くか | 早いほどよい。ただし稼働中のシステムに後付けしたモデルも、理解の深化とテストの供給源として生き続ける | WPaxos、MongoDB（トレースから数千件の単体テストを生成し WiredTiger に適用） |
+| 何を書くか | 内部の実装ではなく、外から観測できる性質（クライアントの操作履歴に対する述語）だけを最小限に書く。アトミック性の粒度は細かく取り、インターリーブを検査器に網羅させる | Cosmos DB、StableEmptySet |
+| 何のために | 正しさの確認より設計の発見。コーナーケースを制御フローの継ぎ足しで塞ぐのをやめ、解空間を探す。大人数チームの共通言語にもなる | LeaseGuard（書く途中で最適化を 2 つ発見）、Secondary Index、Aurora DSQL |
+| その後どうつなぐか | P 言語や Rust のモデル、仕様から作るテストへ引き継ぐ | Aurora DSQL、PowerSet Paxos |
+
+PowerSet Paxos では TLA+ での設計の洗練に約 3 か月、コードへの翻訳は約 1 週間だった。「コードは安い。壊れたアルゴリズムをテストするのが高い」が Demirbas の要約で、形式手法が高コストだという通説への反証として読める。
+
 ### 限界と対策
 
 - **状態爆発**：ノード数・バッファサイズ・メッセージ数が増えると状態が組み合わせ的に増える。まず TLC の出力の Distinct states を見て、状態数が多すぎるのか、状態数は少ないのに活性の検査や実行環境が重いのかを切り分ける。対策は効果の大きい順に次のとおり
@@ -87,6 +107,13 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
   - **実行の調整**：`-workers auto` で並列化（CLI の既定は 1）、`-Xmx` でヒープを増やし `-XX:+UseParallelGC` を付ける、`-fpmem` で指紋の保存に回すメモリを増やす。修正中は `PROPERTY` を外して `INVARIANT` だけを回す（活性の検査は強連結成分の解析が要り重い）
   - **検証方法の切り替え**：`-simulate` でランダムな実行を深くたどる、大きい構成は CI や夜間に回す、[Quint](/blogs/wiki/tools/quint/) でも使う SMT ベースの Apalache で有界モデル検査をする
   - `CONSTRAINT` や `VIEW` で絞った後の「違反なし」は、下の空振りの確認とセットで扱う
+- **TLC 本体の未解決の性能課題**（tlaplus/tlaplus の open Issue、2026-12 時点）：利用者側で避けられるものと、待つしかないものがある
+  - 並列化の頭打ち（#396）：未探索状態のキューが 1 本のグローバルロックで守られ、`-workers` を増やしてもある所から伸びない。ワーカーごとのキューの試作はほぼ線形に伸びたが本体には入っていない
+  - 束縛の探索（#35）：2017 年の計測で実行時間の約 25% が `Context`（名前→値の連結リスト）のたどりだった。深い `LET` や量化子の入れ子はそれだけで遅くなりうる
+  - `INSTANCE` の書き方（#482）：重い定数（ファイルから読む大きな列など）は名前つきの `INSTANCE` で取り込みトップレベルの定義に束ねる。名前なしや `LET` 内の取り込みでは定数のキャッシュが効かず、同じ意味で約 20 倍遅くなった例がある
+  - 対称性（#126）：状態ごとに全置換を当てて最小の指紋を探すので、置換の数（集合の大きさの階乗）が勝つと `SYMMETRY` を入れたほうが遅い。入れた場合と入れない場合の両方で測る
+  - 起動時のゼロ埋め（#227）：既定の `OffHeapDiskFPSet` は確保した領域をゼロで埋める。小さなモデルを何度も回すなら割り当てを減らすか `-Dtlc2.tool.fp.FPSet.impl=tlc2.tool.fp.MSBDiskFPSet`
+  - 状態ファイルの圧縮（#754）：`-gzip` でディスク使用量は約 88% 減るが、仕様によっては 2 割ほど遅くなる。既定は off
 - **モデルと実装の差**：TLC が見るのはモデルであって実装ではない。反例は実装のテストで再現させてからバグと判断する
 - **「違反なし」は空振りを疑う**：ガード条件の書き間違いで肝心の状態に到達しないモデルでも検査は「成功」する。`stock = InitStock` のような**破られるべき性質**を置き、違反が出ることを確かめる
 
@@ -106,6 +133,8 @@ java -cp tla2tools.jar tlc2.TLC -config Stock.cfg Stock.tla
 ### TLAPS との使い分け
 
 TLC は有限のモデルを総当たりするので、保証は絞った範囲内に限られる。任意の台数・任意の長さで成り立つことを示すには TLAPS で証明する（人間が証明の構造を書き、各ステップを自動証明器に検査させる）。手間が大きいので、まず TLC で設計の穴を潰し、特に重要な性質だけを TLAPS で証明するのが現実的な順番。
+
+[Lean](/blogs/wiki/tools/lean/) のような定理証明とは補い合う関係にある。Lean が「1 つの関数の計算がすべての入力で仕様どおりか」を証明で示すのに対し、TLC は「決めた小さな範囲で、同時に動く処理のすべての手の順番」を証明なしで試し、崩れた順番を 1 手ずつ返す。証明済みの関数でも、DB を読んでから書くまでに割り込まれれば値の関係は崩れうる。
 
 ### Quint から使う
 
@@ -132,6 +161,8 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 - [ミューテーションテスト](/blogs/wiki/concepts/mutation-testing/) — 「破られるべき性質」で空振りを確かめる考え方が共通
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 検査器の呼び方とモデルの両方を疑う
 - [SMT ソルバ（Z3）](/blogs/wiki/concepts/smt-solver/) — 数値・条件式の両立を調べる相方
+- [競合状態（レースコンディション）](/blogs/wiki/concepts/race-condition/) — 読み出しと書き込みの間の割り込みを TLC で見つける
+- [Lean 4](/blogs/wiki/tools/lean/) — 定理証明で計算の正しさを示す。並行の割り込みは TLC の担当
 
 ## ソース記事
 
@@ -144,3 +175,6 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 - [TLA+ のモデル検査器 TLC を速くする — 状態数を減らすモデリングと実行オプションの調整](/blogs/posts/2026/11/tla-plus-tlc-performance-tuning/) — 2026-11-20
 - [TLA+ の TLC が出力する .dot ファイルとは — 状態グラフを Graphviz で可視化する](/blogs/posts/2026/11/tlc-dot-state-graph/) — 2026-11-27
 - [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09
+- [TLA+ は「設計を加速する道具」—— Murat Demirbas が 8 つの実案件から引き出した教訓](/blogs/posts/2026/12/tla-plus-design-accelerator/) — 2026-12-11
+- [TLC はどこが遅いのか —— tlaplus/tlaplus の未解決の高速化 Issue を読む](/blogs/posts/2026/12/tlc-performance-issues/) — 2026-12-11
+- [TLA+ と TLC 入門 —「読み出した後、書く前に割り込まれる」バグを登録と退会の小さな例で見つける](/blogs/posts/2026/12/tla-plus-tlc-read-then-write-race/) — 2026-12-13

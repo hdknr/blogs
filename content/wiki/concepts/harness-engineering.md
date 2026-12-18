@@ -2,7 +2,7 @@
 title: "ハーネスエンジニアリング"
 description: "AI エージェントの出力品質を保証する設計パターン。検証層・制約層・フィードバック層で構成"
 date: 2026-04-06
-lastmod: 2026-11-09
+lastmod: 2026-12-16
 aliases: ["Harness Engineering", "馬具・柵・境界", "Harnessing"]
 related_posts:
   - "/posts/2026/03/harness-engineering/"
@@ -21,6 +21,8 @@ related_posts:
   - "/posts/2026/10/jev-system-one-model/"
   - "/posts/2026/10/harness2-recursive-agent-harnessing/"
   - "/posts/2026/12/verification-at-scale-layers/"
+  - "/posts/2026/12/end-of-judgment-call-jev-hooks/"
+  - "/posts/2026/12/judgment-registry-harness/"
 tags: ["agent", "品質保証", "CLAUDE.md", "設計パターン", "ロックイン"]
 ---
 
@@ -57,6 +59,11 @@ AI エージェント全盛時代に必須の設計手法。CLAUDE.md（入力�
 - 無人で起動する（イベント駆動・定期実行）場合は 3 層それぞれの要求が上がる。外部入力はプロンプトインジェクション経路、停止条件にターン・時間・コスト上限、成果物は PR で出してレールを通す、トリガーごとにロールを分ける
 
 LLM 系の判定器を柵に組み込む例として、[Jev](/blogs/wiki/tools/jev/) で Bash コマンドを分類する PreToolUse hook がある。確信度が低い・誘導コメントで揺らぐといった性質があるため、自動許可の最終判断はコードに置く必要がある。
+
+エージェントの仕事は「作る」（生成が要る）と「判断する」（yes/no や選択で済む）に分けられ、後者は判定モデルに切り出せる。その際の組み方は 2 段構え。
+
+- **ルールで決まるものはルールで決め、残りだけを判定モデルに聞く**。確率が返るので「閾値以上なら自動、未満は人」とコードで線を引ける
+- **評価していない判断は自動で動かさない**。判断ごとの質問文・モデル・閾値・評価記録を [判断の台帳](/blogs/wiki/concepts/judgment-registry/) にまとめ、評価記録が今の版と一致しないものは `shadow` に落とす。評価の手順は [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/)
 
 ## ハーネスを固定しない：エージェント自身による Harnessing
 
@@ -155,7 +162,10 @@ CreaoAI は「AIファーストハーネスエンジニアリング」を実践�
 - [オーケストレーター／コーダー分業と承認ゲート](/blogs/wiki/concepts/orchestrator-coder-split/) — ゲートを仕組みとして強制する実装例
 - [Claude Code Hooks](/blogs/wiki/concepts/claude-code-hooks/) — 行動への柵・最も内側のレール
 - [Jev](/blogs/wiki/tools/jev/) — hook から呼ぶ判定特化モデル
+- [判断の台帳](/blogs/wiki/concepts/judgment-registry/) — 判定モデルの自動化を評価記録で縛る設計
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — lethal trifecta と境界設計
+- [Decepticon](/blogs/wiki/tools/decepticon/) — 安全装置をモデルの外のミドルウェアで強制する例
+- [Meta Muse](/blogs/wiki/tools/meta-muse/) — 判断と認証情報をエージェントの外に置く設計
 
 ## ソース記事
 
@@ -170,3 +180,5 @@ CreaoAI は「AIファーストハーネスエンジニアリング」を実践�
 - [Jev とは何か — 文章を書かず「判断だけ」を返す System One モデル](/blogs/posts/2026/10/jev-system-one-model/) — 2026-10-13
 - [ハーネスエンジニアリング入門 — 馬具・柵・境界の3層で AI エージェントを自走させる](/blogs/posts/2026/10/harness-design-intro-guardrails-boundary/) — 2026-10-25
 - [Harness²：エージェントが自分のハーネスを磨き続ける Google Research の OSS](/blogs/posts/2026/10/harness2-recursive-agent-harnessing/) — 2026-10-30
+- [「主観的判断の終焉」— エージェントの yes/no 判断を判定モデル Jev に任せる 3 つのフック](/blogs/posts/2026/12/end-of-judgment-call-jev-hooks/) — 2026-12-14
+- [判定モデルをハーネスに組み込む — 「判断の台帳」で評価済みの判断だけを自動化する設計](/blogs/posts/2026/12/judgment-registry-harness/) — 2026-12-15

@@ -66,6 +66,7 @@ Google 社内ではモデルルーティング（問い合わせの意図を分�
 ## 関連ページ
 
 - [Jev](/blogs/wiki/tools/jev/) — テキスト専用の判定特化モデル（先行例）
+- [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/) — 返ってくる確率を自分の問いで測る手順
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) — 判定器を柵に組み込むときの考え方
 - [Claude Code Hooks](/blogs/wiki/concepts/claude-code-hooks/) — 判定 API を毎回通す経路
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 入力の誘導で判定が揺らぐ問題

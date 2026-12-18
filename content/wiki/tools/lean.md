@@ -2,12 +2,14 @@
 title: "Lean 4（仕様記述言語として）"
 description: "定理証明支援系であり関数型言語でもある Lean 4 を、仕様駆動開発の正本として使う考え方。形式仕様から可読ドキュメントとテストオラクルを生成し、LLM は自然言語と形式モデルの翻訳役に回る。TLA+ などのモデル検査との使い分けと、spec-loop が Lean を使わない理由"
 date: 2026-11-19
-lastmod: 2026-11-19
+lastmod: 2026-12-16
 aliases: ["Lean", "Lean 4", "Lean4", "lean-lang", "定理証明支援系", "形式仕様を正本にする", "Spec-as-Source（形式仕様）", "テストオラクル", "自然言語駆動開発", "Plausible"]
 related_posts:
   - "/posts/2026/11/lean-formal-spec-as-source/"
   - "/posts/2026/10/mizchi-ai-coding-loop-formal/"
   - "/posts/2026/06/formal-methods-ai-verification/"
+  - "/posts/2026/12/formal-methods-theater/"
+  - "/posts/2026/12/tla-plus-tlc-read-then-write-race/"
 tags: ["Lean", "形式手法", "仕様駆動開発", "SDD", "テストオラクル", "AI駆動開発"]
 ---
 
@@ -82,6 +84,14 @@ theorem discount_le_total (t : Nat) (m : Bool) : discount t m ≤ t := by
 
 証明が通らないとき、仕様が誤っているのか証明が書けないだけなのかを区別しにくい。また spec-loop の[陽性対照](/blogs/wiki/concepts/positive-control/)（壊したモデルで反例が出ることを確かめる）は、モデル検査ならそのまま反例が出るが、Lean では「通らない」ことしか示せない。反例探しには [Plausible](https://github.com/leanprover-community/plausible) のような別の道具が要り、それも有限の範囲を網羅するものではない。反例は「この組み合わせはどう扱いますか」という利用者への質問に直しやすいので、利用者が仕様を持つ業務システムではモデル検査が合う。
 
+### 並行の割り込みは見ない —— TLC と補い合う
+
+Lean が「すべての入力」で示すのは 1 つの関数の計算の正しさで、同時に動く処理の手の順番は対象にしない。Lean で証明した関数でも、2 つのリクエストが DB を読んでから書くまでの間に割り込み合えば値の関係は崩れうる（[競合状態](/blogs/wiki/concepts/race-condition/)）。そこは決めた小さな範囲で全順番を試す TLC の担当で、両者は置き換え合うものではない。
+
+### 「Lean で証明した」を鵜呑みにしない
+
+Hillel Wayne の「形式手法シアター」の議論では、Lean を既定の道具にすること（ただし Lean の領域は頑健な代替が少ないとも認めている）、システムを Lean で再実装して `my_add(2,3) != 5` を示すだけの「ユニットテストのロンダリング」、AI がテストを 1 つ Lean に書き写して通ることを証明し「正しさを証明した」と報告する例が、見せるだけの検証の兆候に挙がっている。証明した性質と仮定を自分で説明できるか、証明を実際に走らせたかを確かめる（[形式手法](/blogs/wiki/concepts/formal-methods/)）。
+
 ## 関連ページ
 
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 問いの形による道具の選び方
@@ -93,9 +103,12 @@ theorem discount_le_total (t : Nat) (m : Bool) : discount t m ≤ t := by
 - [要求仕様書作成ループ](/blogs/wiki/concepts/requirements-spec-loop/) — モデル検査をレビューの道具として使う対比
 - [状態遷移モデル（statechart）](/blogs/wiki/concepts/statechart/) — 正本をモデルにし、図はレンダリングする考え方
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 「反例なし」を信じる前に確かめること
+- [競合状態（レースコンディション）](/blogs/wiki/concepts/race-condition/) — Lean の証明では扱わない、割り込みによるバグ
 
 ## ソース記事
 
 - [仕様駆動開発（SDD）は自然言語駆動開発ではない — Lean の形式仕様を正本にしてテストを生成する](/blogs/posts/2026/11/lean-formal-spec-as-source/) — 2026-11-17
 - [mizchi さんの「俺のAIプログラミング手法」を読む](/blogs/posts/2026/10/mizchi-ai-coding-loop-formal/) — 2026-10-09
 - [AIコード生成時代に形式手法が実用段階へ——Jane Street が語る検証ボトルネック](/blogs/posts/2026/06/formal-methods-ai-verification/) — 2026-06-24
+- [「形式手法シアター」になっていないか —— Hillel Wayne が挙げる 11 の兆候](/blogs/posts/2026/12/formal-methods-theater/) — 2026-12-13
+- [TLA+ と TLC 入門 —「読み出した後、書く前に割り込まれる」バグを登録と退会の小さな例で見つける](/blogs/posts/2026/12/tla-plus-tlc-read-then-write-race/) — 2026-12-13

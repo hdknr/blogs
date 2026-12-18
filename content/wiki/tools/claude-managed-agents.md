@@ -75,6 +75,7 @@ LangChain 創設者 Harrison Chase が指摘する通り、Claude Managed Agents
 - [MCP](/blogs/wiki/concepts/mcp/) — エージェントと外部ツールの接続プロトコル
 - [OpenClaw](/blogs/wiki/tools/openclaw/) — ローカル自律型エージェントとの対比
 - [Anthropic Conway](/blogs/wiki/tools/conway/) — 外部イベントやスケジュールで自律稼働する、Anthropic の常駐型エージェント環境
+- [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/) — Claude Code on the web・self-hosted environment・AWS 上の自前構成の比較
 
 ## ソース記事
 

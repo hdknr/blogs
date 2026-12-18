@@ -2,10 +2,13 @@
 title: "Jev"
 description: "TypeSafe AI の「System One モデル」。文章を生成せず、型付きの判断と確信度だけを返す分類・判定特化モデル"
 date: 2026-10-30
-lastmod: 2026-10-30
-aliases: ["Jev", "System One モデル", "TypeSafe AI", "typesafe-sdk"]
+lastmod: 2026-12-16
+aliases: ["Jev", "System One モデル", "TypeSafe AI", "typesafe-sdk", "判定モデル", "RLCD", "主観的判断の終焉"]
 related_posts:
   - "/posts/2026/10/jev-system-one-model/"
+  - "/posts/2026/12/end-of-judgment-call-jev-hooks/"
+  - "/posts/2026/12/jev-calibration-evaluation/"
+  - "/posts/2026/12/judgment-registry-harness/"
 tags: ["Jev", "TypeSafe AI", "AIエージェント", "claude-code", "hooks"]
 ---
 
@@ -54,9 +57,29 @@ Bash コマンドを `read_only` / `write_local` / `destructive` / `external` �
 
 結論として、**自動許可の最終判断はコードに置き、Jev の判断はその入力の一つに留める**。これは [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) の「柵は機械的な判定で」という考え方と一致する。
 
+### 「作る」と「判断する」の分業 — 3 つのフック
+
+2026 年 12 月に話題になった投稿「主観的判断の終焉」（The End of the Judgment Call）は、夜通し回すコーディングエージェント（投稿では Grok Build）が「実行してよいか」「次に進むか」「終わったか」といった yes/no を一晩に約 520 回自問しており、それを高価な生成モデルではなく判定モデルに聞けばよい、と主張した。30 晩で 342 ドルが 2.62 ドルに下がったとするが、申告値で計測方法も精度も示されていない。
+
+ここでの比較は「スクリプト → Jev」ではなく、**ビルダー（LLM）が主観で済ませていた判断 → Jev の確率と閾値** の置き換えである。判断を移す入口は 3 つで、どれも決定論的に判定できる部分を先にコードで処理し、自然言語でしか基準を書けない残りだけを Jev に聞く。
+
+| フック | コードで判定する部分 | Jev に聞く部分 |
+|---|---|---|
+| PreToolUse（Bash の関門） | 許可・拒否リスト、連結・置換・コメントの検出 | どちらのリストにもない未知のコマンドが安全か |
+| Stop（完了判定） | テストの終了コード、lint、ビルド | 差分が自然言語の要求（GOAL.md）を満たしたか |
+| cron（起動判定） | テストが落ちたか | 失敗が再現するバグか、不安定なテストやネットワーク障害か |
+
+cron の起動判定は判断を安くするだけでなく、**ビルダーの実行そのものを減らす**（「最も安い実行は起動しなかった実行」）。Stop フックの組み方は [Claude Code Hooks](/blogs/wiki/concepts/claude-code-hooks/) を参照。Jev に `deny` までは任せず、自動許可の経路を 1 つに絞って残りは人に回す非対称な設計にする。1 回 90% 正しい判断を 7 回続ければ全部正しい確率は 5 割を切るので、取り返しのつかない操作は必ず人に回す。
+
+### 確率を信じる前に測る
+
+「0.85 なら 100 回中 85 回正しい」は提供元が RLCD（Reinforcement Learning for Calibrated Decisions）で狙った設計目標で、自分の問いで成り立つ保証はない。第三者の ECE 測定値も 0.074 と 0.164 で開きがある。シャドーモードで集め、人がラベルを付けて閾値以上の正答率を測ってから自動化する手順は [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/)、評価済みの判断だけを `enforce` で動かす仕組みは [判断の台帳](/blogs/wiki/concepts/judgment-registry/) にまとめた。モデルは `jev-latest` ではなく `jev-1.13.0` のように版を固定する。
+
 ## 関連ページ
 
 - [Gemini Decisions API](/blogs/wiki/tools/gemini-decisions-api/) — 判定に特化した API の後続例
+- [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/) — 確率を自分の問いで測る手順
+- [判断の台帳](/blogs/wiki/concepts/judgment-registry/) — 評価済みの判断だけを自動化するハーネス設計
 - [Claude Code Hooks](/blogs/wiki/concepts/claude-code-hooks/) — Jev を呼び出す PreToolUse hook の土台
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) — 行動への柵としての権限判定
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 誘導コメントで判定が揺らぐ問題
@@ -65,3 +88,6 @@ Bash コマンドを `read_only` / `write_local` / `destructive` / `external` �
 ## ソース記事
 
 - [Jev とは何か — 文章を書かず「判断だけ」を返す System One モデル](/blogs/posts/2026/10/jev-system-one-model/) — 2026-10-13
+- [「主観的判断の終焉」— エージェントの yes/no 判断を判定モデル Jev に任せる 3 つのフック](/blogs/posts/2026/12/end-of-judgment-call-jev-hooks/) — 2026-12-14
+- [判定モデルの確率は信用できるか — 自分の問いで Jev のキャリブレーションを評価する手順](/blogs/posts/2026/12/jev-calibration-evaluation/) — 2026-12-14
+- [判定モデルをハーネスに組み込む — 「判断の台帳」で評価済みの判断だけを自動化する設計](/blogs/posts/2026/12/judgment-registry-harness/) — 2026-12-15

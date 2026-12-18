@@ -2,13 +2,15 @@
 title: "claude -p によるヘッドレス実行"
 description: "Claude Code の非対話モード claude -p を、構造化出力を返す関数としてスクリプトやジョブから呼ぶための手順と注意点。--bare による入力トークン削減、Celery からの呼び出し"
 date: 2026-10-30
-lastmod: 2026-12-06
-aliases: ["claude -p", "headless", "ヘッドレスモード", "--bare", "--json-schema", "apiKeyHelper", "usage limit", "週次上限", "--continue", "PROGRESS.md"]
+lastmod: 2026-12-16
+aliases: ["claude -p", "headless", "ヘッドレスモード", "--bare", "--json-schema", "apiKeyHelper", "usage limit", "週次上限", "--continue", "PROGRESS.md", "--tools", "--allowedTools", "dontAsk", "CLAUDE_CODE_OAUTH_TOKEN"]
 related_posts:
   - "/posts/2026/10/claude-p-input-tokens-bare/"
   - "/posts/2026/10/celery-claude-recursive-orchestration/"
   - "/posts/2026/11/agents-talking-to-agents/"
   - "/posts/2026/12/claude-code-usage-limit-auto-resume/"
+  - "/posts/2026/12/claude-code-headless-cloud-vs-aws/"
+  - "/posts/2026/12/claude-vulnerability-impact-triage/"
 tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "celery", "レート制限"]
 ---
 
@@ -30,6 +32,15 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 
 - 構造化出力が得られずに終わると `structured_output` が欠ける。**欠けたら失敗として扱いリトライ**する
 - `--json-schema` 付きの呼び出しは 2 ターンかかった例があり、`--max-turns 1` に絞ると返せない可能性がある
+
+### ツールの制限と無人実行の権限
+
+- **使えるツールを絞るのは `--tools`**。よく似た `--allowedTools` は「確認なしで実行してよいツール」の指定で、使えるツールの制限ではない。`permissions.allow` や permission mode 次第では書き込み系も動きうるので、読み取り専用にしたいなら `--tools "Read,Grep,Glob"` のようにツール自体を絞る
+- `--permission-mode dontAsk` は確認が必要な操作を聞かずに拒否する。無人実行では `--allowedTools "Read,Grep,Bash(aws logs *)"` のような許可ルールと組み合わせる
+- `--bare` を付けないと、`-p` はリポジトリの `.claude/settings.json` の hooks や `.mcp.json` の MCP サーバーを**信頼の確認なしに**読み込む。外部から渡されたリポジトリを扱うなら `--bare` が安全
+- `--json-schema` の結果は `jq -e '.structured_output'` で取り出すと、欠けた日に非 0 で終わるので「判定が失敗した日」をそのまま検知できる
+
+適用例として、osv-scanner で照合した脆弱性候補について「本番で使っているか」「脆弱な機能を呼んでいるか」だけを読み取り専用で判定させる構成がある（[Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/)）。
 
 ### 入力トークンの実測（固定分）
 
@@ -58,6 +69,7 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 - 認証は `ANTHROPIC_API_KEY` か `--settings` で渡す `apiKeyHelper` のみ。サブスクリプションの OAuth は使われず、**Claude Console の組織の API 利用として課金**される（Team / Max の月次 API クレジットを充てられる）
 - 環境変数だけでは「Not logged in」になった例があり、キーを標準出力に返すスクリプトを `apiKeyHelper` に指定すると動いた
 - キーのファイルは権限 600、本番ではシークレットマネージャーや Workload Identity Federation を検討する
+- 長期トークンという手段もある。`claude setup-token` で発行したトークンを `CLAUDE_CODE_OAUTH_TOKEN` で渡すと、`--bare` なしの `claude -p` はサブスクリプションで動く（`--bare` はこれも読まない）。Bedrock で動かす場合は `CLAUDE_CODE_USE_BEDROCK=1` と AWS の認証情報（タスクロールなど）が使われる。置き場所ごとの比較は [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/)
 
 ### 使い分け
 
@@ -105,7 +117,10 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 - [Celery](/blogs/wiki/tools/celery/) — `claude -p` を呼ぶタスクキュー
 - [オーケストレーター／コーダー分業と承認ゲート](/blogs/wiki/concepts/orchestrator-coder-split/) — LLM は提案、コードが検査して投入
 - [Claude Code Remote Control](/blogs/wiki/guides/claude-code-remote-control/) — 対話セッションを外から操作する別ルート
+- [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/) — on the web・self-hosted・AWS の置き場所
+- [Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/) — 脆弱性の影響判定に使う例
 - [AI エージェント時代のシークレット管理](/blogs/wiki/guides/ai-agent-secret-management/) — API キーの置き場所
+- [Jev](/blogs/wiki/tools/jev/) — cron から判断モデルに問い合わせ、必要なときだけ `claude -p` を起動する例
 
 ## ソース記事
 
@@ -113,3 +128,5 @@ tags: ["claude-code", "claude -p", "トークン最適化", "prompt-caching", "c
 - [Celery と claude -p で組む再帰的なエージェントオーケストレーション](/blogs/posts/2026/10/celery-claude-recursive-orchestration/) — 2026-10-30
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
 - [Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/) — 2026-12-04
+- [Claude Code をヘッドレスで動かす 3 つの置き場所 — on the web の仕組みと AWS 上の構成](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/) — 2026-12-14
+- [脆弱性の「うちは影響ある？」を毎朝 Claude に下書きさせる — 照合は機械、判定は AI、決めるのは人](/blogs/posts/2026/12/claude-vulnerability-impact-triage/) — 2026-12-15

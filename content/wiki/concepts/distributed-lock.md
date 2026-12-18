@@ -16,6 +16,7 @@ Redis-py の Lock クラスは UUID ベースのトークン管理を提供。�
 ## 関連ページ
 
 - [Redis](/blogs/wiki/tools/redis/) — 分散ロックの基盤
+- [競合状態（レースコンディション）](/blogs/wiki/concepts/race-condition/) — ロックで防ぐ対象の不具合と、モデル検査での見つけ方
 
 ## ソース記事
 

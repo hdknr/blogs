@@ -16,3 +16,4 @@ CloudFront + ALB + Django 構成では ALB が X-Forwarded-Proto を上書きす
 
 - [nginx](/blogs/wiki/tools/nginx/) — 自前のリバースプロキシで TLS を終端する場合の選択肢
 - [Mozilla Hubs](/blogs/wiki/tools/mozilla-hubs/) — CloudFront を配信層に使うセルフホスト構成の例
+- [独自ドメイン対応のマルチテナント SaaS を AWS で組む](/blogs/wiki/guides/multitenant-saas-aws/) — CloudFront SaaS Manager + VPC オリジン + Internal ALB の構成
