@@ -1,0 +1,295 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_SMLine" targetNamespace="http://bpmn.io/schema/bpmn" exporter="Camunda Modeler" exporterVersion="5.44.0">
+  <bpmn:collaboration id="Collaboration_SMLine">
+    <bpmn:participant id="Participant_SMLine" name="プロモーションリンクを LINE のフォロワーに配る" processRef="Process_SMLine" />
+  </bpmn:collaboration>
+  <bpmn:process id="Process_SMLine" isExecutable="false">
+    <bpmn:laneSet id="LaneSet_SMLine">
+      <bpmn:lane id="Lane_Host" name="ホスト">
+        <bpmn:flowNodeRef>Start_Plan</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Copy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Discount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Discount</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_DiscountJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Compose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Send</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Confirm</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>End_Done</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_Guest" name="ゲスト（LINE のフォロワー）">
+        <bpmn:flowNodeRef>Task_Open</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Where</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_App</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Browser</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_WhereJoin</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Book</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="Lane_SM" name="スペースマーケット">
+        <bpmn:flowNodeRef>Task_Check</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_Cond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Fee5</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>Task_Fee30</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>GW_CondJoin</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="Start_Plan" name="LINE配信を企画">
+      <bpmn:outgoing>F01</bpmn:outgoing>
+    </bpmn:startEvent>
+    <bpmn:task id="Task_Copy" name="管理画面の「スペース管理」で新リンクをコピー">
+      <bpmn:incoming>F01</bpmn:incoming>
+      <bpmn:outgoing>F02</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Discount" name="お得意様割引を使う？">
+      <bpmn:incoming>F02</bpmn:incoming>
+      <bpmn:outgoing>F03</bpmn:outgoing>
+      <bpmn:outgoing>F04</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Discount" name="お得意様割引の割引率を設定">
+      <bpmn:incoming>F03</bpmn:incoming>
+      <bpmn:outgoing>F05</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_DiscountJoin">
+      <bpmn:incoming>F04</bpmn:incoming>
+      <bpmn:incoming>F05</bpmn:incoming>
+      <bpmn:outgoing>F06</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Compose" name="LINE公式アカウントで配信文を作成（注意書き付き）">
+      <bpmn:incoming>F06</bpmn:incoming>
+      <bpmn:outgoing>F07</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Send" name="一斉配信・リッチメニューに設置">
+      <bpmn:incoming>F07</bpmn:incoming>
+      <bpmn:outgoing>F08</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Open" name="LINEでリンクをタップ">
+      <bpmn:incoming>F08</bpmn:incoming>
+      <bpmn:outgoing>F09</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Where" name="アプリを使う？">
+      <bpmn:incoming>F09</bpmn:incoming>
+      <bpmn:outgoing>F10</bpmn:outgoing>
+      <bpmn:outgoing>F11</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_App" name="ブラウザで開き、バナーからアプリへ">
+      <bpmn:incoming>F10</bpmn:incoming>
+      <bpmn:outgoing>F12</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Browser" name="予約に使うブラウザで開く">
+      <bpmn:incoming>F11</bpmn:incoming>
+      <bpmn:outgoing>F13</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_WhereJoin">
+      <bpmn:incoming>F12</bpmn:incoming>
+      <bpmn:incoming>F13</bpmn:incoming>
+      <bpmn:outgoing>F14</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Book" name="同じブラウザ・端末で予約（既存ゲストは 7 日以内）">
+      <bpmn:incoming>F14</bpmn:incoming>
+      <bpmn:outgoing>F15</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Check" name="アクセス履歴と予約実績を照合">
+      <bpmn:incoming>F15</bpmn:incoming>
+      <bpmn:outgoing>F16</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_Cond" name="割引の条件を満たす？">
+      <bpmn:incoming>F16</bpmn:incoming>
+      <bpmn:outgoing>F17</bpmn:outgoing>
+      <bpmn:outgoing>F18</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Fee5" name="成約手数料 5%">
+      <bpmn:incoming>F17</bpmn:incoming>
+      <bpmn:outgoing>F19</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:task id="Task_Fee30" name="通常の成約手数料">
+      <bpmn:incoming>F18</bpmn:incoming>
+      <bpmn:outgoing>F20</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="GW_CondJoin">
+      <bpmn:incoming>F19</bpmn:incoming>
+      <bpmn:incoming>F20</bpmn:incoming>
+      <bpmn:outgoing>F21</bpmn:outgoing>
+    </bpmn:exclusiveGateway>
+    <bpmn:task id="Task_Confirm" name="予約を確認し当日に対応">
+      <bpmn:incoming>F21</bpmn:incoming>
+      <bpmn:outgoing>F22</bpmn:outgoing>
+    </bpmn:task>
+    <bpmn:endEvent id="End_Done" name="利用完了">
+      <bpmn:incoming>F22</bpmn:incoming>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="F01" sourceRef="Start_Plan" targetRef="Task_Copy" />
+    <bpmn:sequenceFlow id="F02" sourceRef="Task_Copy" targetRef="GW_Discount" />
+    <bpmn:sequenceFlow id="F03" name="使う" sourceRef="GW_Discount" targetRef="Task_Discount" />
+    <bpmn:sequenceFlow id="F04" name="使わない" sourceRef="GW_Discount" targetRef="GW_DiscountJoin" />
+    <bpmn:sequenceFlow id="F05" sourceRef="Task_Discount" targetRef="GW_DiscountJoin" />
+    <bpmn:sequenceFlow id="F06" sourceRef="GW_DiscountJoin" targetRef="Task_Compose" />
+    <bpmn:sequenceFlow id="F07" sourceRef="Task_Compose" targetRef="Task_Send" />
+    <bpmn:sequenceFlow id="F08" sourceRef="Task_Send" targetRef="Task_Open" />
+    <bpmn:sequenceFlow id="F09" sourceRef="Task_Open" targetRef="GW_Where" />
+    <bpmn:sequenceFlow id="F10" name="使う" sourceRef="GW_Where" targetRef="Task_App" />
+    <bpmn:sequenceFlow id="F11" name="使わない" sourceRef="GW_Where" targetRef="Task_Browser" />
+    <bpmn:sequenceFlow id="F12" sourceRef="Task_App" targetRef="GW_WhereJoin" />
+    <bpmn:sequenceFlow id="F13" sourceRef="Task_Browser" targetRef="GW_WhereJoin" />
+    <bpmn:sequenceFlow id="F14" sourceRef="GW_WhereJoin" targetRef="Task_Book" />
+    <bpmn:sequenceFlow id="F15" sourceRef="Task_Book" targetRef="Task_Check" />
+    <bpmn:sequenceFlow id="F16" sourceRef="Task_Check" targetRef="GW_Cond" />
+    <bpmn:sequenceFlow id="F17" name="はい" sourceRef="GW_Cond" targetRef="Task_Fee5" />
+    <bpmn:sequenceFlow id="F18" name="いいえ" sourceRef="GW_Cond" targetRef="Task_Fee30" />
+    <bpmn:sequenceFlow id="F19" sourceRef="Task_Fee5" targetRef="GW_CondJoin" />
+    <bpmn:sequenceFlow id="F20" sourceRef="Task_Fee30" targetRef="GW_CondJoin" />
+    <bpmn:sequenceFlow id="F21" sourceRef="GW_CondJoin" targetRef="Task_Confirm" />
+    <bpmn:sequenceFlow id="F22" sourceRef="Task_Confirm" targetRef="End_Done" />
+  </bpmn:process>
+  <bpmndi:BPMNDiagram id="Diagram_SMLine">
+    <bpmndi:BPMNPlane id="Plane_SMLine" bpmnElement="Collaboration_SMLine">
+      <bpmndi:BPMNShape id="Participant_SMLine_di" bpmnElement="Participant_SMLine" isHorizontal="true">
+        <dc:Bounds x="100" y="80" width="2120" height="680" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Host_di" bpmnElement="Lane_Host" isHorizontal="true">
+        <dc:Bounds x="130" y="80" width="2090" height="260" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_Guest_di" bpmnElement="Lane_Guest" isHorizontal="true">
+        <dc:Bounds x="130" y="340" width="2090" height="220" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Lane_SM_di" bpmnElement="Lane_SM" isHorizontal="true">
+        <dc:Bounds x="130" y="560" width="2090" height="200" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Start_Plan_di" bpmnElement="Start_Plan">
+        <dc:Bounds x="170" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="148" y="265" width="80" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Copy_di" bpmnElement="Task_Copy">
+        <dc:Bounds x="240" y="200" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Discount_di" bpmnElement="GW_Discount" isMarkerVisible="true">
+        <dc:Bounds x="410" y="215" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="370" y="272" width="130" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Discount_di" bpmnElement="Task_Discount">
+        <dc:Bounds x="500" y="200" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_DiscountJoin_di" bpmnElement="GW_DiscountJoin" isMarkerVisible="true">
+        <dc:Bounds x="670" y="215" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Compose_di" bpmnElement="Task_Compose">
+        <dc:Bounds x="760" y="200" width="140" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Send_di" bpmnElement="Task_Send">
+        <dc:Bounds x="950" y="200" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Open_di" bpmnElement="Task_Open">
+        <dc:Bounds x="950" y="410" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Where_di" bpmnElement="GW_Where" isMarkerVisible="true">
+        <dc:Bounds x="1120" y="425" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1084" y="482" width="56" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_App_di" bpmnElement="Task_App">
+        <dc:Bounds x="1210" y="365" width="130" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Browser_di" bpmnElement="Task_Browser">
+        <dc:Bounds x="1210" y="465" width="130" height="70" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_WhereJoin_di" bpmnElement="GW_WhereJoin" isMarkerVisible="true">
+        <dc:Bounds x="1390" y="425" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Book_di" bpmnElement="Task_Book">
+        <dc:Bounds x="1480" y="410" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Check_di" bpmnElement="Task_Check">
+        <dc:Bounds x="1480" y="620" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_Cond_di" bpmnElement="GW_Cond" isMarkerVisible="true">
+        <dc:Bounds x="1650" y="635" width="50" height="50" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1598" y="712" width="70" height="27" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fee5_di" bpmnElement="Task_Fee5">
+        <dc:Bounds x="1740" y="580" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Fee30_di" bpmnElement="Task_Fee30">
+        <dc:Bounds x="1740" y="680" width="120" height="60" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="GW_CondJoin_di" bpmnElement="GW_CondJoin" isMarkerVisible="true">
+        <dc:Bounds x="1900" y="635" width="50" height="50" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Task_Confirm_di" bpmnElement="Task_Confirm">
+        <dc:Bounds x="1990" y="200" width="130" height="80" />
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="End_Done_di" bpmnElement="End_Done">
+        <dc:Bounds x="2160" y="222" width="36" height="36" />
+        <bpmndi:BPMNLabel><dc:Bounds x="2153" y="265" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="F01_di" bpmnElement="F01">
+        <di:waypoint x="206" y="240" /><di:waypoint x="240" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F02_di" bpmnElement="F02">
+        <di:waypoint x="370" y="240" /><di:waypoint x="410" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F03_di" bpmnElement="F03">
+        <di:waypoint x="460" y="240" /><di:waypoint x="500" y="240" />
+        <bpmndi:BPMNLabel><dc:Bounds x="466" y="222" width="24" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F04_di" bpmnElement="F04">
+        <di:waypoint x="435" y="215" /><di:waypoint x="435" y="130" /><di:waypoint x="695" y="130" /><di:waypoint x="695" y="215" />
+        <bpmndi:BPMNLabel><dc:Bounds x="540" y="112" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F05_di" bpmnElement="F05">
+        <di:waypoint x="630" y="240" /><di:waypoint x="670" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F06_di" bpmnElement="F06">
+        <di:waypoint x="720" y="240" /><di:waypoint x="760" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F07_di" bpmnElement="F07">
+        <di:waypoint x="900" y="240" /><di:waypoint x="950" y="240" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F08_di" bpmnElement="F08">
+        <di:waypoint x="1015" y="280" /><di:waypoint x="1015" y="410" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F09_di" bpmnElement="F09">
+        <di:waypoint x="1080" y="450" /><di:waypoint x="1120" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F10_di" bpmnElement="F10">
+        <di:waypoint x="1145" y="425" /><di:waypoint x="1145" y="400" /><di:waypoint x="1210" y="400" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1160" y="382" width="30" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F11_di" bpmnElement="F11">
+        <di:waypoint x="1145" y="475" /><di:waypoint x="1145" y="500" /><di:waypoint x="1210" y="500" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1152" y="504" width="50" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F12_di" bpmnElement="F12">
+        <di:waypoint x="1340" y="400" /><di:waypoint x="1415" y="400" /><di:waypoint x="1415" y="425" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F13_di" bpmnElement="F13">
+        <di:waypoint x="1340" y="500" /><di:waypoint x="1415" y="500" /><di:waypoint x="1415" y="475" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F14_di" bpmnElement="F14">
+        <di:waypoint x="1440" y="450" /><di:waypoint x="1480" y="450" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F15_di" bpmnElement="F15">
+        <di:waypoint x="1545" y="490" /><di:waypoint x="1545" y="620" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F16_di" bpmnElement="F16">
+        <di:waypoint x="1610" y="660" /><di:waypoint x="1650" y="660" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F17_di" bpmnElement="F17">
+        <di:waypoint x="1675" y="635" /><di:waypoint x="1675" y="610" /><di:waypoint x="1740" y="610" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1690" y="592" width="30" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F18_di" bpmnElement="F18">
+        <di:waypoint x="1675" y="685" /><di:waypoint x="1675" y="710" /><di:waypoint x="1740" y="710" />
+        <bpmndi:BPMNLabel><dc:Bounds x="1690" y="692" width="36" height="14" /></bpmndi:BPMNLabel>
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F19_di" bpmnElement="F19">
+        <di:waypoint x="1860" y="610" /><di:waypoint x="1925" y="610" /><di:waypoint x="1925" y="635" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F20_di" bpmnElement="F20">
+        <di:waypoint x="1860" y="710" /><di:waypoint x="1925" y="710" /><di:waypoint x="1925" y="685" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F21_di" bpmnElement="F21">
+        <di:waypoint x="1950" y="660" /><di:waypoint x="2055" y="660" /><di:waypoint x="2055" y="280" />
+      </bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="F22_di" bpmnElement="F22">
+        <di:waypoint x="2120" y="240" /><di:waypoint x="2160" y="240" />
+      </bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</bpmn:definitions>
