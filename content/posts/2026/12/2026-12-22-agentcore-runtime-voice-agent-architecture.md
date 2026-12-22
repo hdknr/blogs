@@ -141,31 +141,44 @@ if __name__ == "__main__":
 
 ### 長い処理はどこで動くのか
 
-調査や集計のように時間のかかる処理を頼まれても、Runtime が別の microVM を自動で起動することはありません。標準的なやり方は、**同じ microVM の中でバックグラウンド処理として動かす**ことです。処理を始めるのも状態を伝えるのも、コンテナに入れた自分のコードの役目です。Runtime は、その状態を見て microVM を残すかどうかを決めます。
+調査や集計のように時間のかかる処理を頼まれても、Runtime が別の microVM を自動で起動することはありません。標準的なやり方は、**コンテナに入れた自分のコードが、同じ microVM の中でバックグラウンド処理を始める**ことです。非同期になるのは microVM の起動ではなく、コンテナの中の処理です。
 
-1. 自分のコードが、処理を別スレッドなどで始め、利用者にはすぐ「始めました」と返す
+1. 自分のコードがバックグラウンド処理を始め、利用者にはすぐ「始めました」と返す
 2. 処理の間、コンテナが `/ping` で `HealthyBusy`（作業中）を返す。Runtime はこれを見て、無操作による終了を見送る
-3. 終わったら、コンテナが `Healthy` に戻す。結果は、つながっている WebSocket で送るか、次につないだときに渡す
+3. 終わったら、自分のコードが結果を保存し、WebSocket で送る。コンテナは `/ping` を `Healthy` に戻す
+
+`asyncio.create_task` で処理を始めるだけでは足りません。Runtime からはコンテナの中のタスクが見えず、結果を代わりに返してくれることもないからです。次の 2 つは自分のコードで行います。
+
+| 自分のコードで行うこと | しないとどうなるか |
+|---|---|
+| 作業中であることを Runtime に伝える | やり取りのない時間が続くと（既定は 15 分）、処理の途中でも microVM が終了することがある |
+| 結果を WebSocket で送る | 処理が終わっても、画面には何も届かない |
 
 Python の SDK では、開始と完了を伝えれば `/ping` の状態を切り替えてくれます。
 
 ```python
-import threading
+import asyncio
+
+background_tasks = set()  # 実行中のタスクが途中で破棄されないように参照を持つ
 
 
-def start_report(app, build_report):
+def start_report(app, build_report, save_result, send):
     task_id = app.add_async_task("report")  # ここから HealthyBusy になる
 
-    def work():
+    async def work():
         try:
-            build_report()  # 時間のかかる処理。結果は外部にも保存しておく
+            result = await asyncio.to_thread(build_report)  # 時間のかかる処理
+            await asyncio.to_thread(save_result, result)  # 先に S3 などへ保存する
+            await send(result)  # 結果は自分で送る
         finally:
             app.complete_async_task(task_id)
 
-    threading.Thread(target=work, daemon=True).start()
+    task = asyncio.create_task(work())
+    background_tasks.add(task)
+    task.add_done_callback(background_tasks.discard)
 ```
 
-重い処理で `/ping` の応答をふさぐと、作業中でも終了させられることがあります。別スレッドなどに分けるのはそのためです。
+`build_report` と `save_result` は通常の（`async` でない）関数、`send` は `websocket.send_json` のような非同期の関数です。WebSocket のハンドラーから呼び出します。重い処理で `/ping` の応答をふさぐと、作業中でも終了させられることがあります。`asyncio.to_thread` で別スレッドに分けるのはそのためです。
 
 microVM での時間の上限は、処理の形によって違います。
 
@@ -174,6 +187,10 @@ microVM での時間の上限は、処理の形によって違います。
 | 同期リクエスト（`/invocations`） | 15 分 |
 | WebSocket の接続 | 60 分 |
 | 非同期のバックグラウンド処理 | 8 時間 |
+
+8 時間は、処理を始めた時点ではなく **microVM が起動した時点**から数えます。起動から 2 時間後に始めた処理に残っているのは、最長でも 6 時間です。`HealthyBusy` を返していても、この上限は延びません。
+
+処理より先に WebSocket が切れることもあります。切れた接続に送ろうとすると例外になるので、上の例では送る前に保存しています（実際のコードでは、この例外も処理します）。同じセッション ID でつなぎ直してきたら、保存しておいた結果を自分のコードから渡します。
 
 会話用の microVM とは分けたほうがよい場合もあります。
 
@@ -384,7 +401,7 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 
 - ブラウザーから見た経路は「画面を開く」「ログインする」「会話する」の 3 本。会話だけが AgentCore Runtime に直接つながる
 - Runtime は、WebSocket の受け口、JWT の検証、セッションごとの microVM を受け持つ。開発者はコンテナの中身に集中できる
-- 長い処理は、同じ microVM のバックグラウンド処理が基本。重い処理や確実に終えたい処理は、専用の Runtime などに分ける
+- 長い処理は、同じ microVM のバックグラウンド処理が基本。作業中の通知と結果の送信は自分のコードで行う。重い処理や確実に終えたい処理は、専用の Runtime などに分ける
 - コンテナは進行役。聞くのは Transcribe、考えるのは Bedrock、調べるのは Web Search に任せる。話す部分は、サービスとコンテナ内のエンジンから選ぶ
 - ブラウザーからは `Sec-WebSocket-Protocol` でトークンを渡す。画面の保護とは別に、Runtime 側の認証が必要
 - 接続は最長 60 分で、フレームの大きさにも上限がある。つなぎ直しと音声の分割を最初から組み込んでおく
