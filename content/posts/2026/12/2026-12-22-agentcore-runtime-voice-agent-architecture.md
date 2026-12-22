@@ -192,6 +192,23 @@ microVM での時間の上限は、処理の形によって違います。
 
 処理より先に WebSocket が切れることもあります。切れた接続に送ろうとすると例外になるので、上の例では送る前に保存しています（実際のコードでは、この例外も処理します）。同じセッション ID でつなぎ直してきたら、保存しておいた結果を自分のコードから渡します。
 
+処理が長いと、その間ブラウザーには何も届きません。Runtime も SDK の `add_async_task` も、進捗を代わりに送ってはくれないので、これも自分のコードで送ります。次の関数は、処理の終わりを待ちながら 30 秒ごとに進捗を送ります。
+
+```python
+async def run_with_progress(build_report, send, interval=30):
+    job = asyncio.create_task(asyncio.to_thread(build_report))
+    while True:
+        done, _ = await asyncio.wait({job}, timeout=interval)
+        if done:
+            return job.result()  # 処理が失敗していれば、ここで例外になる
+        try:
+            await send({"type": "progress", "message": "処理中です"})
+        except Exception:
+            pass  # 接続が切れていても、処理は続ける
+```
+
+`start_report` の `await asyncio.to_thread(build_report)` を `await run_with_progress(build_report, send)` に置き換えて使います。ブラウザー側では、`type` が `progress` のメッセージを受け取ったら「処理中」と表示します。前段に CloudFront や ALB を置く場合は、この送信が無通信による切断の予防にもなります。
+
 会話用の microVM とは分けたほうがよい場合もあります。
 
 | 状況 | 向いている方法 |
