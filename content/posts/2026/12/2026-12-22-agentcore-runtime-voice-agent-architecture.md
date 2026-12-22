@@ -98,6 +98,8 @@ Amazon Bedrock AgentCore Runtime は、AI エージェントを動かすため�
 | WebSocket の受け口 | 組み込み | API Gateway などを組み合わせる | ALB などを組み合わせる |
 | 利用者の認証 | JWT の検証が組み込み | API Gateway などで行う | ALB やアプリで行う |
 
+どれを選ぶかの目安と料金の比較は、「[AgentCore Runtime と ECS・Lambda の選び方](/blogs/posts/2026/12/agentcore-runtime-vs-ecs-lambda/)」で詳しく説明しています。
+
 ### コンテナに求められる約束は少ない
 
 Runtime に載せるコンテナは、決められたポートとパスで待ち受ければ、フレームワークは問いません。HTTP プロトコルの場合の約束は次のとおりです。
@@ -443,9 +445,9 @@ Runtime を更新するたびに、変更できない「バージョン」が作
 | 質問に 1 回答えるだけのチャット | Runtime は使えるが、WebSocket は不要。`/invocations` と SSE で足りる |
 | 決まった処理を順に実行するだけ | Lambda や Step Functions のほうが単純 |
 
-AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude Code をヘッドレスで動かす 3 つの置き場所](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/)」で ECS Fargate や Lambda との違いを紹介しています。
+Claude Code を AgentCore Runtime などで動かす例は、「[Claude Code をヘッドレスで動かす 3 つの置き場所](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/)」で紹介しています。
 
-LLM を使わない通常の Web アプリや API は、ECS か Lambda のほうが向いています。選ぶ基準は LLM を使うかどうかではなく、セッションごとに状態と隔離が必要か、利用が散発的かです。
+LLM を使わない通常の Web アプリや API は、ECS か Lambda のほうが向いています。選ぶ基準は LLM を使うかどうかではなく、セッションごとに状態と隔離が必要か、利用が散発的かです。料金の試算も含めた選び方は、「[AgentCore Runtime と ECS・Lambda の選び方](/blogs/posts/2026/12/agentcore-runtime-vs-ecs-lambda/)」にまとめています。
 
 ## まとめ
 
