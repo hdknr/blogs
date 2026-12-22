@@ -255,6 +255,37 @@ Runtime には、Cognito のディスカバリー URL と、許可するアプ�
 
 Runtime の URL には、CloudFront を通らずに直接アクセスできます。**画面をログイン必須にしても、エージェントを守ったことにはなりません**。必ず Runtime 側の認証を設定します。逆に、画面のファイルに見られて困る情報がないなら、Lambda@Edge は省けます。
 
+### CloudFront や WAF を Runtime の前に置けるか
+
+この記事の構成では、ブラウザーが Runtime に直接つなぎます。独自ドメインを使いたい場合や、IP アドレスごとの回数制限をかけたい場合は、前段に CloudFront や ALB を置けます。AWS WAF は Runtime には直接付けられないので、その CloudFront か ALB に付けます（WAF を直接付けられるのは、別の機能の AgentCore Gateway です）。
+
+| 経路 | できること | 注意点 |
+|---|---|---|
+| ブラウザー → CloudFront + WAF → Runtime | 独自ドメイン、画面とのドメインの統一、WAF の検査 | Runtime の URL を直接呼べば、CloudFront と WAF を迂回できる |
+| ブラウザー → ALB + WAF → VPC エンドポイント → Runtime | WAF の検査、直接アクセスの遮断 | ALB や VPC エンドポイントの費用と運用が増える |
+
+どちらの経路でも、Runtime の JWT 認証は外しません。設定では次の点に気をつけます。
+
+- **迂回を防ぐ**：Runtime のリソースポリシーで、指定した VPC エンドポイント以外からの呼び出しを拒否する。AWS のブログの例は `InvokeAgentRuntime` だけを対象にしているので、WebSocket 用の `InvokeAgentRuntimeWithWebSocketStream` も加える
+- **CloudFront から必要な情報を渡す**：キャッシュを無効にし、`Sec-WebSocket-Protocol` などの `Sec-WebSocket-*` ヘッダーと、セッション ID を入れたクエリ文字列を Runtime に転送する
+- **WAF に頼りすぎない**：WebSocket でつないだ後のメッセージまで WAF が検査するという記述は、AWS のドキュメントでは確認できなかった。受け取ったメッセージの形式や大きさは、コンテナの側でも確かめる
+
+AWS のブログの手順は、通常の HTTPS での呼び出しを中心に説明しています。`/ws` をこれらの経路に通す構成は、この記事では動作を確認していません。採用する前に検証してください。
+
+#### 前段に置くとタイムアウトが増える
+
+CloudFront を挟むと、Runtime の上限とは別に、CloudFront のタイムアウトもかかります。
+
+| 方式 | CloudFront の制限 | Runtime の上限 |
+|---|---|---|
+| HTTP で、結果をまとめて返す | 応答が始まるまで既定 30 秒（最大 120 秒） | 15 分 |
+| HTTP で、SSE で少しずつ返す | データの間隔が既定 30 秒（最大 120 秒） | 60 分 |
+| WebSocket | Runtime 側からのデータが 10 分間ないと切断 | 60 分 |
+
+最大 120 秒の上限は、AWS に引き上げを申請できます。どれも処理全体の長さではなく、**次のデータが届くまでの待ち時間**です。長く黙る処理では、途中経過などの短いメッセージをコンテナから定期的に送れば、CloudFront に切断されるのを防げます。ただし、定期的に送っても、WebSocket の接続時間の上限（60 分）は延びません。それより長い処理では、つなぎ直した後に結果を渡します。
+
+ALB を挟む場合は、通信のない状態が既定で 60 秒続くと切断されます。会話の間が空く用途では、この値（最大 4,000 秒）も延ばしておきます。
+
 ## 1 回の会話で起きること
 
 利用者が話しかけてから返事が聞こえるまでの流れを、順に追います。
@@ -404,6 +435,7 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 - 長い処理は、同じ microVM のバックグラウンド処理が基本。作業中の通知と結果の送信は自分のコードで行う。重い処理や確実に終えたい処理は、専用の Runtime などに分ける
 - コンテナは進行役。聞くのは Transcribe、考えるのは Bedrock、調べるのは Web Search に任せる。話す部分は、サービスとコンテナ内のエンジンから選ぶ
 - ブラウザーからは `Sec-WebSocket-Protocol` でトークンを渡す。画面の保護とは別に、Runtime 側の認証が必要
+- CloudFront や ALB を前段に置けば WAF を使える。直接アクセスによる迂回と、増えるタイムアウトに気をつける
 - 接続は最長 60 分で、フレームの大きさにも上限がある。つなぎ直しと音声の分割を最初から組み込んでおく
 
 ## 参考
@@ -423,4 +455,11 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 - [Claude Haiku 5.5（Amazon Bedrock のモデルカード）](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html)
 - [Troubleshoot AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-troubleshooting.html)
 - [Lambda@Edge の制限](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html)
+- [Securing Amazon Bedrock AgentCore Runtime with AWS WAF](https://aws.amazon.com/blogs/machine-learning/securing-amazon-bedrock-agentcore-runtime-with-aws-waf/)
+- [Set up custom domain names for Amazon Bedrock AgentCore Runtime agents](https://aws.amazon.com/blogs/machine-learning/set-up-custom-domain-names-for-amazon-bedrock-agentcore-runtime-agents/)
+- [Resource-based policies for Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/resource-based-policies.html)
+- [AWS WAF で保護できるリソース](https://docs.aws.amazon.com/waf/latest/developerguide/how-aws-waf-works-resources.html)
+- [CloudFront で WebSocket を使う](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.html)
+- [CloudFront のクォータ](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
+- [Application Load Balancer の属性](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html)
 - [AWS::BedrockAgentCore::Runtime（CloudFormation）](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html)
