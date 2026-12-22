@@ -445,6 +445,36 @@ Runtime を更新するたびに、変更できない「バージョン」が作
 
 AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude Code をヘッドレスで動かす 3 つの置き場所](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/)」で ECS Fargate や Lambda との違いを紹介しています。
 
+### LLM を使わないアプリを載せる利点はあるか
+
+LLM を使わないコンテナも、Runtime で動かせます。ただし、**通常の Web アプリや API なら ECS のほうが向いています**。Runtime の利点が出るのは、主に利用者やセッションごとに環境を隔離したい場合です。
+
+| Runtime の特徴 | LLM なしで活きる例 |
+|---|---|
+| セッションごとに専用の microVM が割り当てられる | 利用者が書いたコードを動かすサンドボックス、オンライン学習の演習環境 |
+| セッションの間、状態をメモリに保てる | 1 人ずつ独立して使う対話型のツール |
+| 使った CPU とメモリの分だけ課金され、I/O 待ちの間は CPU の課金がほぼない | 利用が散発的で、待ち時間の長い処理 |
+| 認証と WebSocket の受け口が付いている | ロードバランサーなどを用意せずに始めたい小規模なツール |
+
+一方、通常のアプリでは次の点が制約になります。
+
+- **受け口が限られる**：HTTP プロトコルの Runtime が受けるのは、`/invocations` への POST と `/ws` が基本。`/users/123` のような URL の振り分けや画面の配信には、そのままでは使えない
+- **認証が必須**：誰でも見られる公開サイトには向かない
+- **利用者の間でメモリを共有できない**：キャッシュや DB の接続プールがセッションごとに分かれるので、利用者が増えると DB の接続数も増える
+- **常駐できない**：microVM は最長 8 時間で終わるので、キューを監視し続けるワーカーには向かない
+
+料金の考え方も違います。次は、東京リージョンの ARM での単価です（2026 年 12 月時点。Runtime は microVM の V2・従量課金）。
+
+| | AgentCore Runtime | ECS Fargate |
+|---|---|---|
+| 1 vCPU 時間 | 0.1276 ドル | 0.04045 ドル |
+| 1 GB 時間（メモリ） | 0.0169 ドル | 0.00442 ドル |
+| 課金の対象 | 実際に使った量 | タスクに割り当てた量 |
+
+単価は Runtime が 3 倍以上なので、CPU を使い続けるアプリでは割高です。待ち時間がほとんどのセッションなら、使った分だけの課金が効いて安くなることもあります。
+
+すでに ECS で問題なく動いているアプリを移す理由は、ほとんどありません。アプリは ECS に残し、エージェントの部分だけを Runtime に置いて、アプリの API をツールとして呼ぶ構成が現実的です。
+
 ## まとめ
 
 - ブラウザーから見た経路は「画面を開く」「ログインする」「会話する」の 3 本。会話だけが AgentCore Runtime に直接つながる
@@ -453,6 +483,7 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 - コンテナは進行役。聞くのは Transcribe、考えるのは Bedrock、調べるのは Web Search に任せる。話す部分は、サービスとコンテナ内のエンジンから選ぶ
 - ブラウザーからは `Sec-WebSocket-Protocol` でトークンを渡す。画面の保護とは別に、Runtime 側の認証が必要
 - CloudFront や ALB を前段に置けば WAF を使える。直接アクセスによる迂回と、増えるタイムアウトに気をつける
+- LLM を使わない通常の Web アプリは ECS のほうが向いている。Runtime が活きるのは、セッションごとの隔離が必要なとき
 - 接続は最長 60 分で、フレームの大きさにも上限がある。つなぎ直しと音声の分割を最初から組み込んでおく
 
 ## 参考
@@ -479,4 +510,6 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 - [CloudFront で WebSocket を使う](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/distribution-working-with.websockets.html)
 - [CloudFront のクォータ](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/cloudfront-limits.html)
 - [Application Load Balancer の属性](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html)
+- [Amazon Bedrock AgentCore の料金](https://aws.amazon.com/bedrock/agentcore/pricing/)
+- [AWS Fargate の料金](https://aws.amazon.com/fargate/pricing/)
 - [AWS::BedrockAgentCore::Runtime（CloudFormation）](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html)
