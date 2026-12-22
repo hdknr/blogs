@@ -1,0 +1,358 @@
+---
+title: "AgentCore Runtime の構成を図解 — WebSocket で直結する音声エージェント"
+date: 2026-12-22
+lastmod: 2026-12-22
+slug: "agentcore-runtime-voice-agent-architecture"
+draft: false
+description: "Amazon Bedrock AgentCore Runtime の構成を、音声エージェントを例に図解。ブラウザーから WebSocket で直結する仕組み、Cognito の JWT 認証、セッションごとの microVM、接続時間やフレームサイズの上限を整理する。"
+categories: ["クラウド/インフラ", "AI/LLM"]
+tags: ["aws", "Amazon Bedrock", "AIエージェント", "WebSocket", "音声認識", "音声合成"]
+---
+
+## はじめに
+
+Amazon Bedrock AgentCore Runtime は、AI エージェントを動かすための AWS のサーバーレス実行環境です。ただ、説明を読むだけでは「Lambda や ECS と何が違うのか」「ほかの AWS サービスとどうつなぐのか」がつかみにくいところがあります。
+
+そこでこの記事では、**話しかけると声で答える音声アシスタント**を例に、AgentCore Runtime を中心にした構成を説明します。題材に音声を選んだのは、音声を送りながら返事も受け取るという双方向の通信が必要で、Runtime の特徴がよく表れるからです。AWS の基本的なサービスは知っていて、AgentCore は初めてという方に向けた内容です。
+
+先に要点をまとめると、次の 3 つです。
+
+- **会話の通信は、ブラウザーから Runtime へ WebSocket で直接つなぐ**。間に API Gateway や Lambda を置かなくてよい
+- **Runtime はセッションごとに専用の microVM を割り当てる**。その中で動くのは自分で作ったコンテナ
+- **音声認識とモデルの処理は、Runtime の外の AWS サービスに任せる**。コンテナは会話の進行役になる（音声合成は、外のサービスに任せる方法とコンテナに入れる方法がある）
+
+> この記事は 2026 年 12 月時点の公式ドキュメントに基づきます。構成は説明用に一般化した例です。上限値や対応リージョンは変わることがあるため、導入前に最新のドキュメントを確認してください。
+
+## 登場するプロダクトと用語
+
+### プロダクト
+
+| 名前 | この構成での役割 |
+|---|---|
+| Amazon Bedrock AgentCore Runtime | エージェントのコンテナを動かす実行環境。この構成の中心 |
+| Amazon Bedrock | Claude などのモデルを呼び出し、返事を考える |
+| Amazon Transcribe | 音声をリアルタイムでテキストにする |
+| AgentCore Web Search | エージェントから Web を検索する |
+| Amazon Polly | テキストを音声にする（音声合成をサービスに任せる場合） |
+| Amazon Cognito | 利用者のログインを受け付け、JWT を発行する |
+| Amazon CloudFront / S3 | 画面（HTML・JavaScript・画像）を保存し、配信する |
+| Lambda@Edge | CloudFront で動く関数。ログインしていない人に画面を見せないために使う |
+| Amazon ECR | コンテナイメージの置き場所 |
+| Amazon CloudWatch | ログとメトリクスを集める |
+| AWS CDK | 構成全体をコードで定義し、デプロイする |
+| AgentCore Memory / Gateway | 会話の記憶を保存するサービスと、ツールを MCP でまとめて公開するサービス。どちらも任意 |
+
+### 用語
+
+| 用語 | 意味 |
+|---|---|
+| WebSocket | 1 本の接続を張ったまま、両方向にデータを送り合える通信方式 |
+| JWT | ログイン済みであることを示す署名付きのトークン。受け取った側は署名を検証して本人を確かめる |
+| microVM | 軽量な仮想マシン。コンテナだけの場合より強く隔離できる |
+| セッション | 1 人の利用者との 1 つの会話。Runtime はセッション ID で見分ける |
+| 実行ロール | コンテナが AWS のサービスを呼ぶときに使う IAM ロール |
+| MCP | エージェントにツールをつなぐための共通規格（Model Context Protocol） |
+| SSE | サーバーからブラウザーへ、少しずつデータを送る方式。WebSocket と違い一方向 |
+| 推論プロファイル | Bedrock のモデルを呼ぶときに指定する ID。どのリージョンで処理するかが決まる |
+| プラットフォームバージョン | Runtime の実行基盤の世代。V1 と V2 があり、新しく作る Runtime の既定は V2 |
+
+## 音声エージェントの全体像
+
+![AgentCore Runtime を中心にした音声エージェントの構成図。ブラウザーは、CloudFront と S3 から画面を受け取り、Cognito でログインして JWT を取得し、その JWT を添えて AgentCore Runtime に WebSocket で直接つなぐ。Runtime の中ではセッション専用の microVM で自作のコンテナが動き、WebSocket の出入口、エージェント本体、ツール、音声合成を受け持つ。コンテナは実行ロールで Transcribe、Bedrock、Web Search を呼び出し、ログは CloudWatch に送る。CDK と ECR はデプロイ時だけ使う](/blogs/images/agentcore-runtime-voice-agent-architecture.png)
+
+図は、音声合成のエンジンをコンテナに入れた場合の例です。部品は多く見えますが、ブラウザーから見ると経路は 3 本だけです。
+
+| 経路 | つなぐ先 | 流れるもの |
+|---|---|---|
+| ① 画面を開く | CloudFront → S3 | HTML や JavaScript などの静的なファイル |
+| ② ログインする | Cognito | ID・パスワードなどと、引き換えに受け取る JWT |
+| ③ 会話する | AgentCore Runtime | 音声・テキスト・画面の更新内容 |
+
+①と②は、一般的な Web アプリと同じです。AgentCore ならではの部分は③なので、ここから詳しく見ていきます。
+
+## AgentCore Runtime は何をしてくれるのか
+
+### セッションごとに専用の microVM を用意する
+
+普通の Web サーバーでは、1 つのプロセスが多くの利用者のリクエストをさばきます。一方、AgentCore Runtime は**セッションごとに専用の microVM を割り当てます**。CPU もメモリもファイルシステムも、ほかのセッションとは分かれています。
+
+エージェントにはこの作りが合っています。モデルの判断で動くエージェントは、どのツールをどう使うかを事前に決めきれません。隔離してあれば、あるセッションの会話やファイルが別のセッションに混ざる事故を、実行環境のレベルで防げます。
+
+会話の途中経過をメモリに置いておけるのも利点です。同じセッション ID でつなげば同じ microVM に届くので、直前までの会話をそのまま使えます。
+
+ただし、microVM は使い捨てです。既定では次の条件で終了し、メモリの内容は消えます。
+
+- 15 分間使われなかったとき（`idleRuntimeSessionTimeout`）
+- 起動から 8 時間たったとき（`maxLifetime`。microVM ではこれが上限）
+
+終了後に同じセッション ID でつなぐと、新しい microVM が用意されます。残したい会話の履歴は、AgentCore Memory やデータベースなど、外に保存しておきます。
+
+### Lambda や ECS との違い
+
+同じことを Lambda や ECS でも作れますが、自分で用意する範囲が変わります。
+
+| 観点 | AgentCore Runtime | Lambda | ECS Fargate |
+|---|---|---|---|
+| 隔離の単位 | セッション | 実行環境（続けて別の利用者の処理に使われることがある） | タスク |
+| 会話の状態 | セッションの間、メモリに置ける | 外部に保存するのが基本 | 同じタスクに届ける工夫をすれば置ける |
+| WebSocket の受け口 | 組み込み | API Gateway などを組み合わせる | ALB などを組み合わせる |
+| 利用者の認証 | JWT の検証が組み込み | API Gateway などで行う | ALB やアプリで行う |
+
+### コンテナに求められる約束は少ない
+
+Runtime に載せるコンテナは、決められたポートとパスで待ち受ければ、フレームワークは問いません。HTTP プロトコルの場合の約束は次のとおりです。
+
+| 項目 | 内容 |
+|---|---|
+| 待ち受け | `0.0.0.0` の 8080 番ポート（既定） |
+| `POST /invocations` | 通常のリクエスト。JSON か SSE で返す |
+| `/ws` | WebSocket の接続口（任意） |
+| `GET /ping` | ヘルスチェック |
+| CPU | 既定は ARM64。プラットフォームバージョン V2 なら x86_64 も選べる |
+
+Python なら、AWS の SDK を使うと `/ws` の処理は次のように書けます。受け取ったものを確かめて返すだけの骨組みです。
+
+```python
+from bedrock_agentcore.runtime import BedrockAgentCoreApp
+
+app = BedrockAgentCoreApp()
+
+
+@app.websocket
+async def talk(websocket, context):
+    await websocket.accept()
+    while True:
+        message = await websocket.receive()
+        if message["type"] == "websocket.disconnect":
+            break
+        if message.get("bytes") is not None:
+            # マイクの音声（バイナリ）。実際はここで音声認識に渡す
+            await websocket.send_json({"type": "audio", "size": len(message["bytes"])})
+        elif message.get("text") is not None:
+            # 操作の指示など（テキスト）
+            await websocket.send_json({"type": "text", "text": message["text"]})
+
+
+if __name__ == "__main__":
+    app.run()
+```
+
+開発者が書くのはコンテナの中身だけです。接続の受け付け、JWT の検証、microVM の起動と終了、スケールは Runtime が受け持ちます。
+
+## なぜ WebSocket で直接つなぐのか
+
+テキストのチャットなら、質問を 1 回送り、返事を SSE で少しずつ受け取れば足ります。音声の会話では、そうはいきません。
+
+- 利用者が**話している最中も**、音声を送り続ける
+- その間に、認識の途中結果を字幕として返したい
+- 返事の再生中に利用者が話し始めたら、再生を止めたい
+
+送信と受信が同時に起きるので、1 本の接続で双方向に流せる WebSocket が向いています。AWS のドキュメントも、WebSocket の用途としてリアルタイムの音声エージェントを挙げています。
+
+Runtime は WebSocket の受け口と認証を自分で持っています。そのため、間に中継用のサーバーを置く必要がありません。部品が減り、自前の中継サーバーを経由するぶんの遅延も避けられます。
+
+### ブラウザーから JWT で認証する
+
+Runtime の入口の認証は、IAM の署名（SigV4）か JWT のどちらかを選びます。1 つの Runtime で両方を同時には使えません。Cognito でログインした利用者がブラウザーからつなぐなら、JWT を選びます。
+
+ここで 1 つ、つまずきやすい点があります。**ブラウザーの WebSocket API では、`Authorization` ヘッダーを付けられません**。そこで Runtime は、`Sec-WebSocket-Protocol` ヘッダーに入れたトークンを受け付けます。JavaScript では、`WebSocket` の第 2 引数がこのヘッダーになります。次のコードは抜粋で、`region`・`runtimeArn`・`sessionId` は別に用意してあるものとします。
+
+```javascript
+// accessToken: Cognito から受け取ったアクセストークン
+const encoded = btoa(accessToken)
+  .replace(/\+/g, "-")
+  .replace(/\//g, "_")
+  .replace(/=/g, "");
+
+const url = new URL(
+  `wss://bedrock-agentcore.${region}.amazonaws.com/runtimes/${encodeURIComponent(runtimeArn)}/ws`
+);
+// 会話ごとに 1 つ作り、つなぎ直すときも同じ値を使う（33 文字以上。UUID は 36 文字）
+url.searchParams.set("X-Amzn-Bedrock-AgentCore-Runtime-Session-Id", sessionId);
+
+const ws = new WebSocket(url, [
+  `base64UrlBearerAuthorization.${encoded}`,
+  "base64UrlBearerAuthorization",
+]);
+```
+
+Runtime には、Cognito のディスカバリー URL と、許可するアプリクライアントの ID を設定しておきます。Runtime はこれをもとに、トークンの発行元・署名・有効期限・クライアント ID を確かめます。
+
+### 画面の保護と Runtime の保護は別もの
+
+構成図には、ログインを確かめる場所が 2 か所あります。守っているものが違います。
+
+| 場所 | 守るもの |
+|---|---|
+| CloudFront + Lambda@Edge | 画面のファイル。ログインしていない人に HTML や画像を見せない |
+| AgentCore Runtime の JWT 認証 | エージェント本体。トークンのない接続を受け付けない |
+
+Runtime の URL には、CloudFront を通らずに直接アクセスできます。**画面をログイン必須にしても、エージェントを守ったことにはなりません**。必ず Runtime 側の認証を設定します。逆に、画面のファイルに見られて困る情報がないなら、Lambda@Edge は省けます。
+
+## 1 回の会話で起きること
+
+利用者が話しかけてから返事が聞こえるまでの流れを、順に追います。
+
+![1 回の会話の流れを示すシーケンス図。ブラウザーが JWT とセッション ID を添えて WebSocket でつなぐと、Runtime が JWT を検証して microVM を割り当てる。ブラウザーが送り続ける音声を、コンテナが Transcribe に中継してテキストにし、字幕を返す。確定した発話を Bedrock に渡し、必要ならツールを実行して結果を戻す。Bedrock の返事は 1 文ごとに音声合成へ渡し、文字・音声・画面の更新をブラウザーに順に返す](/blogs/images/agentcore-runtime-voice-agent-sequence.png)
+
+### 1. 聞く：Transcribe のストリーミング
+
+ブラウザーはマイクの音声を短く区切って送り、コンテナはそれを Transcribe に中継します。Transcribe のドキュメントは、次の形を勧めています。
+
+- 形式は PCM（16 ビット、リトルエンディアン）などのロスレス
+- サンプリングレートは、できれば 16,000 Hz
+- 1 回に送る長さは 50〜200 ミリ秒で、そろえる
+
+16,000 Hz・モノラルで 100 ミリ秒なら、1 回あたり 3,200 バイトです。Transcribe は話している途中から認識結果を返すので、字幕にはすぐ表示し、確定したテキストをモデルに渡します。
+
+### 2. 考える：Bedrock
+
+確定した発話と会話の履歴を、Bedrock のモデルに渡します。音声の会話では沈黙が長いと不自然に感じられるため、賢さだけでなく**最初の 1 文が返るまでの速さ**も重視して選びます。Claude なら、軽量な Haiku が候補になります。
+
+東京リージョンから使うときは、モデル ID に注意が必要です。たとえば Claude Haiku 5.5 は、東京リージョンでは素のモデル ID（`anthropic.claude-haiku-5-5`）で呼び出せません。次の推論プロファイルを指定します。
+
+| 推論プロファイル | 処理される場所 |
+|---|---|
+| `jp.anthropic.claude-haiku-5-5` | 東京か大阪 |
+| `global.anthropic.claude-haiku-5-5` | 世界の対応リージョンのどこか |
+
+データを国内で処理したいなら `jp.` を選びます。
+
+### 3. 動く：ツール
+
+モデルが「調べる必要がある」と判断したら、コンテナがツールを実行し、結果をモデルに戻します。ツールは大きく 3 種類に分けて考えると整理しやすくなります。
+
+| 種類 | 例 | つなぎ方 |
+|---|---|---|
+| 社内のデータ | 予定、在庫、FAQ | MCP サーバーや社内 API |
+| Web の情報 | ニュース、製品の最新情報 | AgentCore Web Search |
+| 画面の操作 | 表や資料を見せる | コンテナから WebSocket で指示を送り、ブラウザーが描画する |
+
+AgentCore Web Search には、コードから API（`InvokeWebSearch`）を直接呼ぶ方法と、AgentCore Gateway 経由で MCP のツールとして使う方法があります。どちらも東京リージョンで使えます。検索結果を使った返事を利用者に見せるときは、**出典とリンクの表示が利用条件**になっています。声だけで答えると出典が伝わらないので、画面にリンクを出します。
+
+社内のデータが VPC の中にあるなら、Runtime を VPC に接続します。そのサブネットからインターネットにも出たい場合は、プライベートサブネットに置いて NAT Gateway を通します。パブリックサブネットに置くだけでは、インターネットに出られません。
+
+### 4. 話す：音声合成
+
+返事のテキストを音声にします。選択肢は 2 つです。
+
+| 方法 | 利点 | 注意点 |
+|---|---|---|
+| Amazon Polly などのサービスを呼ぶ | 運用の手間がない。コンテナが小さく済む | 声は用意されたものから選ぶ |
+| 音声合成エンジンをコンテナに入れる | 声を自由に選べる。外部への通信がない | イメージとメモリが大きくなる。CPU で間に合うかの確認と、ライセンスの確認が必要 |
+
+どちらの場合も、返事が全部そろうのを待たず、**1 文できるごとに音声にして送る**と、話し始めが早くなります。
+
+返事の途中で利用者が話し始めたときの扱いも決めておきます。よくある作りは、発話を検知したらブラウザーが再生をすぐ止め、コンテナに中断を伝え、コンテナが残りの生成と送信を打ち切るというものです。WebSocket なら、返事を受け取っている最中でも同じ接続で中断を伝えられます。
+
+コンテナにエンジンを入れるなら、プラットフォームバージョン V2（新しく作る Runtime の既定）が向いています。V2 は起動済みのコンテナのスナップショットから各セッションを始めるため、イメージが大きくても起動時間が安定します。イメージの上限も、V1 の 2 GB に対して V2 は 10 GB（いずれも圧縮後）です。
+
+## CDK でのデプロイの流れ
+
+構成図の破線は、デプロイのときだけ使う経路です。CDK を使うと、次の 3 つをまとめて実行できます。
+
+1. コンテナイメージをビルドし、ECR に登録する
+2. Runtime・Cognito・CloudFront・S3 などを作る
+3. Runtime が ECR からイメージを取得し、起動の準備をする
+
+Runtime の部分を CDK（TypeScript）の L1 コンストラクトで書くと、次のようになります。これも抜粋で、実行ロール・イメージ・Cognito の定義は省いています。CPU の既定は ARM64 なので、イメージも ARM64 向けにビルドします。
+
+```typescript
+import * as agentcore from "aws-cdk-lib/aws-bedrockagentcore";
+
+new agentcore.CfnRuntime(this, "VoiceAgent", {
+  agentRuntimeName: "voice_agent", // 使えるのは英数字とアンダースコア
+  roleArn: executionRole.roleArn,
+  agentRuntimeArtifact: {
+    containerConfiguration: { containerUri: image.imageUri },
+  },
+  networkConfiguration: { networkMode: "PUBLIC" },
+  protocolConfiguration: "HTTP", // /ws も HTTP プロトコルに含まれる
+  authorizerConfiguration: {
+    customJwtAuthorizer: {
+      discoveryUrl: `https://cognito-idp.${this.region}.amazonaws.com/${userPool.userPoolId}/.well-known/openid-configuration`,
+      allowedClients: [client.userPoolClientId],
+    },
+  },
+});
+```
+
+`networkMode: "PUBLIC"` は、認証なしで公開するという意味ではありません。VPC につながない設定のことで、この設定なら、接続には JWT が必要です。
+
+デプロイ後に `This runtime is not MMDSv2-enabled` というエラーで呼び出せないときは、`UpdateAgentRuntime` の `metadataConfiguration` で `requireMMDSV2` を `true` にします。このとき、コンテナの指定（`agentRuntimeArtifact`）と実行ロール（`roleArn`）も必須です。**省略した設定は引き継がれないことがある**ので、`GetAgentRuntime` で今の設定を読み出し、認証（`authorizerConfiguration`）・ネットワーク・環境変数も含めて指定し直します。2026 年 6 月 30 日以降、MMDSv2（microVM のメタデータサービスの新しい版）が有効でない Runtime は呼び出せません。執筆時点の CloudFormation のリファレンスにはこの設定項目が見当たらず、CDK だけで有効になるかは確認できていません。
+
+Runtime を更新するたびに、変更できない「バージョン」が作られます。こちらは設定の履歴のことで、V1・V2 のプラットフォームバージョンとは別のものです。`DEFAULT` エンドポイントは自動で最新版に切り替わります。本番用に別のエンドポイントを作ってバージョンを固定しておけば、確認してから切り替えられ、問題があれば戻せます。
+
+なお、**Lambda@Edge の関数は us-east-1（バージニア北部）に作る決まり**です。ほかを東京に置く場合は、CDK のスタックを分けるなど、リージョンをまたぐ構成になります。
+
+## 設計で押さえておきたいこと
+
+### WebSocket とセッションの上限値
+
+音声の会話で効いてくる上限は次のとおりです。
+
+| 項目 | 値 | 設計への影響 |
+|---|---|---|
+| WebSocket の接続時間 | 最長 60 分 | 切れる前提で、つなぎ直す処理を入れる |
+| WebSocket のフレーム | 最大 64 KB（32 KB 以下を推奨。後述） | 合成した音声は分割して送る |
+| フレームの頻度 | 1 接続あたり毎秒 250 フレーム | 100 ミリ秒ごとの送信なら毎秒 10 フレームなので余裕がある |
+| 無操作での終了 | 既定 15 分 | 会話の間が空く用途では延ばす |
+| microVM の寿命 | 最長 8 時間 | 残したい履歴は外に保存する |
+
+接続の終了とセッションの終了は別です。**接続が切れても microVM は残り、microVM が終了するとメモリの内容が消えます**。60 分で接続が切れても、同じセッション ID でつなぎ直せば、microVM が残っている限り会話を続けられます。そのために、会話の状態は接続ごとの変数ではなく、接続の外に持たせておきます。JWT の期限が切れていれば、更新してからつなぎ直します。
+
+フレームの上限は、マイクの音声では問題になりませんが、返す音声では簡単に届きます。24,000 Hz・16 ビット・モノラルの PCM なら、64 KB は 1.4 秒弱です。また、公式ドキュメントの上限値の一覧では 64 KB ですが、WebSocket の入門ガイドには 32 KB 未満に抑えるという記述もあります。**32 KB より小さく分割しておくのが安全**です。
+
+### セキュリティ
+
+- **実行ロールは必要最小限にする**：microVM の中で動くコードは、実行ロールの認証情報を取得できる。モデルがツールを誤って使った場合に備え、呼べるモデルやサービスを絞る
+- **権限の判断をモデルに任せない**：誰がどのデータを見てよいかは、ツール側のコードで確かめる
+- **セッション ID を推測されにくくする**：UUID などを使う。V2 では、JWT でつないだセッションは作った利用者にひも付き、別の利用者からの接続は拒否される。V1 にはこの仕組みがない
+- **Web の検索結果を信用しすぎない**：検索結果に、モデルへの指示を装った文章が混ざることがある（[プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/)）。検索結果を読んだあとに、確認なしで重要な操作をさせない
+
+### ログ
+
+コンテナの標準出力とエラーは CloudWatch Logs に残ります。音声の会話では、返事の遅れがそのまま使いにくさになります。次の 3 つの時刻を記録しておくと、どこで時間がかかったかを切り分けられます。
+
+- 発話の認識が確定した時刻
+- モデルの最初の応答が届いた時刻
+- 最初の音声を送った時刻
+
+会話の内容には個人情報が含まれることがあります。何を記録し、何日残すかは先に決めておきます。
+
+## AgentCore Runtime が向く場面・向かない場面
+
+| 場面 | 向き・不向き |
+|---|---|
+| 音声や画面を使った対話で、会話の状態を持ち続けたい | 向く。WebSocket とセッションごとの microVM が活きる |
+| 利用者ごとに環境を隔離したい | 向く |
+| 質問に 1 回答えるだけのチャット | Runtime は使えるが、WebSocket は不要。`/invocations` と SSE で足りる |
+| 決まった処理を順に実行するだけ | Lambda や Step Functions のほうが単純 |
+
+AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude Code をヘッドレスで動かす 3 つの置き場所](/blogs/posts/2026/12/claude-code-headless-cloud-vs-aws/)」で ECS Fargate や Lambda との違いを紹介しています。
+
+## まとめ
+
+- ブラウザーから見た経路は「画面を開く」「ログインする」「会話する」の 3 本。会話だけが AgentCore Runtime に直接つながる
+- Runtime は、WebSocket の受け口、JWT の検証、セッションごとの microVM を受け持つ。開発者はコンテナの中身に集中できる
+- コンテナは進行役。聞くのは Transcribe、考えるのは Bedrock、調べるのは Web Search に任せる。話す部分は、サービスとコンテナ内のエンジンから選ぶ
+- ブラウザーからは `Sec-WebSocket-Protocol` でトークンを渡す。画面の保護とは別に、Runtime 側の認証が必要
+- 接続は最長 60 分で、フレームの大きさにも上限がある。つなぎ直しと音声の分割を最初から組み込んでおく
+
+## 参考
+
+- [Host agent or tools with Amazon Bedrock AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agents-tools-runtime.html)
+- [AgentCore Runtime の仕組み（microVMs）](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-how-it-works.html)
+- [Get started with bidirectional streaming using WebSocket](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-get-started-websocket.html)
+- [HTTP protocol contract](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-http-protocol-contract.html)
+- [Use isolated sessions for agents](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-sessions.html)
+- [Authenticate and authorize with Inbound Auth and Outbound Auth](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-oauth.html)
+- [Quotas for Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/bedrock-agentcore-limits.html)
+- [Security best practices for AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-security-best-practices.html)
+- [Search the web using Amazon Bedrock AgentCore Web Search](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/web-search-api.html)
+- [AgentCore を VPC に接続する](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/agentcore-vpc.html)
+- [Amazon Transcribe のストリーミング](https://docs.aws.amazon.com/transcribe/latest/dg/streaming.html)
+- [Claude Haiku 5.5（Amazon Bedrock のモデルカード）](https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-anthropic-claude-haiku-5-5.html)
+- [Troubleshoot AgentCore Runtime](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/runtime-troubleshooting.html)
+- [Lambda@Edge の制限](https://docs.aws.amazon.com/AmazonCloudFront/latest/DeveloperGuide/lambda-at-edge-function-restrictions.html)
+- [AWS::BedrockAgentCore::Runtime（CloudFormation）](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html)
