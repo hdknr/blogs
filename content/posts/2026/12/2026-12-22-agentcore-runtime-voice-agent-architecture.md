@@ -522,7 +522,30 @@ if __name__ == "__main__":
 | JWT の検証 | ALB の機能かアプリで行う | Runtime が行う |
 | セッションごとの振り分け | 自分で作る | Runtime が行う |
 
-HTTP サーバーそのものを省きたいなら、リクエストの受け取りまで任せられる Lambda が候補になります。
+#### 入口の手間を省くためだけに選ぶなら
+
+ロードバランサーも証明書も用意せずに、認証付きのバックエンドを公開できるのは、通常のアプリでも利点になります。ログインが前提の社内ツールで、バックエンドの操作が少なく、ECS や ALB の環境がまだない場合などです。
+
+ただし、同じ手間は API Gateway（HTTP API）と Lambda の組み合わせでも省けます。
+
+| 比べる点 | AgentCore Runtime | API Gateway + Lambda |
+|---|---|---|
+| ロードバランサーと証明書 | 不要 | 不要 |
+| JWT の検証 | 設定で行える | 設定で行える |
+| HTTP サーバー | 必要（Python の SDK に内蔵） | 不要 |
+| `/users/123` のような URL の振り分け | できない | できる |
+| 1 回の同期リクエスト | 最長 15 分 | 最長 30 秒（API Gateway の上限） |
+| セッションごとの状態と隔離 | できる | 状態は DynamoDB などに置く |
+
+省ける手間は主に最初の構築のときだけですが、URL を振り分けられない、DB の接続数が増えやすい、といった制約は開発の間ずっと続きます。選び方の目安は次のとおりです。
+
+| 状況 | 向いている方法 |
+|---|---|
+| 入口の手間を省きたいだけ | API Gateway + Lambda |
+| セッションごとの状態や隔離、長い処理も必要 | AgentCore Runtime |
+| ECS と ALB の環境がすでにある | そこに追加する |
+
+入口の手間が省けることは、Runtime を選ぶ決め手というより、状態や隔離が必要で選んだときに付いてくる利点と考えるとよいでしょう。
 
 #### 大きなデータベースを使うなら、試算の構成では足りないことがある
 
@@ -594,4 +617,6 @@ HTTP サーバーそのものを省きたいなら、リクエストの受け取
 - [AWS Fargate の料金](https://aws.amazon.com/fargate/pricing/)
 - [AWS Lambda の料金](https://aws.amazon.com/lambda/pricing/)
 - [Lambda のクォータ](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)
+- [API Gateway の JWT オーソライザー（HTTP API）](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-jwt-authorizer.html)
+- [API Gateway のクォータ（HTTP API）](https://docs.aws.amazon.com/apigateway/latest/developerguide/http-api-quotas.html)
 - [AWS::BedrockAgentCore::Runtime（CloudFormation）](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html)
