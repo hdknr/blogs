@@ -447,7 +447,7 @@ AgentCore Runtime をほかの実行環境と比べたい場合は、「[Claude 
 
 ### LLM を使わないアプリを載せる利点はあるか
 
-LLM を使わないコンテナも、Runtime で動かせます。ただし、**通常の Web アプリや API なら ECS のほうが向いています**。Runtime の利点が出るのは、主に利用者やセッションごとに環境を隔離したい場合です。
+LLM を使わないコンテナも、Runtime で動かせます。ただし、**通常の Web アプリや API なら ECS か Lambda のほうが向いています**。選ぶ基準は LLM を使うかどうかではなく、**セッションごとに状態と隔離が必要か、利用が散発的か**です。
 
 | Runtime の特徴 | LLM なしで活きる例 |
 |---|---|
@@ -465,13 +465,31 @@ LLM を使わないコンテナも、Runtime で動かせます。ただし、**
 
 料金の考え方も違います。次は、東京リージョンの ARM での単価です（2026 年 12 月時点。Runtime は microVM の V2・従量課金）。
 
-| | AgentCore Runtime | ECS Fargate |
-|---|---|---|
-| 1 vCPU 時間 | 0.1276 ドル | 0.04045 ドル |
-| 1 GB 時間（メモリ） | 0.0169 ドル | 0.00442 ドル |
-| 課金の対象 | 実際に使った量 | タスクに割り当てた量 |
+| | AgentCore Runtime | ECS Fargate | Lambda |
+|---|---|---|---|
+| CPU | 1 vCPU 時間 0.1276 ドル | 1 vCPU 時間 0.04045 ドル | メモリの単価に含む |
+| メモリ | 1 GB 時間 0.0169 ドル | 1 GB 時間 0.00442 ドル | 1 GB 秒 0.0000133334 ドル（1 GB 時間で約 0.048 ドル） |
+| リクエスト | なし | なし | 100 万回 0.20 ドル |
+| 課金の対象 | セッションの間に実際に使った量 | タスクに割り当てた量 | 処理している間に割り当てた量 |
 
-単価は Runtime が 3 倍以上なので、CPU を使い続けるアプリでは割高です。待ち時間がほとんどのセッションなら、使った分だけの課金が効いて安くなることもあります。
+単価は Runtime が Fargate の 3 倍以上なので、CPU を使い続けるアプリでは割高です。一方、利用が少なければ、常時稼働の ECS より安くなります。月 1,000 セッションで試算すると、次のようになります。
+
+| 構成 | 前提 | 月額の目安 |
+|---|---|---|
+| ECS Fargate | 0.25 vCPU・0.5 GB のタスクを 2 つ常時稼働 | 約 18 ドル（専用の ALB を置くと、さらに約 18 ドルと通信量に応じた料金） |
+| AgentCore Runtime | 1 セッションは操作 10 分と終了までの無操作 15 分。CPU の使用は計 1 分、メモリは 0.5 GB | 約 6 ドル |
+| Lambda | 1 セッションは 0.2 秒の処理が 20 回。メモリは 0.5 GB | 約 0.03 ドル |
+
+実行環境だけの金額で、API Gateway、ログ、通信などの費用と無料枠は含めていません。前提が変われば金額も大きく変わります。Runtime は操作の合間もメモリが課金対象になるので、リクエストごとに処理が終わるアプリでは Lambda のほうが安くなります。
+
+| アプリの性質 | 第一候補 |
+|---|---|
+| リクエストごとに処理が終わり、利用が少ない | Lambda |
+| リクエストごとに処理が終わり、利用が多い | ECS |
+| セッションごとの状態と隔離が必要で、利用が散発的 | AgentCore Runtime |
+| セッションの状態が必要で、常に利用が多い | ECS（状態は Redis などに置く） |
+
+Lambda の 1 回の実行は、標準では最長 30 分です。それを超える処理を、状態を持ったまま続けたい場合も Runtime の候補になります。LLM のエージェントは、状態を持ち、待ち時間が長く、利用も散発的になりやすいので、Runtime と相性がよいのです。
 
 すでに ECS で問題なく動いているアプリを移す理由は、ほとんどありません。アプリは ECS に残し、エージェントの部分だけを Runtime に置いて、アプリの API をツールとして呼ぶ構成が現実的です。
 
@@ -483,7 +501,7 @@ LLM を使わないコンテナも、Runtime で動かせます。ただし、**
 - コンテナは進行役。聞くのは Transcribe、考えるのは Bedrock、調べるのは Web Search に任せる。話す部分は、サービスとコンテナ内のエンジンから選ぶ
 - ブラウザーからは `Sec-WebSocket-Protocol` でトークンを渡す。画面の保護とは別に、Runtime 側の認証が必要
 - CloudFront や ALB を前段に置けば WAF を使える。直接アクセスによる迂回と、増えるタイムアウトに気をつける
-- LLM を使わない通常の Web アプリは ECS のほうが向いている。Runtime が活きるのは、セッションごとの隔離が必要なとき
+- LLM を使わない通常の Web アプリは、ECS か Lambda のほうが向いている。Runtime が活きるのは、セッションごとの状態と隔離が必要で、利用が散発的なとき
 - 接続は最長 60 分で、フレームの大きさにも上限がある。つなぎ直しと音声の分割を最初から組み込んでおく
 
 ## 参考
@@ -512,4 +530,6 @@ LLM を使わないコンテナも、Runtime で動かせます。ただし、**
 - [Application Load Balancer の属性](https://docs.aws.amazon.com/elasticloadbalancing/latest/application/edit-load-balancer-attributes.html)
 - [Amazon Bedrock AgentCore の料金](https://aws.amazon.com/bedrock/agentcore/pricing/)
 - [AWS Fargate の料金](https://aws.amazon.com/fargate/pricing/)
+- [AWS Lambda の料金](https://aws.amazon.com/lambda/pricing/)
+- [Lambda のクォータ](https://docs.aws.amazon.com/lambda/latest/dg/gettingstarted-limits.html)
 - [AWS::BedrockAgentCore::Runtime（CloudFormation）](https://docs.aws.amazon.com/AWSCloudFormation/latest/TemplateReference/aws-resource-bedrockagentcore-runtime.html)
