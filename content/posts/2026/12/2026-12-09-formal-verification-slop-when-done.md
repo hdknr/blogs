@@ -103,6 +103,8 @@ lo + (hi - lo) / 2: unsat（破る入力は存在しない）
 
 注目したいのは 2 行目です。書き直した式に対する `unsat` は「探したが見つからなかった」ではなく、**前提を満たす 32 ビット整数のすべての組み合わせに、性質を破るものがない**という意味です。50 万件のテストが通ることとは、言えることの強さが違います。
 
+ここでは元記事に合わせて cvc5 を使いましたが、広く使われている Z3 でも同じように書けます。上のコードは、1 行目を `from z3 import *` に変えるだけで Z3 5.5.0 でも動き、判定も同じでした（見つかる反例の値は変わります）。Z3 については「[Z3 とは？SMT ソルバの仕組みと Python での使い方入門](/blogs/posts/2026/11/z3-smt-solver-intro/)」で紹介しています。
+
 cvc5 は研究室の道具にとどまりません。Barrett 氏は「Amazon の本番パイプラインで 1 日に数十億回呼ばれている」と話しています。Amazon 側の [2026 年 2 月の記事](https://www.amazon.science/news/how-academic-collaboration-delivers-real-world-security-to-amazon-customers)では 1 日およそ 10 億回とされ、用途として次の 3 つが挙がっています。
 
 - **IAM Access Analyzer**：AWS リソースへのアクセス権の分析
