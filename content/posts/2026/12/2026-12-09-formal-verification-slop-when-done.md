@@ -39,6 +39,7 @@ AI が出す質の低いコード、いわゆる**スロップ**をどう防ぐ�
 | 証明支援系 | 人や AI が書いた証明を、1 ステップずつ機械的に検査する道具。この記事では検査器とも呼ぶ |
 | Lean | オープンソースのプログラミング言語で、証明支援系でもある |
 | Rocq | 証明支援系の 1 つ（旧名 Coq） |
+| TLA+ / TLC | 設計を状態の移り変わりとして書く仕様記述言語と、その状態を自動で調べ尽くすモデル検査器 |
 | &Truth | Barrett 氏が共同創業者・共同 CEO を務める企業。読みは "and truth" |
 | Axiom Math / Harmonic / Theorem | AI と形式検証を組み合わせる企業 |
 
@@ -189,7 +190,7 @@ Sorry.lean:3:8: warning: declaration uses `sorry`
 
 ## AI × 形式検証に取り組む 4 社
 
-Latent Space の記事に登場する 4 社を並べます。どこも「AI が証明を書き、検査器が確かめる」という形は共通で、狙いが違います。Harmonic は前の節で触れたので、表の後では残りの 3 社を補足します。
+Latent Space の記事に登場する 4 社を並べます。この分野の企業を網羅したものではなく、TLA+ を使う取り組みは後で補います。どこも「AI が証明を書き、検査器が確かめる」という形は共通で、狙いが違います。Harmonic は前の節で触れたので、表の後では残りの 3 社を補足します。
 
 | 企業 | 狙い | 検査器 |
 |---|---|---|
@@ -207,6 +208,22 @@ Latent Space の記事に登場する 4 社を並べます。どこも「AI が�
 ### 課題は費用
 
 [研究のページ](https://www.anthropic.com/research/formal-verification)によれば、1 つの証明に数億トークンかかることもあります。ただ、効率は上がっています。36 個の小さな検証タスクの半分を証明するのに、Opus 5.5 が使ったトークンは Opus 5 より約 40% 少なかったと報告されています。
+
+### TLA+/TLC を使う取り組み — Specular
+
+4 社の検査器は Lean か Rocq ですが、AI と TLA+ を組み合わせる取り組みもあります。その 1 つが、オープンソースの [Specular](https://github.com/specular-org/Specular)（旧 Specula）です。並行処理や分散システムのコードを対象に、次の流れでバグを探します。
+
+1. AI エージェントが既存のコードなどを読み、守るべき性質とモデルを TLA+ で書く
+2. モデル検査で、性質が破れる手順を探す
+3. 見つかった違反を、元のコードで再現するテストにする
+
+[論文](https://arxiv.org/abs/2607.25333)の要旨では、大手企業のエンジニアにも使われ、オープンソースと企業の本番システムで数千件の重大なバグを見つけたと報告されています（開発者自身による報告です）。
+
+4 社との違いは、AI が書くものです。Lean や Rocq では、AI は主に**証明**を書きます。TLC は状態を自動で調べるので証明は要らず、AI が書くのは**モデルと性質**です。その代わり、モデルが実際のコードと合っているかを確かめる必要があります。Specular は、コードを動かして取った実行記録をモデルが再現できるかを調べます（trace validation）。さらに 3 の再現テストで、見つけた違反が本物かどうかを元のコードで確かめます。
+
+なお、Specular はバグを探す道具で、「バグがない」ことを証明するものではありません。違反が見つからなくても、「ここまでは終わり」とは言い切れない点に注意してください。
+
+TLA+ そのものは、AI 以前から AWS や Microsoft、MongoDB などが分散システムの設計に使ってきました。AWS の事例は「[AWS は形式手法をどう使ったか](/blogs/posts/2026/12/aws-formal-methods-tla-plus/)」で詳しく紹介しています。
 
 ## 開発者の仕事は「仕様」と「前提」に寄る
 
@@ -251,5 +268,8 @@ Barrett 氏は「違いはほとんど見えないが、コードが一発で動
 - [LLMs are making formal software verification feasible at a much larger scale（Anthropic）](https://www.anthropic.com/research/formal-verification)
 - [Our Mission（&Truth）](https://andtruth.com/mission/)
 - [Aristotle（Harmonic）](https://www.harmonic.fun/aristotle/)
+- [Specular: Push-Button Model Checking of Real-World Systems（arXiv）](https://arxiv.org/abs/2607.25333)
+- [specular-org/Specular（GitHub）](https://github.com/specular-org/Specular)
+- [Industrial Use of TLA+（TLA+ Foundation）](https://foundation.tlapl.us/industry/index.html)
 - [cvc5](https://cvc5.github.io/)
 - [Lean](https://lean-lang.org/)
