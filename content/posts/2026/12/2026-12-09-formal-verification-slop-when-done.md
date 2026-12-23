@@ -223,6 +223,8 @@ Latent Space の記事に登場する 4 社を並べます。この分野の企�
 
 なお、Specular はバグを探す道具で、「バグがない」ことを証明するものではありません。違反が見つからなくても、「ここまでは終わり」とは言い切れない点に注意してください。
 
+Specular の仕組み、論文の評価と費用、使い方は「[Specular とは？](/blogs/posts/2026/12/specular-push-button-model-checking/)」で詳しく紹介しています。
+
 TLA+ そのものは、AI 以前から AWS や Microsoft、MongoDB などが分散システムの設計に使ってきました。AWS の事例は「[AWS は形式手法をどう使ったか](/blogs/posts/2026/12/aws-formal-methods-tla-plus/)」で詳しく紹介しています。
 
 ## 開発者の仕事は「仕様」と「前提」に寄る
