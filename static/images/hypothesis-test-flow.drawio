@@ -1,0 +1,25 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="hypothesis-flow" name="Hypothesis Test Flow">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1100" pageHeight="480" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="t" value="Hypothesis がテストを 1 つ実行するときの流れ" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="250" y="10" width="600" height="30" as="geometry"/></mxCell>
+        <mxCell id="a" value="&lt;b&gt;あなたが書く&lt;/b&gt;&lt;br&gt;戦略（入力の範囲）&lt;br&gt;性質（assert）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1"><mxGeometry x="30" y="100" width="190" height="90" as="geometry"/></mxCell>
+        <mxCell id="b" value="&lt;b&gt;1. 入力を生成&lt;/b&gt;&lt;br&gt;戦略に沿って作る" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="300" y="100" width="190" height="90" as="geometry"/></mxCell>
+        <mxCell id="c" value="&lt;b&gt;2. テスト関数を実行&lt;/b&gt;&lt;br&gt;性質が成り立つか確認" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="590" y="100" width="190" height="90" as="geometry"/></mxCell>
+        <mxCell id="ok" value="&lt;b&gt;テスト成功&lt;/b&gt;&lt;br&gt;反例は見つからず" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=14;" vertex="1" parent="1"><mxGeometry x="900" y="100" width="170" height="90" as="geometry"/></mxCell>
+        <mxCell id="d" value="&lt;b&gt;3. 縮小（shrink）&lt;/b&gt;&lt;br&gt;失敗する入力を&lt;br&gt;できるだけ単純にする" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" vertex="1" parent="1"><mxGeometry x="590" y="320" width="190" height="90" as="geometry"/></mxCell>
+        <mxCell id="e" value="&lt;b&gt;4. 反例を報告&lt;/b&gt;&lt;br&gt;total=1, people=2" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;" vertex="1" parent="1"><mxGeometry x="900" y="320" width="170" height="90" as="geometry"/></mxCell>
+        <mxCell id="f" value="&lt;b&gt;.hypothesis/&lt;/b&gt;&lt;br&gt;失敗した入力を保存" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;size=10;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1"><mxGeometry x="300" y="315" width="190" height="100" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="b" target="c"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" value="すべて成功" style="endArrow=block;html=1;strokeWidth=2;fontSize=13;verticalAlign=bottom;" edge="1" parent="1" source="c" target="ok"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="既定では 100 件までくり返す" style="endArrow=block;html=1;strokeWidth=2;fontSize=13;verticalAlign=bottom;edgeStyle=orthogonalEdgeStyle;exitX=0.5;exitY=0;entryX=0.5;entryY=0;" edge="1" parent="1" source="c" target="b"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="685" y="70"/><mxPoint x="395" y="70"/></Array></mxGeometry></mxCell>
+        <mxCell id="e5" value="失敗" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#b85450;fontColor=#b85450;fontSize=13;align=left;spacingLeft=8;" edge="1" parent="1" source="c" target="d"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e6" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="d" target="e"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e7" value="保存" style="endArrow=block;html=1;strokeWidth=2;dashed=1;fontSize=13;verticalAlign=bottom;" edge="1" parent="1" source="d" target="f"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e8" value="次回は最初に試す" style="endArrow=block;html=1;strokeWidth=2;dashed=1;fontSize=13;align=left;spacingLeft=8;" edge="1" parent="1" source="f" target="b"><mxGeometry relative="1" as="geometry"/></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
