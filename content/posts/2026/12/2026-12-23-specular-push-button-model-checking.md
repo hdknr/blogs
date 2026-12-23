@@ -183,6 +183,8 @@ specular run \
 - バグを探す道具であって、バグがないことの証明ではない
 - 試すなら `--keep-original` を付け、並行処理や分散処理の中核モジュール 1 つに絞る
 
+テストでは言い切れないことを形式検証でどう確かめるかは「[LLM のスロップをどう防ぐか](/blogs/posts/2026/12/formal-verification-slop-when-done/)」で、cvc5 と Lean を動かして紹介しています。
+
 形式検証の成果を読むときの注意点は「[「形式手法シアター」になっていないか](/blogs/posts/2026/12/formal-methods-theater/)」、AI 以前からの TLA+ の活用は「[AWS は形式手法をどう使ったか](/blogs/posts/2026/12/aws-formal-methods-tla-plus/)」で紹介しています。
 
 ## 参考
