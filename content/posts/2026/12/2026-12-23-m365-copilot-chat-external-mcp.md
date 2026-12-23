@@ -30,7 +30,7 @@ tags: ["mcp", "Microsoft 365", "Copilot", "OAuth", "AIエージェント"]
 
 ## 結論
 
-- **Copilot チャットに、利用者が任意の MCP サーバーを自分で追加する機能は見つかりませんでした**。管理者の設定か、エージェントの作成が必要です
+- **Copilot チャットに、利用者が任意の MCP サーバーを画面から自分で追加する機能は見つかりませんでした**。管理者の設定か、エージェントやプラグインの作成が必要です
 - 主な方法は 3 つあります（以降は ①②③ と書きます）
   - ① **Copilot Studio** でエージェントを作り、MCP サーバーをツールとして追加する
   - ② **宣言型エージェント**を作り、MCP サーバーをアクションとして追加する
@@ -53,7 +53,28 @@ tags: ["mcp", "Microsoft 365", "Copilot", "OAuth", "AIエージェント"]
 
 「静的な登録」は、IdP へのクライアント登録を事前に手で済ませる方式です。「動的な登録」は、接続時に自動で登録します。
 
-このほか、MCP サーバーを含む[プラグイン](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/configure-plugin-mcp-servers)として配る方法もあります。この記事では扱いません。
+③ の対応アプリは、文書によって少し違います。[概要のページ](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/federated-connectors-overview)は表の 4 つを挙げていますが、[申請のページ](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/submit-federated-connector)は PowerPoint を「近日対応」とし、Outlook には触れていません。
+
+### 「プラグイン」は 4 つ目の方法か
+
+Microsoft 365 Copilot には、[プラグイン](https://learn.microsoft.com/en-us/plugins/overview)という配布用のパッケージもあります。エージェント・コネクタ・スキル（作業の手順書）などを、1 つにまとめて配る入れ物です。MCP のツールの使われ方は中身で決まり、② か ③ に近いものになります。
+
+| プラグインの中身 | MCP のツールの使われ方 | 近い方法 |
+|---|---|---|
+| 宣言型エージェント | そのエージェントを通して使う | ② |
+| MCP サーバーへの接続設定（`agentConnectors`） | エージェントなしで、Copilot が直接使う | ③ |
+
+[公式の申請の文書](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/submit-federated-connector)によると、公開したコネクタは、Copilot チャット、Excel や Word の中の Copilot、Cowork（複数の手順の作業を任せる機能）などで使えます。「プラグインは Cowork でしか動かない」は、よくある誤解として挙げられています。社内だけに配る場合は、管理センターからパッケージをアップロードします。
+
+ただし、次の点に注意してください。
+
+- **③ とは、設定の方法と使える認証が違う**：たとえば `agentConnectors` には、Entra SSO の指定がありません
+- **設定の仕様にあっても、使えるとは限らない**：たとえば API キー認証は仕様にありますが、Cowork は未対応です。OAuth 2.0 で用意するのが無難です
+- **Copilot チャットでも使うなら、認証の設定を省略しない**：省略して自動で登録させる方法は、Cowork だけの機能です
+- **Cowork は別に費用がかかる**：有料ライセンスに加えて、従量課金の設定が必要です
+- **有料ライセンスのない人が使えるかは確認できていない**：③ は有料ライセンスが必要です。接続設定を入れたプラグインも同じかは、文書で確かめられませんでした
+
+使う人が有料ライセンスを持っていて、自社の MCP サーバーをつなぐだけなら、管理センターの画面で登録できる ③ が簡単です。プラグインが向くのは、**スキルやエージェントも一緒に配りたいとき**です。
 
 ### Copilot Studio の「harness」
 
@@ -198,5 +219,10 @@ Microsoft や提携企業のコネクタだけでなく、自社の MCP サー�
 - [Configure authentication for MCP and API plugins in agents](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/plugin-authentication)
 - [拡張機能ごとのライセンスの要件（Prerequisites）](https://learn.microsoft.com/en-us/microsoft-365-copilot/extensibility/prerequisites)
 - [Build declarative agents for Microsoft 365 Copilot with MCP（Microsoft 365 Developer Blog）](https://devblogs.microsoft.com/microsoft365dev/build-declarative-agents-for-microsoft-365-copilot-with-mcp/)
+- [What is a Microsoft 365 Copilot plugin?](https://learn.microsoft.com/en-us/plugins/overview)
+- [Configure remote MCP servers for Microsoft 365 Copilot plugins](https://learn.microsoft.com/en-us/plugins/configure-plugin-mcp-servers)
+- [Build plugins for Copilot Cowork](https://learn.microsoft.com/en-us/microsoft-365-copilot/cowork/cowork-plugin-development)
+- [Plan licensing and cost for Microsoft 365 Copilot extensibility](https://learn.microsoft.com/en-us/plugins/cost-considerations)
+- [Submit a federated Microsoft 365 Copilot connector](https://learn.microsoft.com/en-us/microsoft-365/copilot/connectors/submit-federated-connector)
 - [Copilot Studio MCP: connect an MCP server, and what it costs（第三者の記事）](https://spanora.au/blog/copilot-studio-mcp/)
 - [How to Connect an MCP Server in Copilot Studio（第三者の記事）](https://www.spguides.com/connect-mcp-server-copilot-studio/)
