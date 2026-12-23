@@ -1,6 +1,6 @@
 ---
 title: "Python の Hypothesis 入門 — プロパティベーステストで思いつかないバグを見つける"
-description: "Python のプロパティベーステストライブラリ Hypothesis の使い方を、実際に動かした例で解説。性質の見つけ方、@given と独自の戦略、ステートフルテスト、pytest と CI の設定、はまりやすい落とし穴まで紹介する。"
+description: "Python のプロパティベーステストライブラリ Hypothesis の使い方を、実際に動かした例で解説。性質の見つけ方、@given と独自の戦略、ステートフルテスト、Playwright での画面のモンキーテスト、pytest と CI の設定、はまりやすい落とし穴まで紹介する。"
 date: 2026-12-23
 lastmod: 2026-12-23
 slug: "python-hypothesis-property-based-testing"
@@ -19,7 +19,7 @@ tags: ["python", "Hypothesis", "プロパティベーステスト", "pytest", "�
 
 1. 基本の書き方と、失敗したときの読み方
 2. 何をテストすればよいか（性質の見つけ方）
-3. 独自の入力の作り方と、操作の順番のテスト
+3. 独自の入力の作り方と、操作の順番のテスト（Playwright での画面のモンキーテストを含む）
 4. pytest や CI での設定と、はまりやすい落とし穴
 5. 効果を調べた研究と、テスト作成を助ける道具
 
@@ -394,6 +394,140 @@ E   state.teardown()
 
 この 5 手の組み合わせを、人が最初から思いつくのは簡単ではありません。
 
+## Playwright と組み合わせて、画面のモンキーテストをする
+
+ステートフルテストの「操作」は、画面のクリックや入力でもかまいません。Playwright と組み合わせると、画面をでたらめに操作して異常を探す**モンキーテスト**になります。テスト担当者に渡す前の、自動チェックに向いています。
+
+単純なモンキーテストとの違いは、失敗した操作の列を縮小してくれることです。何十回もクリックした記録ではなく、再現に必要な短い手順が残ります。
+
+### 例 — 買い物かごの画面
+
+「追加」「最後の商品を削除」「数量を増やす」の 3 つのボタンがある画面を試します。商品がないときは「削除」が、商品が選ばれていないときは「数量を増やす」が押せません。`selected` は、数量を変える商品の番号です。
+
+```html
+<!-- cart.html -->
+<!DOCTYPE html>
+<html lang="ja">
+<meta charset="utf-8">
+<label>商品名 <input id="name"></label>
+<button id="add">追加</button>
+<button id="remove" disabled>最後の商品を削除</button>
+<button id="plus" disabled>数量を増やす</button>
+<ul id="list"></ul>
+<script>
+  const $ = (id) => document.getElementById(id);
+  const items = [];
+  let selected = null; // 数量を変える商品の番号
+
+  function render() {
+    $("list").replaceChildren(...items.map((item) => {
+      const li = document.createElement("li");
+      li.textContent = `${item.name} × ${item.count}`;
+      return li;
+    }));
+    $("remove").disabled = items.length === 0;
+    $("plus").disabled = selected === null;
+  }
+  $("add").onclick = () => {
+    items.push({ name: $("name").value, count: 1 });
+    selected = items.length - 1;
+    render();
+  };
+  $("remove").onclick = () => {
+    items.pop();
+    render();
+  };
+  $("plus").onclick = () => {
+    items[selected].count += 1;
+    render();
+  };
+</script>
+</html>
+```
+
+テストには pytest-playwright を使います（動作確認は pytest-playwright 0.10.0、Playwright 1.66.1）。
+
+```bash
+pip install pytest-playwright
+playwright install chromium
+```
+
+```python
+# test_monkey.py（画面は同じディレクトリの cart.html）
+from pathlib import Path
+
+from hypothesis import settings, strategies as st
+from hypothesis.stateful import (
+    RuleBasedStateMachine, invariant, rule, run_state_machine_as_test,
+)
+
+URL = Path(__file__).with_name("cart.html").as_uri()
+
+
+class CartMonkey(RuleBasedStateMachine):
+    def __init__(self, browser):
+        super().__init__()
+        self.errors = []
+        self.context = browser.new_context()  # 毎回まっさらな状態で始める
+        self.page = self.context.new_page()
+        self.page.on("pageerror", lambda e: self.errors.append(str(e)))
+        self.page.goto(URL)
+
+    @rule(text=st.text(max_size=20))
+    def fill_name(self, text):
+        self.page.get_by_label("商品名").fill(text)
+
+    @rule(name=st.sampled_from(["追加", "最後の商品を削除", "数量を増やす"]))
+    def click(self, name):
+        button = self.page.get_by_role("button", name=name)
+        if button.is_enabled():
+            button.click()
+
+    @invariant()
+    def no_js_error(self):
+        assert self.errors == []
+
+    def teardown(self):
+        self.context.close()
+
+
+def test_monkey(browser):
+    run_state_machine_as_test(
+        lambda: CartMonkey(browser),
+        settings=settings(max_examples=30, stateful_step_count=20, deadline=None),
+    )
+```
+
+ポイントは 3 つです。
+
+- **ブラウザは使い回し、コンテキストは毎回作る**：`browser` は pytest-playwright のフィクスチャです。`new_context()` で、Cookie などを引き継がない状態から始めます
+- **フィクスチャは `run_state_machine_as_test` で渡す**：前の節の `TestCase` を使う書き方では、`browser` を引数で受け取れません。そこで、普通のテスト関数から実行します
+- **ボタンは名前で選ぶ**：座標で押すより、失敗したときの手順が読みやすくなります。押せないボタンは飛ばします
+
+実行すると、3 手で壊れる手順が見つかりました。`no_js_error()` の行は省いています。
+
+```text
+E   assert ["Cannot read...ing 'count')"] == []
+E   state = CartMonkey()
+E   state.click(name='追加')
+E   state.click(name='最後の商品を削除')
+E   state.click(name='数量を増やす')
+E   state.teardown()
+```
+
+商品を削除しても `selected` が古い番号のままなので、もうない商品の数量を増やそうとしています。`items.pop();` の次に `selected = null;` を足すと直ります。乱数の種を変えて 10 回試したところ、10 回とも同じ 3 手まで縮小されました。
+
+### 実際の画面で使うときの注意
+
+- **毎回同じ状態から始める**：`new_context()` で戻るのはブラウザ側だけです。サーバーのデータは、試行のたびに `__init__` で初期化します。前の試行のデータが残ると、失敗を再現できず、縮小もうまくいきません
+- **`--base-url` などの設定を引き継ぐ**：`browser.new_context()` を直接呼ぶと、pytest-playwright の設定は反映されません。`browser_context_args` フィクスチャも受け取り、`browser.new_context(**browser_context_args)` とします
+- **専用のテスト環境で動かす**：何を押すか分かりません。メール送信や決済などの外部連携は、止めるかモックにします
+- **時間がかかる**：この小さな画面でも、失敗時は縮小を含めて 12〜40 秒、成功時は 7〜12 秒でした。通信のある画面ではもっと長くなります。プルリクエストごとではなく、夜間の実行が現実的です
+- **通信の完了を待つ**：この例は通信がないので待っていません。実際の画面では、操作のあとに読み込み中の表示が消えるのを待つなどしてから確かめます
+- **見つかるのは、確かめた異常だけ**：上の例が見ているのは JavaScript の例外だけです。`page.on("response", ...)` で 5xx の応答を集めたり、「合計金額は明細の合計と同じ」といった業務の性質を `@invariant` に足したりすると、見つかるものが増えます
+
+モンキーテストは、決まった手順を確かめるシナリオテストの代わりにはなりません。シナリオテストは残し、状態が複雑な画面から足していくのがおすすめです。見つかった手順は、普通の Playwright のテストに書き直して残します。この例なら、直したあとは 3 手目のボタンが押せなくなるので、「追加して削除したら、『数量を増やす』が無効になっている」ことを確かめます。
+
 ## pytest と CI での設定
 
 ### 件数を使い分ける
@@ -509,6 +643,7 @@ hypothesis write --roundtrip json.dumps json.loads
 - Hypothesis では、入力の例ではなく「いつも成り立つ性質」を書く。入力は自動で作られ、反例は単純な形に縮小される
 - 性質は、往復、不変条件、べき等性、比較の 4 つの型から探す
 - 値どうしの関係は `@st.composite`、操作の順番はステートフルテストで扱う
+- Playwright と組み合わせると、画面のモンキーテストになる。失敗した操作は短い手順に縮小される
 - CI では毎回同じ入力になる。新しい反例を探すなら、件数を増やして `derandomize=False` にしたジョブを別に回す
 - 100 件通っても、バグがない証明ではない。見つかった反例は `@example` で残す
 
@@ -520,6 +655,7 @@ hypothesis write --roundtrip json.dumps json.loads
 
 - [Hypothesis 公式ドキュメント](https://hypothesis.readthedocs.io/)
 - [HypothesisWorks/hypothesis（GitHub）](https://github.com/HypothesisWorks/hypothesis)
+- [Playwright の pytest プラグイン（公式ドキュメント）](https://playwright.dev/python/docs/test-runners)
 - [An Empirical Evaluation of Property-Based Testing in Python](https://doi.org/10.1145/3764068)
 - [Agentic Property-Based Testing: Finding Bugs Across the Python Ecosystem（arXiv）](https://arxiv.org/abs/2510.09907)
 - [Finding bugs with Claude and property-based testing（Anthropic）](https://red.anthropic.com/2026/property-based-testing)
