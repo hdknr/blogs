@@ -2,13 +2,14 @@
 title: "オントロジー"
 description: "ある分野の概念・意味・関係を機械が読める形で定義したもの。DB スキーマとは別物で、Text-to-SQL やツール呼び出しで LLM が業務用語を正しく扱う土台になる"
 date: 2026-11-15
-lastmod: 2026-11-15
+lastmod: 2026-12-06
 aliases: ["Ontology", "業務オントロジー", "用語集", "ビジネスグロッサリー"]
 related_posts:
   - "/posts/2026/11/nvidia-auto-ontology/"
   - "/posts/2026/11/business-system-data-chatbot/"
   - "/posts/2026/11/data-chatbot-and-data-platform/"
   - "/posts/2026/09/ai-for-beginners-02-symbolic-ai/"
+  - "/posts/2026/12/aws-context-ga/"
 tags: ["オントロジー", "知識グラフ", "Text-to-SQL", "AIエージェント", "セマンティックレイヤー"]
 ---
 
@@ -51,6 +52,7 @@ Text-to-SQL を使わずツール呼び出しで答える場合でも、用語�
 |---|---|---|
 | 供給側から自動生成 | DB のメタデータ・サンプル値・クエリ履歴 | [NVIDIA Auto Ontology](/blogs/wiki/tools/nvidia-auto-ontology/) が草案を作り、推定した結合をデータで裏付け、人が認定する |
 | 需要側から絞る | 課題管理に残る過去の問い合わせ事例 | 頻出の意図から対象の用語を絞り、コードと仕様書で裏付ける |
+| マネージドで育てる | データソースと社内文書、エージェントのフィードバック | [AWS Context](/blogs/wiki/tools/aws-context/) が用意済みのシステムオントロジー（Enterprise / Business Process / Data）か持ち込みの OWL / RDF を起点に、実データとリンクしたグラフを作る |
 
 業務システムで大事な意味は DB ではなく**コードと仕様書**にあることが多い。「締め済み」の判定条件、複数列からなる業務キー、正本の計算関数、論理削除の扱い、必要な権限はメタデータからの草案に出てきにくい。モデル・URL ルーティング・権限名のように機械的に取れる部分はフレームワークのイントロスペクション（Django の `_meta`・URL リゾルバー）で自動生成し、残りは人が確かめる。
 
@@ -62,6 +64,7 @@ Text-to-SQL を使わずツール呼び出しで答える場合でも、用語�
 - 抜き出した権限の定義でアクセス制御をしない。制御はアプリの中で行う
 - 分析基盤を併設したら、分析指標の説明は dbt の `schema.yml` を正にし、[セマンティックレイヤー](/blogs/wiki/concepts/semantic-layer/)と用語を二重にしない
 - 推論の質は入力の事実を超えない（OWL 推論でも元データの抜けは補えない）
+- 自動で育てるなら変更を直接書かせない。AWS Context はグラフへの変更をすべて changeset として提案させ、キュレーションポリシーで自動適用・人のレビュー・破棄に振り分け、評価シナリオで品質の後退を確かめる
 
 ## 関連ページ
 
@@ -70,6 +73,7 @@ Text-to-SQL を使わずツール呼び出しで答える場合でも、用語�
 - [セマンティックレイヤー](/blogs/wiki/concepts/semantic-layer/) — 指標計算に特化した隣接の層
 - [NVIDIA Auto Ontology](/blogs/wiki/tools/nvidia-auto-ontology/) — メタデータからの自動生成ツール
 - [AI-ready データ設計](/blogs/wiki/concepts/ai-ready-data/) — 意味定義を構造化して持つ設計
+- [AWS Context](/blogs/wiki/tools/aws-context/) — オントロジーを取り込み・自動生成するマネージドサービス
 
 ## ソース記事
 
@@ -77,3 +81,4 @@ Text-to-SQL を使わずツール呼び出しで答える場合でも、用語�
 - [Text-to-SQL vs ツール呼び出し — 権限管理のある業務システムに AI データ照会を組み込む](/blogs/posts/2026/11/business-system-data-chatbot/) — 2026-11-15
 - [データ照会チャットボットはデータ分析基盤を作ってから？ツール呼び出し・Text-to-SQL・セマンティックレイヤーの関係と進め方](/blogs/posts/2026/11/data-chatbot-and-data-platform/) — 2026-11-15
 - [知識表現とエキスパートシステムをやさしく解説 — Microsoft AI-For-Beginners レッスン 02](/blogs/posts/2026/09/ai-for-beginners-02-symbolic-ai/) — 2026-09-30（OWL・セマンティックウェブ）
+- [AWS Context が一般提供開始 — 業務知識をコンテキストグラフにして MCP でエージェントに渡す](/blogs/posts/2026/12/aws-context-ga/) — 2026-12-04

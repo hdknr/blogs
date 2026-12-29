@@ -1,0 +1,78 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="four-waves" name="Scout / Fan-out / Verify / Critic">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="900" pageHeight="640" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="調査 → 反証 → 欠落探索の 4 波" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="200" y="20" width="500" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Wave 1 -->
+        <mxCell id="w1" value="&lt;b&gt;第1波 Scout（偵察）&lt;/b&gt;&lt;br&gt;少数のエージェントで論点と一次情報源を特定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="70" width="400" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Wave 2 group -->
+        <mxCell id="w2" value="&lt;b&gt;第2波 Fan-out（展開）&lt;/b&gt;&lt;br&gt;論点ごとに担当を分けて並列調査" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="150" y="170" width="600" height="120" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="論点 A" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="190" y="230" width="110" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="論点 B" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="330" y="230" width="110" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="論点 C" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="470" y="230" width="110" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="…" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="610" y="230" width="110" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Wave 3 -->
+        <mxCell id="w3" value="&lt;b&gt;第3波 Adversarial Verification（反証）&lt;/b&gt;&lt;br&gt;別のエージェントが結論を否定する証拠を探す" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="330" width="400" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Wave 4 -->
+        <mxCell id="w4" value="&lt;b&gt;第4波 Completeness Critic（欠落探索）&lt;/b&gt;&lt;br&gt;さらに別のエージェントが「調べ忘れ」を探す" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;strokeWidth=2;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="430" width="400" height="60" as="geometry"/>
+        </mxCell>
+
+        <!-- Output -->
+        <mxCell id="out" value="&lt;b&gt;生き残った主張だけを採用&lt;/b&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="300" y="530" width="300" height="50" as="geometry"/>
+        </mxCell>
+
+        <!-- Loop-back note -->
+        <mxCell id="note" value="見落としが見つかれば&lt;br&gt;第2波に戻して追加調査" style="text;html=1;fontSize=11;align=left;verticalAlign=middle;whiteSpace=wrap;fontColor=#d79b00;" vertex="1" parent="1">
+          <mxGeometry x="812" y="340" width="140" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="w1" target="w2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="w2" target="w3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="w3" target="w4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="w4" target="out">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#d79b00;dashed=1;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.75;entryDx=0;entryDy=0;" edge="1" parent="1" source="w4" target="w2">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="800" y="460"/>
+              <mxPoint x="800" y="260"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

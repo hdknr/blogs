@@ -2,10 +2,11 @@
 title: "Git"
 description: "手元の PC で動く分散型のバージョン管理ソフトウェア。変更は作業ツリー → ステージングエリア → ローカルリポジトリ → リモートリポジトリの 4 か所を順に通る"
 date: 2026-11-09
-lastmod: 2026-11-09
-aliases: ["git", "ギット", "バージョン管理", "ステージングエリア", "git switch"]
+lastmod: 2026-12-16
+aliases: ["git", "ギット", "バージョン管理", "ステージングエリア", "git switch", "git log -L", "trailer", "git の 1970 年問題"]
 related_posts:
   - "/posts/2026/11/git-in-one-hour-with-vscode/"
+  - "/posts/2026/12/houritsu-japanese-laws-git-history/"
 tags: ["Git", "vscode", "github", "バージョン管理"]
 ---
 
@@ -57,11 +58,26 @@ Subversion ではリポジトリはサーバーにだけあり、`commit` する
 - **リモートへの push**: サービス上でリポジトリを作り、`git remote add` で登録して `git push`。逆にサービス側を先に作って `git clone` から始める方法もある
 - **`.gitignore`**: `node_modules/`・`dist/`・`*.log` など管理しないファイルを除外する
 
+### コード以外の「改訂の履歴」を Git に載せる
+
+文書の改訂を「パッチ」、改訂の発効を「コミット」とみなすと、Git の道具がそのまま履歴の読解に使える。日本の全法令を改正の施行ごとにコミットした [houritsu](/blogs/wiki/tools/houritsu/) が代表例で、次の機能が効いている。
+
+- **`git log -- <file>`**: 1 ファイルの変更履歴。`--format='%ad %s' --date=short` で日付と件名だけの一覧になる
+- **`git show <commit>`**: 1 コミットで変わった全ファイルの差分。複数ファイルを同時に書き換える改訂の影響範囲が見える
+- **`git log -L '/開始の正規表現/,/終了の正規表現/:<file>'`**: ファイルの一部（関数や条文の範囲）だけの変遷を追う
+- **`git grep`**: Git が追跡しているファイルだけを検索する。frontmatter の題名から ID 名のファイルを探すのに使える
+- **trailer**: コミットメッセージ末尾の `Key: value` 形式のメタデータ。出典や外部 ID を機械可読に残せる
+- **コミット日時は 1970 年以降しか扱えない**: Unix 時刻で持つため、`1969-12-31T12:00:00+0000` などは `invalid date format` で拒否される。古い日付は代わりの日付で記録し、本当の日付は trailer に残すか、制約のない Jujutsu（jj）を使う
+
+注意点として、`git blame` は「その行が書かれた時期」ではなく「記録を始めてから最初に現れたコミット」を示す。また履歴を毎回再構築して force-push する運用ではコミット SHA が変わるので、外部からの参照には SHA ではなくファイルパスや日付を使う。
+
 ## 関連ページ
 
 - [GitHub Actions のセキュリティ](/blogs/wiki/guides/github-actions-security/) — GitHub 上の CI で Git リポジトリを扱う際の注意
 - [Claude Code](/blogs/wiki/tools/claude-code/) — Git 操作をエージェントに任せる場面が多いツール
+- [houritsu](/blogs/wiki/tools/houritsu/) — 日本の全法令を Git の履歴にしたデータリポジトリ
 
 ## ソース記事
 
 - [1 時間で Git の全体像をつかむ：VS Code で学ぶ「4 つの置き場所」とコミットまでの流れ](/blogs/posts/2026/11/git-in-one-hour-with-vscode/) — 2026-11-04
+- [日本の全法令を git の履歴にした houritsu — git log で法改正を読む](/blogs/posts/2026/12/houritsu-japanese-laws-git-history/) — 2026-12-15

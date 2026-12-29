@@ -1,0 +1,64 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="fast-anything-workflow" name="fast-anything workflow">
+    <mxGraphModel dx="1200" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1180" pageHeight="440" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="fast-anything のループ（1 関数ずつ）" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="340" y="15" width="500" height="30" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="scan" value="&lt;b&gt;scan&lt;/b&gt;&lt;br&gt;アプリを実行して&lt;br&gt;関数を時間と&lt;br&gt;移植しやすさで順位付け" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="30" y="90" width="170" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="port" value="&lt;b&gt;port&lt;/b&gt;&lt;br&gt;実際の呼び出しを&lt;br&gt;最大 500 件記録し&lt;br&gt;Rust の雛形と TASK.md を生成" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="250" y="90" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="agent" value="&lt;b&gt;コーディングエージェント&lt;/b&gt;&lt;br&gt;Claude Code / Codex が&lt;br&gt;その 1 関数だけを&lt;br&gt;Rust で書く" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;strokeWidth=2;" vertex="1" parent="1">
+          <mxGeometry x="490" y="90" width="190" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="verify" value="&lt;b&gt;verify&lt;/b&gt;&lt;br&gt;記録した呼び出しと&lt;br&gt;境界値を再生し&lt;br&gt;元の関数と突き合わせる" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="730" y="90" width="180" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="enable" value="&lt;b&gt;enable / bench&lt;/b&gt;&lt;br&gt;Rust 版に切り替え&lt;br&gt;アプリ全体を&lt;br&gt;元の版と比べて計測" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="1010" y="90" width="180" height="100" as="geometry"/>
+        </mxCell>
+
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1" source="scan" target="port">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1" source="port" target="agent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;strokeWidth=2;" edge="1" parent="1" source="agent" target="verify">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" value="全件一致" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;strokeWidth=2;fontSize=11;fontColor=#2d6a2d;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="verify" target="enable">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="不一致：失敗した呼び出しを読んで直す" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#b85450;strokeWidth=2;dashed=1;fontSize=11;fontColor=#b85450;labelBackgroundColor=#ffffff;exitX=0.5;exitY=1;entryX=0.5;entryY=1;" edge="1" parent="1" source="verify" target="agent">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="820" y="250"/>
+              <mxPoint x="585" y="250"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="holdout" value="記録の 5 件に 1 件はエージェントに見せない（答えの丸暗記を防ぐ）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=11;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="250" y="290" width="430" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="undo" value="戻すとき：fast-anything disable &amp;lt;id&amp;gt;&lt;br&gt;1 回だけ：FAST_ANYTHING_DISABLE=1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontSize=11;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="980" y="290" width="240" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="rounded=0;html=1;endArrow=none;strokeColor=#999999;dashed=1;" edge="1" parent="1" source="holdout" target="port">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="rounded=0;html=1;endArrow=none;strokeColor=#999999;dashed=1;" edge="1" parent="1" source="undo" target="enable">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

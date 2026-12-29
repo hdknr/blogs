@@ -1,0 +1,95 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="arize-phoenix-overview" name="Arize Phoenix and AX overview">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1100" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <mxCell id="title" value="Arize の全体像：計装は共通、送り先を選ぶ" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="250" y="20" width="600" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- App group -->
+        <mxCell id="app-group" value="あなたの AI アプリ" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=13;verticalAlign=top;spacingTop=6;dashed=1;dashPattern=5 5;" vertex="1" parent="1">
+          <mxGeometry x="30" y="80" width="300" height="480" as="geometry"/>
+        </mxCell>
+        <mxCell id="app-code" value="アプリのコード&lt;br&gt;（エージェント・RAG など）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="130" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="llm" value="LLM・ツールの呼び出し&lt;br&gt;（OpenAI / Anthropic / LangChain など）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="230" width="240" height="60" as="geometry"/>
+        </mxCell>
+        <mxCell id="oi" value="&lt;b&gt;OpenInference&lt;/b&gt;&lt;br&gt;自動計装（Apache-2.0）&lt;br&gt;呼び出しを記録してトレースにする" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="340" width="240" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="otel" value="&lt;b&gt;OpenTelemetry&lt;/b&gt;（OTLP）で送信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="60" y="460" width="240" height="50" as="geometry"/>
+        </mxCell>
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="app-code" target="llm">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="llm" target="oi">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#666666;" edge="1" parent="1" source="oi" target="otel">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+
+        <!-- Phoenix -->
+        <mxCell id="phoenix-group" value="Phoenix（セルフホスト・無料）&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:11px&quot;&gt;ローカルなら http://localhost:6006&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="480" y="80" width="280" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="p1" value="トレースの表示" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="150" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="p2" value="評価（LLM-as-judge など）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="200" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="p3" value="データセットと実験" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="250" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="p4" value="プロンプト管理・Playground" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#82b366;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="510" y="300" width="220" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- AX -->
+        <mxCell id="ax-group" value="Arize AX（マネージド SaaS）&lt;br&gt;&lt;span style=&quot;font-weight:normal;font-size:11px&quot;&gt;Free / Pro / Enterprise&lt;/span&gt;" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontStyle=1;fontSize=13;verticalAlign=top;spacingTop=6;" vertex="1" parent="1">
+          <mxGeometry x="800" y="80" width="270" height="300" as="geometry"/>
+        </mxCell>
+        <mxCell id="a1" value="Phoenix と同じ基本機能" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="825" y="150" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a2" value="本番の監視・ダッシュボード" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="825" y="200" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a3" value="Signal（繰り返す失敗の発見）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="825" y="250" width="220" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="a4" value="サポート・SLA・認証" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#9673a6;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="825" y="300" width="220" height="40" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges to destinations -->
+        <mxCell id="e4" value="開発・検証" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#82b366;strokeWidth=2;fontSize=12;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="otel" target="phoenix-group">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="400" y="485"/>
+              <mxPoint x="400" y="230"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="e5" value="本番運用" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;endArrow=block;strokeColor=#9673a6;strokeWidth=2;fontSize=12;fontColor=#333333;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="otel" target="ax-group">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="935" y="485"/>
+            </Array>
+          </mxGeometry>
+        </mxCell>
+
+        <mxCell id="note" value="送り先を変えても、OpenInference の計装コードはそのまま使える" style="text;html=1;fontSize=12;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#555555;fontStyle=2;" vertex="1" parent="1">
+          <mxGeometry x="480" y="510" width="460" height="30" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

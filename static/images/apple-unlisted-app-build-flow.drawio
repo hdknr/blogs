@@ -1,0 +1,100 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="unlisted-app-flow" name="Unlisted App Build to Distribution">
+    <mxGraphModel dx="1600" dy="600" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1680" pageHeight="560" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+
+        <!-- Title -->
+        <mxCell id="title" value="非表示 App（Unlisted App）のビルドから配布までの流れ" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="440" y="15" width="800" height="30" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase bands -->
+        <mxCell id="phase1" value="① ビルド〜審査：通常の App Store 公開と同じ" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="150" y="60" width="820" height="32" as="geometry"/>
+        </mxCell>
+        <mxCell id="phase2" value="② 非表示 App だけの手順（申請と承認）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontStyle=1;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="975" y="60" width="665" height="32" as="geometry"/>
+        </mxCell>
+
+        <!-- Lanes -->
+        <mxCell id="lane-dev" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="20" y="100" width="1620" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane-dev-label" value="開発者&lt;br&gt;（Xcode / CI）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="100" width="120" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane-asc" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="20" y="240" width="1620" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane-asc-label" value="App Store&lt;br&gt;Connect" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="240" width="120" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane-apple" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#999999;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="1620" height="140" as="geometry"/>
+        </mxCell>
+        <mxCell id="lane-apple-label" value="Apple&lt;br&gt;（審査・承認）" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontStyle=1;fontSize=12;" vertex="1" parent="1">
+          <mxGeometry x="20" y="380" width="120" height="140" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 1 steps (green) -->
+        <mxCell id="s1" value="&lt;b&gt;1. Archive&lt;/b&gt;&lt;br&gt;Apple Distribution 証明書&lt;br&gt;＋ App Store 用プロファイル" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="160" y="130" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s2" value="&lt;b&gt;2. Export / Upload&lt;/b&gt;&lt;br&gt;Organizer・Transporter&lt;br&gt;method: app-store-connect" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="325" y="130" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s3" value="&lt;b&gt;3. アプリ登録・&lt;br&gt;ビルド紐付け&lt;/b&gt;&lt;br&gt;配信方法は Public のまま" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="490" y="270" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s4" value="&lt;b&gt;4. 審査に提出&lt;/b&gt;&lt;br&gt;審査メモに&lt;br&gt;非表示配信の意図を記載" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="655" y="270" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s5" value="&lt;b&gt;5. App Review&lt;/b&gt;&lt;br&gt;通常の審査&lt;br&gt;（最終版であること）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="820" y="410" width="140" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Phase 2 steps (orange) -->
+        <mxCell id="s6" value="&lt;b&gt;6. Unlisted App&lt;br&gt;Distribution 申請&lt;/b&gt;&lt;br&gt;developer.apple.com の&lt;br&gt;リクエストフォーム" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="985" y="125" width="150" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="s7" value="&lt;b&gt;7. 申請の承認&lt;/b&gt;&lt;br&gt;Apple が&lt;br&gt;非表示配信を承認" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1150" y="410" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s8" value="&lt;b&gt;8. 配信方法が&lt;br&gt;Unlisted に変わる&lt;/b&gt;&lt;br&gt;「価格および配信状況」" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1315" y="270" width="150" height="80" as="geometry"/>
+        </mxCell>
+        <mxCell id="s9" value="&lt;b&gt;9. ダイレクトリンク&lt;br&gt;を配布&lt;/b&gt;&lt;br&gt;検索には出ない" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=11;" vertex="1" parent="1">
+          <mxGeometry x="1480" y="130" width="145" height="80" as="geometry"/>
+        </mxCell>
+
+        <!-- Edges -->
+        <mxCell id="e1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s1" target="s2">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s2" target="s3">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s3" target="s4">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s4" target="s5">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e5" value="審査提出済み&lt;br&gt;または公開済み" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;fontSize=10;labelBackgroundColor=#ffffff;" edge="1" parent="1" source="s5" target="s6">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e6" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s6" target="s7">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e7" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s7" target="s8">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e8" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#666666;endArrow=block;endFill=1;" edge="1" parent="1" source="s8" target="s9">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

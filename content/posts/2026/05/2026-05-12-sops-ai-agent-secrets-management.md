@@ -46,7 +46,7 @@ AI が SOPS ファイルを編集しようとして、誤って暗号化を解�
 
 > **対策:**
 >
-> - Git の **pre-commit hook**（[gitleaks](https://github.com/gitleaks/gitleaks) や [detect-secrets](https://github.com/Yelp/detect-secrets) など）を仕込み、平文の秘密情報が含まれていないかチェックする
+> - Git の **pre-commit hook**（[gitleaks](https://github.com/gitleaks/gitleaks) や [detect-secrets](https://github.com/Yelp/detect-secrets) など）を仕込み、平文の秘密情報が含まれていないかチェックする（gitleaks の使い方は [Claude Code でセキュリティ監査](/blogs/posts/2026/11/claude-security-audit-tools/) を参照）
 > - SOPS ファイルの編集は **人間が `sops <ファイル名>` で行う** ルールにし、AI には「設定ファイルにどんなキーがあるか」だけを教える運用にする
 
 ### ③ 復号鍵の取り扱い（プロンプトインジェクション対策）

@@ -2,7 +2,7 @@
 title: "AI エージェント"
 description: "自律的にタスク実行できる AI システム。複数ステップの処理を自己制御で進める"
 date: 2026-04-06
-lastmod: 2026-11-15
+lastmod: 2026-12-16
 aliases: ["AI Agent", "エージェント", "autonomous agent"]
 related_posts:
   - "/posts/2026/03/ai-agent-qa/"
@@ -17,6 +17,7 @@ related_posts:
   - "/posts/2026/11/meta-muse-vs-hermes-agent/"
   - "/posts/2026/11/agents-talking-to-agents/"
   - "/posts/2026/11/modern-web-guidance-ai-frontend/"
+  - "/posts/2026/12/coding-agent-boom-is-over/"
 tags: ["agent", "llm", "自律実行", "マネージドエージェント"]
 ---
 
@@ -54,6 +55,21 @@ AI エージェントの出力品質を担保するにはハーネスエンジ�
 
 汎用エージェントにはアプリのような機能メニューがなく、「何に使えるか」の発見コストがユーザー側に移る。活用例を網羅しようとせず、自分の繰り返し作業の表から任せられるものを逆引きし、週次レビューで突き合わせる（GTD の流れ）のが実用的。任せるときは外部送信・決済の有無を確かめ、権限は作業ごとに最小限にする。
 
+### コーディングエージェントはローカル並列からクラウドのヘッドレスへ
+
+2026 年後半、米国の現場では「手元の PC で複数のコーディングエージェントを並列に走らせる」スタイルが落ち着いたと報告されている（牛尾剛さんの言う「ブームは去った」）。理由は、何体も見張って承認しまとめる **運用負荷** と、認証情報や社内アクセス権が集まった PC で強い権限のエージェントを動かす **セキュリティリスク**。そもそも開発者支援として作られたツールは完全自動化に向かず、途中でユーザートークンが失効してブラウザのログイン画面で止まる、といった問題が無人運転では致命的になる。
+
+移行先はクラウドネイティブな **ヘッドレス（全自動）** で、例えば顧客インシデントをエージェントが調べて根本原因分析（RCA）を提示する。
+
+| 観点 | ローカル並列 | クラウドのヘッドレス |
+|---|---|---|
+| 起動 | 開発者が手で指示 | アラートやイベントで自動起動 |
+| 認証 | 開発者個人のトークン・ログイン | システム用に払い出した資格情報 |
+| 人の関わり | 張り付いて見張り承認する | 方針を決め結果を判断する |
+| 権限 | 開発者の権限をほぼ引き継ぐ | 用途ごとに絞って設計できる |
+
+見張りと個人の権限を仕組みの側に移す方向で、Claude Code なら [claude -p によるヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) が入口になる。人の側に残る力は [AI 時代の役割代替論の検証](/blogs/wiki/concepts/ai-role-displacement/) の「本体の強さ」を参照。
+
 ## ハーネスとメモリのロックイン
 
 LangChain 創設者 Harrison Chase が指摘する重要な概念。エージェントのメモリ（長期記憶）はハーネスの設計と不可分であり、クローズドなハーネスを使うと以下のリスクが生じる:
@@ -75,7 +91,12 @@ LangChain 創設者 Harrison Chase が指摘する重要な概念。エージェ
 - [MCP](/blogs/wiki/concepts/mcp/) — エージェントと外部ツールの接続プロトコル
 - [A2A プロトコル](/blogs/wiki/concepts/a2a-protocol/) — エージェント同士を接続するプロトコル
 - [マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/) — 複数エージェントの協調と会話の経路
+- [agency-agents](/blogs/wiki/tools/agency-agents/) — 職種別の専門家ペルソナを集めたサブエージェント集
+- [claude -p によるヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — クラウドで無人実行する入口
+- [AI 時代の役割代替論の検証](/blogs/wiki/concepts/ai-role-displacement/) — エージェント普及後に人に残る力
 - [Modern Web Guidance](/blogs/wiki/concepts/modern-web-guidance/) — 学習データの古さを Agent Skills で補う例
+- [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/)
+- [Decepticon](/blogs/wiki/tools/decepticon/) — マルチエージェント構成の例
 
 ## ソース記事
 
@@ -91,3 +112,4 @@ LangChain 創設者 Harrison Chase が指摘する重要な概念。エージェ
 - [Meta Muse と Hermes Agent の違い — マネージド型とセルフホスト型、常駐 AI エージェントの選び方と併用例](/blogs/posts/2026/11/meta-muse-vs-hermes-agent/) — 2026-11-09
 - [エージェント同士に会話させる — Claude Code の 3 つの経路と A2A の使い分け](/blogs/posts/2026/11/agents-talking-to-agents/) — 2026-11-15
 - [AI が書くフロントエンドが「2019年」で止まる問題と、Chrome チームの Modern Web Guidance](/blogs/posts/2026/11/modern-web-guidance-ai-frontend/) — 2026-11-15
+- [「コーディングエージェントブームは数ヶ月前に去っている」牛尾剛さんの指摘から考える、ローカル並列の次](/blogs/posts/2026/12/coding-agent-boom-is-over/) — 2026-12-14

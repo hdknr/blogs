@@ -69,12 +69,64 @@ jobs:
         run: python3 scripts/test_check_links.py
 
   # ---------------------------------------------------------------------------
+  # Does this PR touch anything that can change the built site?
+  #
+  # A PR that only edits Claude Code's own config (skills, agents, CLAUDE.md)
+  # cannot change a single page, yet `internal` would still build the whole
+  # site for it. So `internal` runs only when this says `site=true`.
+  #
+  # Why a job and not `paths-ignore` on the trigger: paths-ignore stops the
+  # workflow from starting at all, so the PR gets NO checks. /merge-pr waits
+  # until at least one check exists (so it cannot pass before GitHub registers
+  # the run), and would wait forever. A skipped job still shows up as a check.
+  #
+  # Fails open: pushes, workflow_dispatch, an API error, or an empty file list
+  # all mean `site=true`. The list below names what is SAFE to skip; anything
+  # not on it — including this workflow file — runs the full check.
+  # ---------------------------------------------------------------------------
+  changes:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+    outputs:
+      site: ${{ steps.diff.outputs.site }}
+    steps:
+      - name: Classify changed files
+        id: diff
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          if [ "$EVENT" != "pull_request" ]; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if ! gh api "repos/$REPO/pulls/$PR/files" --paginate --jq '.[].filename' > files.txt; then
+            echo "Could not list changed files; running the full check." >> "$GITHUB_STEP_SUMMARY"
+            echo "site=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          cat files.txt
+          if [ ! -s files.txt ] || grep -Ev '^(\.claude/|CLAUDE\.md$)' files.txt | grep -q .; then
+            echo "site=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Only non-site files changed; skipping the site build." >> "$GITHUB_STEP_SUMMARY"
+            echo "site=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  # ---------------------------------------------------------------------------
   # Internal-link check (blocking). Runs on PRs and pushes.
   # Builds the site and checks that every INTERNAL link/image resolves. External
   # links are excluded here (they are handled by the weekly job) so this stays
   # fast and deterministic. A missing /blogs prefix or a wrong slug is a failure.
   #
-  # On PRs — the run /ship waits on — the check is check_assets.py plus
+  # Skipped on PRs that change no site files (see `changes`).
+  #
+  # On PRs — the run /merge-pr waits on — the check is check_assets.py plus
   # check_links.py, which read dist directly and finish in seconds. lychee over a
   # served copy used to run here too and took 3.5 of the job's ~6 minutes while
   # checking nothing more (no --include-fragments, no redirects to follow), so it
@@ -82,7 +134,8 @@ jobs:
   # just after merge instead of before.
   # ---------------------------------------------------------------------------
   internal:
-    if: github.event_name != 'schedule'
+    needs: changes
+    if: github.event_name != 'schedule' && needs.changes.outputs.site == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

@@ -1,7 +1,7 @@
 ---
 title: "Claude Platform on AWS セットアップと API 呼び出し実録 — API key/SigV4 認証と inference_geo の挙動"
 date: 2026-05-22
-lastmod: 2026-05-22
+lastmod: 2026-12-06
 slug: "claude-platform-on-aws-ga-setup"
 draft: false
 source_url: "https://github.com/hdknr/blogs/issues/1#issuecomment-4514469915"
@@ -17,17 +17,19 @@ tags: ["claude", "aws", "anthropic", "bedrock", "messages-api", "sigv4"]
 
 ## Claude Platform on AWS とは（概要）
 
-AWS アカウントを通じて Anthropic のネイティブ Claude Platform に直接アクセスできるサービスです。Amazon Bedrock とは別サービスで、**推論は Anthropic のインフラ上で実行**されます。
+AWS アカウントを通じて Anthropic のネイティブ Claude Platform に直接アクセスできるサービスです。Amazon Bedrock とは別サービスで、**推論は Anthropic が運営するインフラで実行**されます。
 
 | 項目 | Claude Platform on AWS | Claude on Bedrock |
 |------|----------------------|-------------------|
-| 推論の実行 | Anthropic | AWS |
+| 推論の運営 | Anthropic（処理・保存には AWS のインフラを使う。2026-09-18 より前に作成したワークスペースは AWS の外の可能性あり） | AWS |
 | 利用可能な機能 | 全ネイティブ機能（Skills, Code Execution, Files API, MCP 等） | Bedrock が提供する機能（Guardrails, KB, Converse API 等） |
 | 新機能の利用 | Anthropic と同日 | AWS が対応したとき |
 | 認証 | AWS IAM | AWS IAM |
 | 監査ログ | CloudTrail | CloudTrail |
 | 課金 | AWS 請求に統合 | AWS 請求に統合 |
-| 向いているケース | 最新機能・エージェント・スキル | データ所在地優先・FedRAMP/HIPAA 等のコンプライアンス対応・AWS 単独データ処理要件 |
+| 向いているケース | 最新機能・エージェント・スキル | FedRAMP High 対応・AWS を唯一のデータ処理者にする要件 |
+
+> **2026-12-06 追記:** 公開時は「推論は Anthropic のインフラ上」「HIPAA 対応なら Bedrock」としていましたが、公式ドキュメントの記述が変わっています。Anthropic は API リクエストの処理・推論・ワークスペースの内容の保存に AWS のインフラを使い、AWS の外で処理される可能性があるのは 2026 年 9 月 18 日（UTC）より前に作成したワークスペースだけです。HIPAA 対応（HIPAA readiness）も Claude Platform on AWS で利用できます（有効な private offer と、ZDR を契約していない組織が条件）。運営と推論データの処理者は引き続き Anthropic で、FedRAMP High が必要な場合や AWS を唯一のデータ処理者にする必要がある場合は Bedrock が案内されています（出典: [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)）。
 
 ## セットアップ手順
 
@@ -161,4 +163,4 @@ SDK が使う環境変数は `ANTHROPIC_AWS_WORKSPACE_ID`（API キー認証な�
 
 Claude Platform on AWS のセットアップは非常にシンプルで、AWS コンソールからの数ステップで完了します。API 呼び出しは Anthropic Messages API と同一のインターフェース（`/v1/messages`）で、`anthropic-workspace-id` ヘッダーを追加するだけです。
 
-使い分けの判断軸は**データ所在地・コンプライアンス要件**です。FedRAMP High、HIPAA 対応など AWS のセキュリティ境界内で推論を行う必要がある場合は Bedrock を選択します。最新の Anthropic 機能（Skills、Files API、MCP 等）を即日使いたい場合は Claude Platform on AWS が適しています。
+使い分けの判断軸は**データ処理者とコンプライアンス要件**です。FedRAMP High が必要な場合や、AWS を唯一のデータ処理者にする必要がある場合は Bedrock を選択します。最新の Anthropic 機能（Skills、Files API、MCP 等）を即日使いたい場合は Claude Platform on AWS が適しています。

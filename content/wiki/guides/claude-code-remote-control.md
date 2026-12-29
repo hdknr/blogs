@@ -80,6 +80,8 @@ Remote Control の接続は、セッション間メッセージ（cross-session 
 - [Claude Code](/blogs/wiki/tools/claude-code/) — 本体と Routines（scheduled tasks）
 - [claude -p によるヘッドレス実行](/blogs/wiki/guides/claude-p-headless/) — 対話画面を持たない自動化の別ルート
 - [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/) — 長時間の自律実行の設計
+- [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/) — on the web・self-hosted・AWS でヘッドレスに動かす
+- [TailRemote](/blogs/wiki/tools/tailremote/) — エージェント用マシンの画面をブラウザから操作する
 
 ## ソース記事
 

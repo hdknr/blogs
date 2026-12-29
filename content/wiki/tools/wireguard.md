@@ -90,6 +90,7 @@ iptables -t mangle -A FORWARD -i wg0 -o wg0 -p tcp --tcp-flags SYN,RST SYN \
 - [Terraform による IaC](/blogs/wiki/guides/terraform-iac/) — `prevent_destroy`・`ignore_changes`・`precondition`
 - [ProxyJump による多段 SSH](/blogs/wiki/guides/ssh-proxyjump/) — 踏み台経由の別の接続経路
 - [インシデント対応](/blogs/wiki/guides/incident-response/) — 切り分けの進め方
+- [TailRemote](/blogs/wiki/tools/tailremote/) — WireGuard ベースの Tailscale 上で動くブラウザ型リモートデスクトップ
 
 ## ソース記事
 

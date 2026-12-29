@@ -2,12 +2,13 @@
 title: "陽性対照（ポジティブコントロール）"
 description: "必ず陽性になると分かっている入力を流し、検査の仕組みそのものが働いていることを確かめる考え方。「異常なし」「反例なし」「合格」のような否定的な結論を信じる前提になる"
 date: 2026-11-15
-lastmod: 2026-11-15
+lastmod: 2026-12-09
 aliases: ["陽性対照", "ポジティブコントロール", "positive control", "ポジコン", "Watchdog アラート", "Dead man's switch", "EICAR テストファイル", "サニティチェック"]
 related_posts:
   - "/posts/2026/11/positive-control-in-systems/"
   - "/posts/2026/11/spec-loop-tlc-formal-checker/"
   - "/posts/2026/09/mutation-harness/"
+  - "/posts/2026/12/pstack-tla-plus-formal-verification-intro/"
 tags: ["テスト", "監視", "品質保証", "ミューテーションテスト", "形式手法"]
 ---
 
@@ -34,6 +35,7 @@ IT では「陽性対照」という訳語はあまり使われず、ヘルス�
 | 機械学習 | 1 バッチだけで学習させ、損失がほぼ 0 まで下がる（過学習できる）かを見る | 損失関数・ラベル・前処理にバグがないか |
 | センサー・製造ライン | わざと不良品を通す | センサーが故障して「全部良品」になっていないか |
 | ソフトウェアテスト | コードをわざと壊し、テストが落ちることを見る（[ミューテーションテスト](/blogs/wiki/concepts/mutation-testing/)） | テストがバグを検出できる作りか |
+| モデル検査 | 修正前のモデル（バグ版）で TLC が反例を出すことを先に見てから、修正版の「違反なし」を受け取る。[PStack](/blogs/wiki/tools/pstack/) の形式検証 Skill は「一度も失敗したことのない検査は何も証明しない」を約束事にしている | モデルと不変条件が本当に違反を捉えられるか |
 
 ### 対象が一段ずつ外側に移る（spec-loop の例）
 
@@ -62,6 +64,7 @@ Claude Code プラグイン spec-loop は、否定的な結論を「道具が空
 
 ## 関連ページ
 
+- [PStack](/blogs/wiki/tools/pstack/) — 「失敗できること」を形式検証 Skill の約束事にしている
 - [沈黙する失敗](/blogs/wiki/concepts/silent-failure/) — 陽性対照が防ぐ「成功に見える失敗」
 - [ミューテーションテスト](/blogs/wiki/concepts/mutation-testing/) — テストに対する陽性対照
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 「反例なし」の空振りを疑う規律
@@ -74,3 +77,4 @@ Claude Code プラグイン spec-loop は、否定的な結論を「道具が空
 - [陽性対照（ポジティブコントロール）とは？ IT の監視・テストで「異常なし」を信じる前に確かめること](/blogs/posts/2026/11/positive-control-in-systems/) — 2026-11-13
 - [spec-loop は TLC をどう使っているか — Formal Checker の設計と、実案件で見えた 2 つの穴](/blogs/posts/2026/11/spec-loop-tlc-formal-checker/) — 2026-11-08
 - [テストを信じる前に、テストを壊す — mutation harness で「緑」に意味を持たせる](/blogs/posts/2026/09/mutation-harness/) — 2026-09-16
+- [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09

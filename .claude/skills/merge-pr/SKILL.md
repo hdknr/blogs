@@ -1,5 +1,5 @@
 ---
-name: ship
+name: merge-pr
 description: Take a draft PR through ready → CI → merge → cleanup in one pass
 arguments:
   - name: pr
@@ -17,7 +17,7 @@ three things the user has to drive by hand.
 ## Preconditions
 
 - `$PR` is the PR number passed as the argument. Abort with a Japanese error if absent:
-  「エラー: PR 番号を指定してください（例: /ship 599）。」
+  「エラー: PR 番号を指定してください（例: /merge-pr 599）。」
 - Only operate on `hdknr/blogs`. Always pass `--repo hdknr/blogs` explicitly.
 - **Never merge a PR whose Link check failed.** Report and stop instead.
 
@@ -88,7 +88,7 @@ gh pr checks $PR --repo hdknr/blogs --json name,bucket,link
 - every `bucket` is `pass` → continue to step 4
 - any `bucket` is `fail` → **stop.** Report the failing check and its `link` to the user in
   Japanese, and do not merge. Fixing the failure means pushing a commit and re-running
-  `/ship` (which re-toggles ready and re-fires CI).
+  `/merge-pr` (which re-toggles ready and re-fires CI).
 
 ### 4. Merge
 

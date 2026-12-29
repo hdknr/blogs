@@ -1,7 +1,7 @@
 ---
 title: "開設したAWSアカウントで Claude Platform on AWS が使えない — サポートでは進まない理由"
 date: 2026-08-06
-lastmod: 2026-08-06
+lastmod: 2026-12-06
 slug: "claude-platform-on-aws-start-tier-gate"
 draft: false
 description: "新規 AWS アカウントで Claude Platform on AWS が使えないのは、サインアップが AWS Marketplace の購読を経由するため。SCP・Private Marketplace・リセラー契約による阻害はいずれも AWS Support の権限外で、担当営業しか動かせない。使えた後の Start tier 固定の話と併せて整理する。"
@@ -34,11 +34,13 @@ tags: ["claude", "Claude Platform on AWS", "Amazon Bedrock", "aws", "レート�
 | 比較軸 | Amazon Bedrock | Claude Platform on AWS |
 | --- | --- | --- |
 | 推論スタックの運用 | AWS | Anthropic |
-| データ処理の境界 | AWS のセキュリティ境界内 | AWS の境界外（Anthropic が処理） |
+| 推論データの処理者 | AWS | Anthropic（処理・保存には AWS のインフラを使う。2026-09-18 より前に作成したワークスペースは AWS の外の可能性あり） |
 | 課金 | AWS | AWS Marketplace |
 | ベース URL | `bedrock-mantle.{region}.api.aws` | `aws-external-anthropic.{region}.api.aws` |
 | **レート制限とクォータの管理** | **AWS** | **Anthropic** |
 | 新機能・ベータ機能 | Bedrock のリリーススケジュールに従う | Claude API とほぼ同日、`anthropic-beta` ヘッダも通る |
+
+> **2026-12-06 追記:** 公開時は「データ処理の境界」の行を「AWS の境界外（Anthropic が処理）」としていたが、公式ドキュメントの記述が変わった。Anthropic は API リクエストの処理・推論・ワークスペースの内容の保存に AWS のインフラを使い、AWS の外で処理される可能性があるのは 2026 年 9 月 18 日（UTC）より前に作成したワークスペースだけである。推論データの処理者は引き続き Anthropic だ（出典: [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)）。
 
 最下段のひとつ上、「レート制限とクォータの管理」が今回の話の核心である。名前に `on AWS` と入っているので AWS Service Quotas で管理されていそうに見えるが、Claude Platform on AWS の上限は AWS のクォータシステムの管轄外だ。
 
@@ -298,19 +300,18 @@ Bedrock には確かに AWS Service Quotas ベースの上限があり、既定�
 
 ## 補足: Claude Platform on AWS で使えない機能
 
-tier の話と同じく「AWS 経由だから」の制約として把握しておきたい項目がある。ファーストパーティの Claude API とほぼ同等の機能パリティがある一方で、以下は現時点で利用できない。
+tier の話と同じく「AWS 経由だから」の制約として把握しておきたい項目がある。ファーストパーティの Claude API とほぼ同等の機能パリティがある一方で、公式ドキュメントの「Features not supported」には次の項目が挙がっている（2026-12-06 時点）。
 
-- **ワークスペース単位のレート制限設定**（組織単位の tier のみ）
+- **Admin API の一部** — 詳細は Admin API のドキュメントの「Cloud platforms」節。組織メンバーシップは Admin API ではなく AWS IAM で管理する
+- **ワークスペースメンバーの管理** — ワークスペースへのユーザーの追加・削除はできず、ワークスペース ARN に対する IAM ポリシーでアクセスを制御する
+- **Claude Code 専用ワークスペースと Claude Code Analytics API** — Claude Code の利用は専用画面ではなく一般の使用状況ビューに合算される
+- **OAuth 認証**（SigV4 か API キーを使う）
 - **fast mode**
 - **OpenAI 互換の API エンドポイント**
-- **OAuth 認証**（SigV4 か API キーを使う）
-- **Admin API の大半**
-  - 使える: ワークスペース系エンドポイント（作成・取得・一覧・更新・アーカイブ）
-  - 使えない: 組織メンバー、ワークスペースメンバー、招待、API キー、レポート系（使用状況・コスト・レート制限）、外部キー
-  - 代替: 組織メンバーシップは AWS IAM が管理し、使用状況とコストは Claude Console で確認する
-- **Claude Code 専用ワークスペースと Analytics API** — Claude Code の利用は専用画面ではなく一般の使用状況ビューに合算される
 - **MCP tunnels** — 公開インターネット上に露出した MCP サーバーのみサポート
-- **HIPAA readiness プログラム**
+- **Linked billing（beta）**
+
+> **2026-12-06 追記:** 公開時の一覧には「HIPAA readiness プログラム」と「ワークスペース単位のレート制限設定」を挙げていたが、現在の一覧には載っていない。HIPAA readiness は、有効な private offer と ZDR を契約していない組織を条件に利用できる。Admin API で使える・使えないエンドポイントの細目も、現在は Admin API 側のドキュメントにまとめられているため、ここでは列挙をやめた（出典: [Claude Platform on AWS](https://platform.claude.com/docs/en/build-with-claude/claude-platform-on-aws)）。
 
 また、Claude Platform on AWS では Claude Console の組織切り替えができない。別の組織にアクセスするには、いったんサインアウトして、その組織の AWS アカウントの IAM ロールで AWS コンソールから再認証する必要がある。
 

@@ -41,6 +41,7 @@ tags: ["AIエージェント", "マルチエージェント", "創発", "都市�
 
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — シミュレーションの構成単位
 - [マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/) — 複数エージェントの協調設計
+- [合成消費者と SSR](/blogs/wiki/concepts/synthetic-consumer/) — 相互作用させずに 1 人ずつ消費者を演じさせ、集計を実調査と突き合わせる手法
 
 ## ソース記事
 
