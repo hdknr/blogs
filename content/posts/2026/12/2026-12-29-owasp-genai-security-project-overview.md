@@ -71,7 +71,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 | LLM04 | [Supply Chain](/blogs/posts/2026/12/owasp-llm04-2026-supply-chain/) | 外部のモデルや部品に問題がある |
 | LLM05 | [Data and Model Poisoning](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) | データやモデルに毒を仕込まれる |
 | LLM06 | Unbounded Consumption | 使われすぎて費用や資源が尽きる |
-| LLM07 | Misinformation | もっともらしい誤りを信じてしまう |
+| LLM07 | [Misinformation](/blogs/posts/2026/12/owasp-llm07-2026-misinformation/) | もっともらしい誤りを信じてしまう |
 | LLM08 | Hidden Context Exposure | システムプロンプトなど裏側の文脈が見える |
 | LLM09 | Vector and Embedding Weaknesses | RAG（外部文書を検索して回答に使う仕組み）などのベクトル検索まわりの弱点 |
 | LLM10 | [Improper Output Handling](/blogs/posts/2026/12/owasp-llm10-2026-improper-output-handling/) | AI の出力を検証せずに後続処理へ渡す |
