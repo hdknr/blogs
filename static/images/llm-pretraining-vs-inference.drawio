@@ -1,0 +1,30 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="pretraining-vs-inference" name="Pretraining vs Inference">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" page="1" pageWidth="1240" pageHeight="620" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/><mxCell id="1" parent="0"/>
+        <mxCell id="t" value="事前学習と推論の違い：どちらも次のトークンを予測するが、その後が違う" style="text;html=1;fontSize=18;fontStyle=1;align=center;verticalAlign=middle;fontColor=#333333;" vertex="1" parent="1"><mxGeometry x="220" y="-10" width="800" height="30" as="geometry"/></mxCell>
+        <mxCell id="p1" value="事前学習（重みを変える）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#999999;dashed=1;fontSize=15;fontStyle=1;fontColor=#555555;verticalAlign=top;spacingTop=4;" vertex="1" parent="1"><mxGeometry x="10" y="35" width="1220" height="250" as="geometry"/></mxCell>
+        <mxCell id="p2" value="推論（重みは変えない）" style="rounded=1;arcSize=4;whiteSpace=wrap;html=1;fillColor=#fafafa;strokeColor=#999999;dashed=1;fontSize=15;fontStyle=1;fontColor=#555555;verticalAlign=top;spacingTop=4;" vertex="1" parent="1"><mxGeometry x="10" y="315" width="1220" height="250" as="geometry"/></mxCell>
+
+        <mxCell id="a1" value="&lt;b&gt;学習データの文&lt;/b&gt;&lt;br&gt;猫 は 魚 が" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="90" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="b1" value="&lt;b&gt;モデル&lt;/b&gt;&lt;br&gt;重み（パラメータ）" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1"><mxGeometry x="350" y="90" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="c1" value="&lt;b&gt;次のトークンの確率&lt;/b&gt;&lt;br&gt;好き 50%、嫌い 30% …" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;" vertex="1" parent="1"><mxGeometry x="660" y="90" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="d1" value="&lt;b&gt;実際の続きと比べる&lt;/b&gt;&lt;br&gt;正解は「好き」&lt;br&gt;ずれ = 損失" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;" vertex="1" parent="1"><mxGeometry x="970" y="90" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="e1" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a1" target="b1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e2" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="b1" target="c1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e3" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="c1" target="d1"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="e4" value="損失が小さくなる向きに、重みを少し更新する" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#b85450;fontColor=#b85450;fontSize=14;edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;labelBackgroundColor=#fafafa;" edge="1" parent="1" source="d1" target="b1"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1085" y="235"/><mxPoint x="460" y="235"/></Array></mxGeometry></mxCell>
+
+        <mxCell id="a2" value="&lt;b&gt;入力&lt;/b&gt;&lt;br&gt;猫 は 魚 が" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="40" y="370" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="b2" value="&lt;b&gt;学習済みのモデル&lt;/b&gt;&lt;br&gt;重みは固定" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1"><mxGeometry x="350" y="370" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="c2" value="&lt;b&gt;次のトークンの確率&lt;/b&gt;&lt;br&gt;好き 90%、嫌い 5% …" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=14;" vertex="1" parent="1"><mxGeometry x="660" y="370" width="220" height="80" as="geometry"/></mxCell>
+        <mxCell id="d2" value="&lt;b&gt;1 つ選ぶ&lt;/b&gt;&lt;br&gt;「好き」&lt;br&gt;正解は与えられない" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" vertex="1" parent="1"><mxGeometry x="970" y="370" width="230" height="80" as="geometry"/></mxCell>
+        <mxCell id="f1" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="a2" target="b2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f2" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="b2" target="c2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f3" style="endArrow=block;html=1;strokeWidth=2;" edge="1" parent="1" source="c2" target="d2"><mxGeometry relative="1" as="geometry"/></mxCell>
+        <mxCell id="f4" value="選んだトークンを入力の末尾に足して、繰り返す" style="endArrow=block;html=1;strokeWidth=2;strokeColor=#d79b00;fontColor=#9c6f00;fontSize=14;edgeStyle=orthogonalEdgeStyle;rounded=1;exitX=0.5;exitY=1;entryX=0.5;entryY=1;labelBackgroundColor=#fafafa;" edge="1" parent="1" source="d2" target="a2"><mxGeometry relative="1" as="geometry"><Array as="points"><mxPoint x="1085" y="515"/><mxPoint x="150" y="515"/></Array></mxGeometry></mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
