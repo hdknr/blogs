@@ -54,6 +54,7 @@ OWASP は、LLM05 の範囲を「保存されたデータやモデルの動作�
 | 項目 | 対象 |
 |---|---|
 | LLM01 Prompt Injection | 取得した文書などに紛れた指示が、回答するときに LLM を操る |
+| [LLM04 Supply Chain](/blogs/posts/2026/12/owasp-llm04-2026-supply-chain/) | 外部のモデルや部品を信用して取り込んでしまう、経路の問題 |
 | LLM05 Data and Model Poisoning | データやモデルの汚染が残り続け、その後の動作を変える |
 | LLM09 Vector and Embedding Weaknesses | 埋め込みの幾何的な性質（数値の並びどうしの近さなど）を突く |
 

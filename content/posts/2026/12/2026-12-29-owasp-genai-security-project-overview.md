@@ -68,7 +68,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 | LLM01 | [Prompt Injection](/blogs/posts/2026/12/owasp-llm01-2026-prompt-injection/) | 入力に紛れた指示で AI が操られる |
 | LLM02 | [Sensitive Information Disclosure](/blogs/posts/2026/12/owasp-llm02-2026-sensitive-information-disclosure/) | 機密情報や個人情報が漏れる |
 | LLM03 | [Excessive Agency](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) | AI に権限や自律性を与えすぎる |
-| LLM04 | Supply Chain | 外部のモデルや部品に問題がある |
+| LLM04 | [Supply Chain](/blogs/posts/2026/12/owasp-llm04-2026-supply-chain/) | 外部のモデルや部品に問題がある |
 | LLM05 | [Data and Model Poisoning](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) | データやモデルに毒を仕込まれる |
 | LLM06 | Unbounded Consumption | 使われすぎて費用や資源が尽きる |
 | LLM07 | Misinformation | もっともらしい誤りを信じてしまう |
