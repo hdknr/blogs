@@ -67,7 +67,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 |---|---|---|
 | LLM01 | Prompt Injection | 入力に紛れた指示で AI が操られる |
 | LLM02 | Sensitive Information Disclosure | 機密情報や個人情報が漏れる |
-| LLM03 | Excessive Agency | AI に権限や自律性を与えすぎる |
+| LLM03 | [Excessive Agency](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) | AI に権限や自律性を与えすぎる |
 | LLM04 | Supply Chain | 外部のモデルや部品に問題がある |
 | LLM05 | Data and Model Poisoning | データやモデルに毒を仕込まれる |
 | LLM06 | Unbounded Consumption | 使われすぎて費用や資源が尽きる |
@@ -76,7 +76,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 | LLM09 | Vector and Embedding Weaknesses | RAG（外部文書を検索して回答に使う仕組み）などのベクトル検索まわりの弱点 |
 | LLM10 | Improper Output Handling | AI の出力を検証せずに後続処理へ渡す |
 
-2025 年版と比べて目立つのは、Excessive Agency が 6 位から 3 位に上がったことです。公式発表によると、2026 年版は専門家の判断に加え、数千件の実際のインシデントを調べた結果も反映しています。AI が「文章を返すもの」から「操作を実行するもの」に変わってきたことが、順位にも表れたと考えられます。
+2025 年版と比べて目立つのは、[Excessive Agency（過剰な代理権）](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/)が 6 位から 3 位に上がったことです。公式発表によると、2026 年版は専門家の判断に加え、数千件の実際のインシデントを調べた結果も反映しています。AI が「文章を返すもの」から「操作を実行するもの」に変わってきたことが、順位にも表れたと考えられます。
 
 なお、公式サイトの [/llm-top-10/](https://genai.owasp.org/llm-top-10/) は、確認時点でまだ 2025 年版を表示していました。同じ「LLM03」でも、2025 年版では Supply Chain、2026 年版では Excessive Agency を指します。社内資料などで引用するときは、`LLM03:2026` のように年まで書くと取り違えを防げます。
 
