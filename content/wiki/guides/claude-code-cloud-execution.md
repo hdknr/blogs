@@ -3,7 +3,7 @@ title: "Claude Code をクラウドで動かす（on the web・self-hosted・AWS
 description: "人の PC から離して Claude Code をヘッドレスで動かす 3 つの置き場所の比較。Claude Code on the web の隔離 VM と GitHub プロキシ、self-hosted environment、Bedrock と claude -p --bare・AgentCore で組む AWS 構成、権限と費用の管理"
 date: 2026-12-16
 lastmod: 2026-12-16
-aliases: ["Claude Code on the web", "claude --cloud", "claude --teleport", "self-hosted environment", "Routines", "cloud scheduled tasks", "CLAUDE_CODE_USE_BEDROCK", "Amazon Bedrock AgentCore", "AgentCore Runtime"]
+aliases: ["Claude Code on the web", "claude --cloud", "claude --teleport", "self-hosted environment", "Routines", "cloud scheduled tasks", "CLAUDE_CODE_USE_BEDROCK"]
 related_posts:
   - "/posts/2026/12/claude-code-headless-cloud-vs-aws/"
 tags: ["claude-code", "aws", "Amazon Bedrock", "コーディングエージェント", "AIエージェント"]
@@ -93,6 +93,7 @@ C は API の従量課金が前提。Bedrock なら IAM ロールで認証でき
 - [AI エージェント時代のシークレット管理](/blogs/wiki/guides/ai-agent-secret-management/) — 資格情報を実行環境の外で差し込む
 - [AWS Context](/blogs/wiki/tools/aws-context/) — AgentCore から引く業務知識のグラフ
 - [インシデント対応](/blogs/wiki/guides/incident-response/) — イベント起点の一次調査
+- [Amazon Bedrock AgentCore](/blogs/wiki/tools/amazon-bedrock-agentcore/) — Runtime の仕組み・料金・上限値
 
 ## ソース記事
 

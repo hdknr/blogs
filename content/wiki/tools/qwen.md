@@ -71,6 +71,7 @@ MLX（Apple Silicon）エコシステムのサポートが成熟しており、`
 - [Gemma 4](/blogs/wiki/concepts/gemma4/) — Google DeepMind のオープンソース LLM
 - [Ollama](/blogs/wiki/tools/ollama/) — ローカル LLM 実行環境
 - [BitNet](/blogs/wiki/tools/bitnet/) — CPU 専用の超軽量 LLM
+- [MoE（Mixture of Experts）](/blogs/wiki/concepts/mixture-of-experts/) — 総パラメータとアクティブパラメータの違い
 
 ## ソース記事
 

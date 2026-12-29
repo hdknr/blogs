@@ -2,8 +2,8 @@
 title: "ハーネスエンジニアリング"
 description: "AI エージェントの出力品質を保証する設計パターン。検証層・制約層・フィードバック層で構成"
 date: 2026-04-06
-lastmod: 2026-12-16
-aliases: ["Harness Engineering", "馬具・柵・境界", "Harnessing"]
+lastmod: 2026-12-29
+aliases: ["Harness Engineering", "馬具・柵・境界", "Harnessing", "Harness Learning", "ハーネスエンジニアリングの終焉"]
 related_posts:
   - "/posts/2026/03/harness-engineering/"
   - "/posts/2026/03/ai-agent-qa/"
@@ -23,6 +23,7 @@ related_posts:
   - "/posts/2026/12/verification-at-scale-layers/"
   - "/posts/2026/12/end-of-judgment-call-jev-hooks/"
   - "/posts/2026/12/judgment-registry-harness/"
+  - "/posts/2026/12/end-of-harness-engineering/"
 tags: ["agent", "品質保証", "CLAUDE.md", "設計パターン", "ロックイン"]
 ---
 
@@ -83,6 +84,17 @@ Claude Code でいえば `CLAUDE.md`、Agent Skills、サブエージェント�
 - 指示やスキルの文言を変えたら、同じタスクを新旧 2 通りで走らせて挙動の差を見る（正解データがなくても比較はできる）
 - ルールやメモリへの追記は、1 回の成功ではなく複数の実行で再現した差に限る
 - 実行用のハーネスと、それを改善するための仕組み（レビュー用エージェント・ルール改善のスキル）を切り離して持つ
+
+### 「ハーネスエンジニアリングの終焉」論と、人に残る評価セット
+
+「手書きのハーネスは終わり、人の仕事は評価セット作りに縮む」という X のポストがある。元ネタと推定される（ソース記事の筆者の推定）論文 Harness Learning（arXiv:2609.35738）は、訓練した 4B の小型モデルが失敗を読んでハーネスを書き換えるループの効果を示したが、「終焉」とは述べていない。実験の解く側も 4B〜8B の小型モデルに限られ、1 回の書き換えの平均（0.62）は固定のツールループ（0.69）に届かない。手法と結果は [自己改善エージェント](/blogs/wiki/concepts/self-improving-agents/) にまとめた。
+
+それでも、書く役がループに移るほど、人の仕事が採点の基準・問題の分割・不正の定義に集まるという見立ては筋が通る（筆者の考察）。手で直す場合も次の 4 つが揃わないと、改善かどうかを判定できない。
+
+- 代表的なタスクと合否判定を 20〜30 件ほど、ハーネスより**先に**用意する
+- ハーネスを直すときに見る問題と、効果を測る問題を分ける
+- 変更前後で同じ評価セットを流し、スコアが上がったものだけ残す
+- エージェントが採点スクリプトや期待値を読めない状態で走らせる
 
 改善を AI 自身に回させる設計全般は [自己改善エージェント](/blogs/wiki/concepts/self-improving-agents/) を参照。
 
@@ -182,3 +194,4 @@ CreaoAI は「AIファーストハーネスエンジニアリング」を実践�
 - [Harness²：エージェントが自分のハーネスを磨き続ける Google Research の OSS](/blogs/posts/2026/10/harness2-recursive-agent-harnessing/) — 2026-10-30
 - [「主観的判断の終焉」— エージェントの yes/no 判断を判定モデル Jev に任せる 3 つのフック](/blogs/posts/2026/12/end-of-judgment-call-jev-hooks/) — 2026-12-14
 - [判定モデルをハーネスに組み込む — 「判断の台帳」で評価済みの判断だけを自動化する設計](/blogs/posts/2026/12/judgment-registry-harness/) — 2026-12-15
+- [「ハーネスエンジニアリングの終焉」は本当か — 論文 Harness Learning で検証する](/blogs/posts/2026/12/end-of-harness-engineering/) — 2026-12-17

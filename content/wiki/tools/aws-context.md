@@ -89,6 +89,7 @@ Gateway 構成では、IdP（Cognito など）とトークン更新の管理、�
 - [Claude Managed Agents](/blogs/wiki/tools/claude-managed-agents/) — SigV4 を作れないため中継が要る側
 - [NVIDIA Auto Ontology](/blogs/wiki/tools/nvidia-auto-ontology/) — メタデータからオントロジーを作る別のアプローチ
 - [Amazon Redshift](/blogs/wiki/tools/amazon-redshift/) — 無料対象の構造化データソース
+- [Amazon Bedrock AgentCore](/blogs/wiki/tools/amazon-bedrock-agentcore/) — グラフを引くエージェントの実行環境
 
 ## ソース記事
 

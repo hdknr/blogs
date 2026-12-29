@@ -2,8 +2,8 @@
 title: "形式手法（Formal Methods）"
 description: "仕様や設計を数学的に厳密な形で書き、その性質を機械で検査する技術群。AI コード生成の普及で再評価され、LLM に形式化させて検査器に判定させる使い方が実用になっている"
 date: 2026-07-15
-lastmod: 2026-12-16
-aliases: ["形式手法", "Formal Methods", "形式検証", "verification bottleneck", "検証ボトルネック", "モデル検査", "SMT ソルバ", "Z3", "TLA+", "TLC", "Quint", "Apalache", "有界モデル検査", "契約書の形式検証", "形式手法シアター", "Formal Methods Theater", "ユニット性質", "環境の仮定"]
+lastmod: 2026-12-29
+aliases: ["形式手法", "Formal Methods", "形式検証", "verification bottleneck", "検証ボトルネック", "モデル検査", "SMT ソルバ", "Z3", "TLA+", "TLC", "Quint", "Apalache", "有界モデル検査", "契約書の形式検証", "形式手法シアター", "Formal Methods Theater", "ユニット性質", "環境の仮定", "Specular", "トレース検証"]
 related_posts:
   - "/posts/2026/06/formal-methods-ai-verification/"
   - "/posts/2026/10/mizchi-ai-coding-loop-formal/"
@@ -18,6 +18,7 @@ related_posts:
   - "/posts/2026/12/verification-at-scale-layers/"
   - "/posts/2026/12/tla-plus-design-accelerator/"
   - "/posts/2026/12/formal-methods-theater/"
+  - "/posts/2026/12/specular-push-button-model-checking/"
 tags: ["形式手法", "ソフトウェア検証", "AI", "プログラミング言語", "品質保証", "モデル検査", "TLA+", "Lean", "AIエージェント"]
 ---
 
@@ -100,6 +101,8 @@ Hillel Wayne は、AI エージェントが形式化の手間を肩代わりす�
 
 この分担を Skill として配る例が [PStack](/blogs/wiki/tools/pstack/)。人が業務ルールと前提を決め、AI がモデル案と反例の再現テストを書き、PStack が検証器の選択と「変更のたびに再検査する」手順を揃え、TLC が探索する。コードが変わったのに検証が変わらず、存在しないコードを表したモデルが通り続ける「ずれ（drift）」を見張る Skill まで含む点が、単発の検証との違い。
 
+モデルを書くところから反例の再現まで AI に任せる例が [Specular](/blogs/wiki/tools/specular/)。AI が書いたモデルは、実際の実行記録を再現できるか（**トレース検証**：モデルが狭すぎないか）と、起きてはいけない状態に行けないか（**モデル検査**：広すぎないか）の両側から挟み、違反は実コードで再現してからバグとする。片方だけだと、AI がトレースに合わせてモデルを緩めるような抜け道が残る。開発者の評価では 6 プロジェクトで 194 件（誤検出 0）と、エージェントだけの 46 件（誤検出 19）を上回った。TLA+ の公式スキルを渡しただけでは 29 件に減っており、道具の書き方より「何を性質とし、何をモデルに入れるか」が効く。バグ探しの道具であって、バグがない証明ではない。
+
 mizchi さんが挙げるプロンプト例は、「今あるコードを形式化できる部分を形式化して、それをテストオラクルに、実装がそれに従ってるか確認して」「モデル検査で反例が出たら、それを実際のテストケースに落として」「何を検査したか、ドメインの言葉を使わずに例え話で説明して」。
 
 ### 実践で効く 4 つの規律
@@ -141,6 +144,8 @@ Murat Demirbas は 8 つの実案件から、TLA+ の価値は検証そのもの
 
 - [PStack](/blogs/wiki/tools/pstack/) — 形式検証をプロジェクト専用の再検査 Skill にする
 - [TLA+ と TLC](/blogs/wiki/tools/tla-plus/) — 状態遷移・並行実行を全探索するモデル検査器
+- [Specular](/blogs/wiki/tools/specular/) — AI がコードから TLA+ モデルを書き、実コードでバグを再現する
+- [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/) — 性質を書く点は同じで、実装に入力を当てて試す（網羅ではない）
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きで書き、Apalache・TLC で検査する
 - [Rocq（旧 Coq）](/blogs/wiki/tools/rocq/) — 無限の範囲の定理を証明する定理証明支援系。小さなカーネルだけを信頼する設計
 - [Lean 4](/blogs/wiki/tools/lean/) — 定理証明支援系を仕様の正本として使う
@@ -171,3 +176,4 @@ Murat Demirbas は 8 つの実案件から、TLA+ の価値は検証そのもの
 - [PStack と TLA+ で始める AI 時代の形式検証 — 会議室予約の「二重予約」を TLC で見つけるまで](/blogs/posts/2026/12/pstack-tla-plus-formal-verification-intro/) — 2026-12-09
 - [TLA+ は「設計を加速する道具」—— Murat Demirbas が 8 つの実案件から引き出した教訓](/blogs/posts/2026/12/tla-plus-design-accelerator/) — 2026-12-11
 - [「形式手法シアター」になっていないか —— Hillel Wayne が挙げる 11 の兆候](/blogs/posts/2026/12/formal-methods-theater/) — 2026-12-13
+- [Specular とは？AI が TLA+ モデルを書き、並行処理・分散システムのバグを見つけて再現するツール](/blogs/posts/2026/12/specular-push-button-model-checking/) — 2026-12-23

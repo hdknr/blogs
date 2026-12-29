@@ -59,7 +59,7 @@ GREEN の 3 分類のうち、一番よく出て一番価値があるのは**死
 |---|---|
 | 「このガード／検査は効いている」 | ミューテーション |
 | 「〜は起きない」「呼ばれない」「0 件」 | [ポジティブコントロール](/blogs/wiki/concepts/positive-control/)（検出できるはずの対象で先に検出を確認） |
-| 「この入力範囲で正しい」 | property-based testing |
+| 「この入力範囲で正しい」 | [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/)（property-based testing） |
 | 期待値が書けない | メタモルフィックテスティング |
 | 「落ちても復旧する」 | フォールトインジェクション／カオスエンジニアリング |
 | 「既存の挙動を変えていない」 | 固定 SHA との比較 + 特性テスト |
@@ -96,6 +96,7 @@ TDD で「まず RED を見る」のも、実装が無い状態という 1 個�
 
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 監視・セキュリティ・ML まで含めた同じ考え方の一般形
 - [テストの導出元（ホワイトボックスとブラックボックス）](/blogs/wiki/concepts/whitebox-blackbox-testing/) — 分岐カバレッジ 100% でスコアが 0% と 100% に割れた実測
+- [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/) — 例ではなく性質を書き、破る入力を Hypothesis に探させる
 - [沈黙する失敗](/blogs/wiki/concepts/silent-failure/) — 「緑」が何も語らない構造
 - [作る役と確かめる役の分離（maker-checker）](/blogs/wiki/concepts/maker-checker/) — 検査役を分ける理由
 - [pytest でカオスエンジニアリング](/blogs/wiki/guides/pytest-chaos-engineering/) — フォールトインジェクションの実装例

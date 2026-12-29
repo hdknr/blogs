@@ -37,6 +37,7 @@ AI エージェント（Claude Code、Cursor）はローカルの .env から平
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — シークレット漏洩につながる攻撃
 - [Meta Muse](/blogs/wiki/tools/meta-muse/) — 代理トークンと出口での差し替え
 - [Claude Code をクラウドで動かす](/blogs/wiki/guides/claude-code-cloud-execution/) — GitHub トークンを VM に入れない作り
+- [AWS から Microsoft 365 API を呼ぶ認証](/blogs/wiki/guides/m365-graph-auth-from-aws/) — 短命トークンで鍵を持たない連携の実例
 
 ## ソース記事
 

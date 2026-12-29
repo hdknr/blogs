@@ -2,7 +2,7 @@
 title: "ローカルLLM比較（2026年春）"
 description: "2026年春時点のローカル実行可能LLMの比較。Gemma 4、Qwen3.5、BitNetの特性とユースケース別の選び方"
 date: 2026-04-15
-lastmod: 2026-12-06
+lastmod: 2026-12-29
 aliases: ["ローカルLLM", "local-llm", "オープンソースLLM比較"]
 related_posts:
   - "/posts/2026/04/gemma4-vs-qwen35-local-llm/"
@@ -12,6 +12,7 @@ related_posts:
   - "/posts/2026/08/local-model-delegation-dev-loop/"
   - "/posts/2026/08/kimi-k3-memory-architecture/"
   - "/posts/2026/11/small-local-llm-future/"
+  - "/posts/2026/12/mixture-of-experts-moe-total-vs-active-parameters/"
 tags: ["ローカルLLM", "Gemma", "qwen", "BitNet", "オープンソースLLM", "Apple Silicon"]
 ---
 
@@ -52,6 +53,14 @@ tags: ["ローカルLLM", "Gemma", "qwen", "BitNet", "オープンソースLLM",
 | Qwen3.5-27B | 対応 | mlx-community で成熟 | 24GB 以上 |
 | BitNet 2B | 要確認 | — | 8GB でも動作可能 |
 
+## MoE モデルのメモリの見方
+
+`26B A4B` や `35B-A3B` のような表記は [MoE](/blogs/wiki/concepts/mixture-of-experts/) モデルで、`A` の後ろがアクティブパラメータ。**載るかは総数、速いかはアクティブ数**で見る。
+
+- 重みの大半を占めるエキスパートをメインメモリに置けば、VRAM は小さくて済む。llama.cpp では `--cpu-moe`（全部）か `--n-cpu-moe N`（先頭 N 層分）を使う。その分のメインメモリは必要
+- Apple Silicon は CPU と GPU がメモリを共有するので、この振り分け自体がほぼ不要。大容量のユニファイドメモリと MoE は相性が良い
+- 手元では 20B〜120B 級、数百 B 以上は API という使い分けが現実的とされる（2026 年 12 月の記事時点）
+
 ## Claude レート制限フォールバック構成
 
 Claude Max のレート制限（$200/月で3時間で消費する事例あり）への対策として、Mac Mini + ローカルモデルの組み合わせが有効。
@@ -91,6 +100,7 @@ Gemma 4 の Apache 2.0 ライセンスと E2B モデルのスマートフォン�
 
 ## 関連ページ
 
+- [MoE（Mixture of Experts）](/blogs/wiki/concepts/mixture-of-experts/) — 総パラメータとアクティブパラメータの違い、主要モデルの構成表
 - [Gemma 4](/blogs/wiki/concepts/gemma4/) — Google DeepMind のオープンソース LLM 詳細
 - [Qwen](/blogs/wiki/tools/qwen/) — Alibaba のオープンソース LLM 詳細
 - [BitNet](/blogs/wiki/tools/bitnet/) — Microsoft の 1-bit LLM 詳細
@@ -109,3 +119,4 @@ Gemma 4 の Apache 2.0 ライセンスと E2B モデルのスマートフォン�
 - [ローカルモデルに何を任せるか — Claude Code の開発ループに小さいモデルを混ぜる設計](/blogs/posts/2026/08/local-model-delegation-dev-loop/) — 2026-08-03（委譲は「高ボリューム・低判断」に限る）
 - [Kimi K3 は2.8兆パラメータより「忘れ方」が新しい](/blogs/posts/2026/08/kimi-k3-memory-architecture/) — 2026-08-03
 - [1000回の呼び出しのうち賢いモデルが要ったのは何回か — ローカルLLMとフロンティアモデルの振り分け方](/blogs/posts/2026/11/small-local-llm-future/) — 2026-11-22
+- [MoE（Mixture of Experts）とは？総パラメータとアクティブパラメータの違い、必要メモリを解説](/blogs/posts/2026/12/mixture-of-experts-moe-total-vs-active-parameters/) — 2026-12-28

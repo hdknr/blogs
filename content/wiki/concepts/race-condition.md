@@ -60,6 +60,7 @@ TLC は既定で幅優先に探索するので、反例は最短の手順で返�
 - [分散ロック](/blogs/wiki/concepts/distributed-lock/) — 複数サーバーで区間を排他する実装側の手段
 - [PStack](/blogs/wiki/tools/pstack/) — 二重予約の競合を TLC で見つける Skill
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 「エラーなし」を信じる前に壊したモデルで確かめる
+- [Specular](/blogs/wiki/tools/specular/) — AI がコードから TLA+ モデルを書き、競合を実コードで再現する
 
 ## ソース記事
 

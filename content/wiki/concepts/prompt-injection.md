@@ -3,7 +3,7 @@ title: "プロンプトインジェクション"
 description: "ユーザー入力にシステムプロンプトを改ざんするコードを混在させる攻撃手法"
 date: 2026-04-06
 lastmod: 2026-12-29
-aliases: ["Prompt Injection", "間接プロンプトインジェクション", "pasted_content", "lethal trifecta", "危険な三点セット", "UNTRUSTED_TOOL_OUTPUT"]
+aliases: ["Prompt Injection", "間接プロンプトインジェクション", "pasted_content", "lethal trifecta", "危険な三点セット", "UNTRUSTED_TOOL_OUTPUT", "LLM01:2026", "Rule of Two", "EchoLeak"]
 related_posts:
   - "/posts/2026/03/vibe-hacking/"
   - "/posts/2026/03/claude-code-security-theater/"
@@ -11,6 +11,7 @@ related_posts:
   - "/posts/2026/12/muse-ai-agent-security-design/"
   - "/posts/2026/12/decepticon-autonomous-red-team-agent/"
   - "/posts/2026/12/ai-agent-browser-automation/"
+  - "/posts/2026/12/owasp-llm01-2026-prompt-injection/"
 tags: ["セキュリティ", "llm", "脆弱性", "攻撃"]
 ---
 
@@ -27,7 +28,25 @@ tags: ["セキュリティ", "llm", "脆弱性", "攻撃"]
 ## 直接と間接
 
 - **直接プロンプトインジェクション** — ユーザー入力そのものに指示を埋め込む
-- **間接プロンプトインジェクション** — ツールの結果、Web ページ、画面上のコンテンツ、読み込んだファイル経由で指示が届く。エージェントが外部を読むほど攻撃面が広がる
+- **間接プロンプトインジェクション** — ツールの結果、Web ページ、画面上のコンテンツ、読み込んだファイル経由で指示が届く。エージェントが外部を読むほど攻撃面が広がる。**第三者が書いた文章を、利用者の AI が利用者の権限で読む**点が厄介
+
+届く場所は、OWASP LLM01:2026 の分類で 3 段階ある。
+
+| 信頼度 | 例 |
+|---|---|
+| 信頼できない | 公開 Web ページ、知らない人からのメール |
+| 半分信頼できる | 公開リポジトリの Issue、パッケージの README、外部 API の応答 |
+| 信頼している | 自社のリポジトリ、DB、社内文書。ただし、問い合わせなどから第三者の文章が入り込んでいることがある |
+
+## 確実に防ぐ方法はない
+
+LLM には指示と資料の境界がなく、SQL のプレースホルダーにあたる仕組みもない。OWASP は 2026 年版で、確実に防ぐ方法は現時点で存在しないと明記した。12 の防御策を調べた研究（The Attacker Moves Second）では、多くが当初は攻撃の成功率をほぼゼロと報告していたが、防御に合わせて攻め方を変えると、多くで 90% を超えた。**決まった攻撃文を全部止めても、安全の証拠にはならない。** 入力の検査は重ねて使い、だまされても被害を広げない設計を軸にする。
+
+報告された例:
+
+- **EchoLeak（CVE-2025-32711）**: 細工したメールを送っておくと、利用者が Microsoft 365 Copilot に質問した際に、リンクを開かなくても情報が外に送られるおそれがあった。論文によると 2025 年 5 月に修正済みで、悪用の証拠はない
+- **GitHub MCP（Invariant Labs の実演）**: 公開 Issue の指示に従い、エージェントが非公開リポジトリの情報を公開のプルリクエストに書き出した
+- **見えない文字**: Unicode のタグ文字などで、画面に出ない指示を隠せる。除去は有効だが、見える文字の指示は防げない
 
 Claude Opus 5.5 は間接プロンプトインジェクションへの耐性が歴代 Opus で最も高いとされるが、ユーザーがメールや Web からコピーして**自分のメッセージに貼った文章**の中の指示は、そのままだとユーザー本人の指示と区別がつかない。
 
@@ -52,6 +71,15 @@ Claude Opus 5.5 は間接プロンプトインジェクションへの耐性が�
 ## lethal trifecta（危険な三点セット）
 
 Simon Willison が 2025 年 6 月に提唱した脅威モデル。**私的データへのアクセス・信頼できないコンテンツへの接触・外部への通信手段**の 3 つがそろうと、攻撃者はエージェントを操ってデータを持ち出せる。メールやブラウザを預かるパーソナルエージェントはほぼ必ず三点がそろうので、プロンプトに注意書きを足す程度では崩せない。設計で三点のどれかを切る（汚染されたプロセスから外部通信の自動許可を外す、など）。
+
+### Rule of Two
+
+Meta の Agents Rule of Two も、よく似た考え方。**A 信頼できない入力を読む・B 機密情報や重要なシステムに触れる・C 外部への送信や変更をする**のうち、1 回のセッションで持つのは 2 つまでにし、3 つとも必要なら人の承認などを挟む。2 つまでなら安全という意味ではなく、残るリスクは評価する。
+
+- 判定は LLM ではなくプログラムで行う
+- 一度読んだら、セッションが終わるまで警戒を解かない
+- URL の取得も C に数える。URL に機密情報を埋め込めば、開くだけで渡せてしまう
+- 承認の画面には、AI の要約ではなく、実際に実行される内容を見せる
 
 ## 確率的な層と決定的な層を重ねる
 
@@ -79,6 +107,10 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 
 ## 関連ページ
 
+- [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — LLM01 としての位置づけ
+- [過剰な代理権](/blogs/wiki/concepts/excessive-agency/) — だまされても大きな操作をさせない
+- [機密情報漏洩](/blogs/wiki/concepts/sensitive-information-disclosure/) — 起こりうる被害
+- [データポイズニング](/blogs/wiki/concepts/data-model-poisoning/) — 指示が記憶や文書に残り続ける場合
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — 攻撃対象となるシステム
 - [Claude Code](/blogs/wiki/tools/claude-code/) — セキュリティ機能の実装
 - [Claude Opus 5.5](/blogs/wiki/tools/claude-opus-5-5/) — 間接インジェクション耐性と貼り付けタグ
@@ -87,6 +119,7 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 - [Decepticon](/blogs/wiki/tools/decepticon/) — 攻撃対象の出力を隔離するミドルウェア
 - [REA（Reverse Engineer Anything）](/blogs/wiki/tools/rea/) — 解析対象からの誘導リスクを抱える、リバースエンジニアリング用 MCP
 - [判定モデルのキャリブレーション評価](/blogs/wiki/concepts/judgment-model-calibration/) — 誘導的な入力で判定の確率が揺らぐかを確かめる
+- [グラウンディング](/blogs/wiki/concepts/grounding/) — 外部の文書を根拠として渡すときの注意点
 
 ## ソース記事
 
@@ -96,3 +129,4 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 - [Meta の AI エージェント Muse のセキュリティ設計を読む — 「侵害される前提」の隔離と 100 万ドル超のバグバウンティ](/blogs/posts/2026/12/muse-ai-agent-security-design/) — 2026-12-15
 - [Decepticon とは？ 専門 AI エージェント群が攻撃チェーンを自律実行する OSS レッドチームツール](/blogs/posts/2026/12/decepticon-autonomous-red-team-agent/) — 2026-12-14
 - [AI エージェントにブラウザを操作させる方法：Playwright MCP・CLI・Claude in Chrome の選び方と安全設定](/blogs/posts/2026/12/ai-agent-browser-automation/) — 2026-12-29
+- [Prompt Injection（プロンプトインジェクション）とは？ OWASP LLM01:2026 の手口と対策](/blogs/posts/2026/12/owasp-llm01-2026-prompt-injection/) — 2026-12-29

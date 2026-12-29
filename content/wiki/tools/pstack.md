@@ -66,6 +66,7 @@ Claude Code のプロンプトで実行する。
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 道具の選び方と LLM との役割分担
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 「失敗できること」の考え方
 - [エージェントスキルの設計原則](/blogs/wiki/concepts/agent-skill-design/) — User-invoked にしておく理由
+- [Specular](/blogs/wiki/tools/specular/) — コードから TLA+ モデルを起こし、バグを探して再現するツール
 
 ## ソース記事
 

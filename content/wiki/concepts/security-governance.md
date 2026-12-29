@@ -83,6 +83,7 @@ CSIRT の役割は日本シーサート協議会の整理に沿って 3 つに�
 
 ## 関連ページ
 
+- [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — 生成 AI を使うシステムのリスク一覧
 - [インシデント対応の5フェーズ](/blogs/wiki/guides/incident-response/) — IC が指揮に専念する対応フレームワーク
 - [Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/) — 技術的な土台の穴を洗い出す
 - [AI エージェント時代のシークレット管理](/blogs/wiki/guides/ai-agent-secret-management/) — 鍵を個人に持たせない

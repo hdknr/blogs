@@ -87,6 +87,7 @@ CLI にも同じ働きの `run-code` がある。CLI のスキルは `playwright
 - [Claude Code](/blogs/wiki/tools/claude-code/) — 権限ルールとツール検索を備えたクライアント
 - [AI エージェントのシークレット管理](/blogs/wiki/guides/ai-agent-secret-management/) — 侵害されたときの被害を小さくする
 - [Firecrawl](/blogs/wiki/tools/firecrawl/) — 操作ではなく、ページ内容の取得が目的の場合
+- [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/) — Playwright と Hypothesis で画面のモンキーテストをする
 
 ## ソース記事
 
