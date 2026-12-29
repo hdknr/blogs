@@ -63,6 +63,7 @@ Cloud コンソールで有効化すれば使える類の API ではない。承
 
 - [Google API の OAuth 設定（GA4・Search Console）](/blogs/wiki/guides/google-api-oauth-ga4-search-console/) — 認証まわりの落とし穴
 - [サーキットブレーカー](/blogs/wiki/concepts/circuit-breaker/) — レート制限への対処
+- [スペースマーケット](/blogs/wiki/tools/spacemarket/) — ウェブサイト欄に置けるプロモーションリンク
 
 ## ソース記事
 

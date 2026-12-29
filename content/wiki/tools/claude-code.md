@@ -2,7 +2,7 @@
 title: "Claude Code"
 description: "Anthropic 公式の CLI ベース AI コーディングエージェント"
 date: 2026-04-06
-lastmod: 2026-12-06
+lastmod: 2026-12-29
 aliases: ["claude-code"]
 related_posts:
   - "/posts/2026/04/claude-code-context-compression/"
@@ -57,6 +57,7 @@ related_posts:
   - "/posts/2026/11/claude-code-autocompact-window/"
   - "/posts/2026/11/claude-code-team-verification/"
   - "/posts/2026/12/claude-code-usage-limit-auto-resume/"
+  - "/posts/2026/12/claude-code-loop-stop-conditions/"
 tags: ["claude-code", "claude", "anthropic", "AIエージェント", "hooks", "mcp"]
 ---
 
@@ -100,7 +101,7 @@ Karpathy は Claude Code を LLM Wiki の実行環境として使用。「左画
 
 ## ループ設計（Getting started with loops）
 
-Claude Code チームは公式ガイドで、エージェントのループを「停止条件が満たされるまで作業サイクルを繰り返すこと」と定義し、`/goal`（完了条件）・`/loop`（ローカル定期実行）・`/schedule`（クラウド常駐）・dynamic workflows（並列 worktree での複数解探索と judge レビュー）といったプリミティブを提供する。委譲の度合いで Turn-based / Goal-based / Time-based / Proactive の4種類に整理される。
+Claude Code チームは公式ガイドで、エージェントのループを「停止条件が満たされるまで作業サイクルを繰り返すこと」と定義し、`/goal`（完了条件）・`/loop`（ローカル定期実行）・`/schedule`（クラウド常駐）・dynamic workflows（並列 worktree での複数解探索と judge レビュー）といったプリミティブを提供する。委譲の度合いで Turn-based / Goal-based / Time-based / Proactive の4種類に整理される。止まり方はコマンドごとに違い、`/goal` は評価モデルが会話の内容だけで判定し、間隔を指定した `/loop` は `Esc` では止まらない（2026-12 時点）。
 
 詳細: [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/)
 
@@ -205,7 +206,7 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [Claude Cowork](/blogs/wiki/tools/claude-cowork/) — 同じ Agent Skills 形式を扱うデスクトップ製品
 - [サーキットブレーカーと指数バックオフ](/blogs/wiki/concepts/circuit-breaker/) — CLI 大量呼び出し時のレート制限対策
 - [Claude Code × Obsidian Vault 統合ガイド](/blogs/wiki/guides/claude-code-obsidian-integration/) — 5 段階の実装手順
-- [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/) — 4種類のループとプリミティブ
+- [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/) — 4種類のループとプリミティブ、停止条件の一覧
 - [ECC (Everything Claude Code)](/blogs/wiki/tools/ecc/) — エージェント・スキル・フックの総合エコシステム
 - [claude-seo](/blogs/wiki/tools/claude-seo/) — SEO 分析スキル
 - [Claude Design](/blogs/wiki/tools/claude-design/) — デザイン生成ツール（Claude Code でブランド連携）
@@ -254,3 +255,4 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [Claude Code の /autocompact 設定 — 1M コンテキストの自動圧縮を 400K に早めるコストと品質の得失](/blogs/posts/2026/11/claude-code-autocompact-window/) — 2026-11-17
 - [Claude Code チームは「検証」をどう考えているか — テストの選び方からレビューのレビューまで](/blogs/posts/2026/11/claude-code-team-verification/) — 2026-11-17
 - [Claude Code の使用量制限で止まった無人ループを自動再開する — 5 時間枠と週次上限の判別](/blogs/posts/2026/12/claude-code-usage-limit-auto-resume/) — 2026-12-04
+- [Claude Code の /goal と /loop はいつ止まるのか — 公式ドキュメントで確かめる停止条件](/blogs/posts/2026/12/claude-code-loop-stop-conditions/) — 2026-12-22

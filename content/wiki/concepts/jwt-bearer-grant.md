@@ -2,10 +2,11 @@
 title: "RFC 7523 / JWT Bearer Grant"
 description: "署名付き JWT（アサーション）を提示してトークンを発行してもらう OAuth のアサーション認可。モバイルの『1回ログイン → サービスごとのトークン』を支える"
 date: 2026-06-24
-lastmod: 2026-06-24
-aliases: ["RFC 7523", "JWT Bearer Grant", "jwt-bearer", "JWTアサーション", "トークン交換"]
+lastmod: 2026-12-29
+aliases: ["RFC 7523", "JWT Bearer Grant", "jwt-bearer", "JWTアサーション", "トークン交換", "client_assertion"]
 related_posts:
   - "/posts/2026/06/mobile-token-exchange-rfc-7523/"
+  - "/posts/2026/12/hennge-one-aws-m365-api-auth/"
 tags: ["OAuth", "JWT", "RFC7523", "認証認可", "モバイル"]
 ---
 
@@ -47,8 +48,21 @@ JWT は署名により**発行元（IdP）を公開鍵（JWKS）で検証でき�
 
 独自の grant_type 名（例: `urn:ietf:params:oauth:grant-type:assertion-grant`）を使うシステムは、**既存の認可サーバーにカスタムグラントを足して標準名 `jwt-bearer` へ寄せる**最小移行が現実的。Django なら django-allauth（認証）+ django-oauth-toolkit（AS）を活かしたまま拡張でき、Authlib への全面差し替えは RFC 8693 級の要件が出てから検討すれば足りる。
 
+### 似た名前の `client_assertion`（アプリの身元を示す JWT）
+
+署名付き JWT は、利用者ではなく**アプリ自身の身元**を示すためにも使われる。AWS から Microsoft Entra ID のトークンを取る構成では、IAM ロールの身元を証明する AWS の短命 JWT を提示し、クライアントシークレットを保管せずに済ませる。
+
+| | JWT Bearer Grant | `client_assertion` |
+|---|---|---|
+| `grant_type` | `urn:ietf:params:oauth:grant-type:jwt-bearer` | `client_credentials` |
+| JWT を入れる場所 | `assertion` | `client_assertion`（`client_assertion_type` は `urn:ietf:params:oauth:client-assertion-type:jwt-bearer`） |
+| JWT が示すもの | 利用者 | アプリ（ワークロード） |
+
+詳細: [AWS から Microsoft 365 API を呼ぶ認証](/blogs/wiki/guides/m365-graph-auth-from-aws/)
+
 ## 関連ページ
 
+- [AWS から Microsoft 365 API を呼ぶ認証](/blogs/wiki/guides/m365-graph-auth-from-aws/) — JWT でアプリの身元を示す実例
 - [FIDO2/パスキー認証](/blogs/wiki/concepts/fido2-passkey/)
 - [メール認証（SPF/DKIM/DMARC）](/blogs/wiki/concepts/email-authentication/)
 - [Misoca](/blogs/wiki/tools/misoca/) — OAuth2 で請求書・見積書を操作する、弥生のクラウド請求書 API
@@ -56,3 +70,4 @@ JWT は署名により**発行元（IdP）を公開鍵（JWKS）で検証でき�
 ## ソース記事
 
 - [モバイルアプリの「1回ログイン → サービスごとのトークン」を支える仕組み — OAuth RFC 7523 入門](/blogs/posts/2026/06/mobile-token-exchange-rfc-7523/) — 2026-06-24
+- [HENNGE One のログアウトで止めない、AWS から Microsoft 365 API への認証設計](/blogs/posts/2026/12/hennge-one-aws-m365-api-auth/) — 2026-12-23

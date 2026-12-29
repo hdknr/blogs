@@ -85,6 +85,7 @@ C0 と C1 の差は `else` のない `if` を素通りする経路に出る。`c
 - [BDD と Gherkin](/blogs/wiki/concepts/bdd-gherkin/) — 仕様を実行可能な形で書く
 - [沈黙する失敗](/blogs/wiki/concepts/silent-failure/) — 緑のまま残るバグ
 - [AI エージェントにリファクタさせる時の完了の定義](/blogs/wiki/concepts/ai-refactor-completion-boundary/) — 指標を完了条件に据えると指標が最適化される
+- [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/) — 例ではなく性質からテストを作る
 
 ## ソース記事
 

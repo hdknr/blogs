@@ -49,6 +49,7 @@ Claude Code の 1M ウィンドウのモデルは既定で約 967K トークン�
 
 - [コンテキスト圧縮](/blogs/wiki/concepts/context-compression/) — 5 段階の圧縮カスケードと auto-compact window の調整
 - [Claude Code](/blogs/wiki/tools/claude-code/) — Context Rot 管理コマンドの実装
+- [ハルシネーション](/blogs/wiki/concepts/hallucination/) — 長い入力での読み落としが誤答につながる仕組み
 
 ## ソース記事
 

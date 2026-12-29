@@ -82,6 +82,7 @@ Apple Silicon では標準の mlx_lm は未対応（2026年4月時点）。[vMLX
 - [BitNet](/blogs/wiki/tools/bitnet/) — Microsoft の 1-bit LLM（別アプローチのエッジ AI）
 - [ローカル LLM 比較](/blogs/wiki/concepts/local-llm-comparison/) — ローカル LLM の選択ガイド
 - [Abliteration](/blogs/wiki/concepts/abliteration/) — LLM の安全性制限を除去する技術
+- [MoE（Mixture of Experts）](/blogs/wiki/concepts/mixture-of-experts/) — 総パラメータとアクティブパラメータの違い
 
 ## ソース記事
 

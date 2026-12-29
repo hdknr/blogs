@@ -86,6 +86,7 @@ GMO ペパボのレビューループでは、6 体のレビュアーの指摘�
 - [Claude Code](/blogs/wiki/tools/claude-code/) — サブエージェントの `model` 指定
 - [仕様駆動開発（SDD）](/blogs/wiki/concepts/spec-driven-development/) — 人間の承認とスクリプト・別ティア判定役の使い分け
 - [必須コードレビューの代替](/blogs/wiki/concepts/code-review-alternatives/) — AI レビュアーを入れるときの注意
+- [ハルシネーション](/blogs/wiki/concepts/hallucination/) — 引用の照合だけでは分からない誤りを別の目で確かめる
 
 ## ソース記事
 

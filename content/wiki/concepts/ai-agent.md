@@ -80,6 +80,8 @@ LangChain 創設者 Harrison Chase が指摘する重要な概念。エージェ
 
 ## 関連ページ
 
+- [過剰な代理権](/blogs/wiki/concepts/excessive-agency/) — 機能・権限・自律性を渡しすぎるリスク
+- [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — エージェント版 Top 10 も含むリスク一覧
 - [Claude Code](/blogs/wiki/tools/claude-code/) — 代表的な AI コーディングエージェント
 - [Claude Managed Agents](/blogs/wiki/tools/claude-managed-agents/) — Anthropic のマネージドエージェント基盤
 - [Gemini Agent](/blogs/wiki/tools/gemini-agent/) — Google Workspace 連携エージェント

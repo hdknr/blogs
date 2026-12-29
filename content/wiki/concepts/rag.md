@@ -2,13 +2,15 @@
 title: "RAG (Retrieval-Augmented Generation)"
 description: "外部データベースから情報検索し、それを基に LLM が応答を生成する技術"
 date: 2026-04-06
-lastmod: 2026-11-15
+lastmod: 2026-12-29
 aliases: ["RAG", "検索拡張生成", "Agentic RAG", "CRAG"]
 related_posts:
   - "/posts/2026/04/karpathy-llm-wiki/"
   - "/posts/2026/03/rag-adaptive-search-strategy/"
   - "/posts/2026/06/agentic-rag-patterns/"
   - "/posts/2026/11/business-system-data-chatbot/"
+  - "/posts/2026/12/llm-grounding/"
+  - "/posts/2026/12/llm-hallucination-mechanism/"
 tags: ["RAG", "llm", "ベクトル検索", "ナレッジマネジメント", "アダプティブ検索", "Agentic RAG"]
 ---
 
@@ -22,6 +24,16 @@ tags: ["RAG", "llm", "ベクトル検索", "ナレッジマネジメント", "�
 2. Embeddings でベクトル化してベクトル DB に格納
 3. クエリ時に類似ベクトルを検索
 4. 検索結果をコンテキストとして LLM に渡す
+
+## グラウンディングの中での位置づけ
+
+RAG は、回答を外部の根拠に結びつける[グラウンディング](/blogs/wiki/concepts/grounding/)の代表的な実装。答えが社内の文章にあるときに向き、DB の値や計算の結果ならツール / API、公開情報なら Web 検索を選ぶ。文体や出力形式を整えたいならファインチューニングが向く。
+
+RAG でも[ハルシネーション](/blogs/wiki/concepts/hallucination/)は残る。資料の誤りや古さ、検索漏れ、読み違いは防げない。次の点を設計に入れる。
+
+- 質問者が読めない文書と期限切れの版は、LLM に渡す前にコードや検索フィルタで除く
+- 検索結果が 0 件のときの振る舞い（「分かりません」と返す、LLM を呼ばずに定型文を返す）を決めておく
+- 引用が原文にあるかをコードで照合する。主張を支えているかは人か別のモデルが確かめる
 
 ## RAG の限界と LLM Wiki
 
@@ -65,6 +77,8 @@ Agentic RAG は1質問で LLM を何度も呼ぶ（Router 判定 → クエリ�
 
 ## 関連ページ
 
+- [グラウンディング](/blogs/wiki/concepts/grounding/) — RAG を含む 4 つの方式の選び方
+- [ハルシネーション](/blogs/wiki/concepts/hallucination/) — RAG で防げる範囲と防げない範囲
 - [LLM Wiki パターン](/blogs/wiki/concepts/llm-wiki-pattern/) — RAG の限界を超える知識積み上げ型アプローチ
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — RAG を内部で利用するシステム
 - [MemPalace](/blogs/wiki/tools/mempalace/) — ベクトル検索による永続メモリシステム
@@ -72,6 +86,8 @@ Agentic RAG は1質問で LLM を何度も呼ぶ（Router 判定 → クエリ�
 - [Exa](/blogs/wiki/tools/exa/) — 意味検索に特化した検索 API。MCP 経由でエージェントの検索ツールになる
 - [Onyx（旧 Danswer）](/blogs/wiki/tools/onyx/) — 社内ドキュメントを横断検索するセルフホスト型の RAG 基盤
 - [Open Notebook](/blogs/wiki/tools/open-notebook/) — NotebookLM のオープンソース代替。手元の資料に対する RAG
+- [データポイズニング](/blogs/wiki/concepts/data-model-poisoning/) — 検索対象の文書が汚染されるリスク
+- [LLM からの機密情報漏洩](/blogs/wiki/concepts/sensitive-information-disclosure/) — 検索の前に権限で絞る
 
 ## ソース記事
 
@@ -79,3 +95,5 @@ Agentic RAG は1質問で LLM を何度も呼ぶ（Router 判定 → クエリ�
 - [AIが自分で調べ方を選ぶRAG — モデル推論能力でスケールする新手法](/blogs/posts/2026/03/rag-adaptive-search-strategy/) — 2026-03-17
 - [Agentic RAG の3つのパターン：Router、Self-Correction、Multi-step Retrieval](/blogs/posts/2026/06/agentic-rag-patterns/) — 2026-06-24
 - [Text-to-SQL vs ツール呼び出し — 権限管理のある業務システムに AI データ照会を組み込む](/blogs/posts/2026/11/business-system-data-chatbot/) — 2026-11-15
+- [グラウンディングとは？ LLM の回答を根拠に結びつける 4 つの方式と RAG との違い](/blogs/posts/2026/12/llm-grounding/) — 2026-12-27
+- [LLM のハルシネーションはなぜ起きるのか — 4 つの原因と対策、RAG で防げる範囲](/blogs/posts/2026/12/llm-hallucination-mechanism/) — 2026-12-27

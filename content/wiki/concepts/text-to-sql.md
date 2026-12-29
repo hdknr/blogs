@@ -88,6 +88,7 @@ Text-to-SQL は同じ要件でも毎回 SQL を作り直す（1 回数十秒、�
 - [NVIDIA Auto Ontology](/blogs/wiki/tools/nvidia-auto-ontology/) — オントロジー自動生成型の Text-to-SQL
 - [RAG](/blogs/wiki/concepts/rag/) — 構造化データでは「検索」の実体が SQL になる
 - [AI-ready データ設計](/blogs/wiki/concepts/ai-ready-data/) — LLM に算術をさせない設計
+- [グラウンディング](/blogs/wiki/concepts/grounding/) — DB の値に結びつける方式の位置づけ
 
 ## ソース記事
 

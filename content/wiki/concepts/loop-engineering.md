@@ -2,7 +2,7 @@
 title: "ループエンジニアリング"
 description: "エージェントを叩く役を人間から機械へ移す設計手法。6つの構成部品、作る前の4条件テスト、撤退ラインと3つの罠を整理する"
 date: 2026-07-29
-lastmod: 2026-10-30
+lastmod: 2026-12-29
 aliases: ["Loop Engineering", "ループ設計", "オープンループ", "クローズドループ", "フリートループ", "理解負債", "認知的降伏"]
 related_posts:
   - "/posts/2026/06/loop-engineering-2026-ai-skills/"
@@ -12,6 +12,7 @@ related_posts:
   - "/posts/2026/08/claude-fable-5-lp-improvement-loop/"
   - "/posts/2026/09/loop-convergence-design/"
   - "/posts/2026/10/spec-loop-two-frameworks-comparison/"
+  - "/posts/2026/12/claude-code-loop-stop-conditions/"
 tags: ["ループエンジニアリング", "AIエージェント", "自動化", "claude-code", "設計パターン"]
 ---
 
@@ -126,9 +127,11 @@ tags: ["ループエンジニアリング", "AIエージェント", "自動化",
 
 合格条件は「測れる」だけでは足りず、**その条件を満たした状態にもう 1 周かけても満たされたままか**、つまり不動点があるかまで確かめる。テスト全緑には不動点があるが、LLM レビューの「指摘ゼロ」には無く、直すたびに新しい指摘が出て振動する。収束しない量を選んだループには、収束条件ではなく上限と残件リスト、人間へ返す境界を持たせる（詳細は[エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/)）。
 
+道具の側の止まり方も先に確かめておく。Claude Code の `/goal` は評価モデルが**会話に出た内容だけ**で合否を判定するので、合格条件は証拠が会話に出る形で書き、ターン数か時間の上限も条件に含める。間隔を指定した `/loop` は `Esc` では止まらず、`/schedule` の繰り返しの予定は自分では終わらない（2026-12-22 時点。一覧は[エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/)）。
+
 ## 関連ページ
 
-- [エージェントループ設計（4種類のループ）](/blogs/wiki/concepts/agent-loop-design/) — Claude Code 公式の Turn / Goal / Time / Proactive 分類
+- [エージェントループ設計（4種類のループ）](/blogs/wiki/concepts/agent-loop-design/) — Claude Code 公式の Turn / Goal / Time / Proactive 分類と、`/goal`・`/loop`・`/schedule` の停止条件
 - [ローカルLLM比較](/blogs/wiki/concepts/local-llm-comparison/) — 反復を安いモデルへ振り分ける判断軸
 - [ハーネスエンジニアリング](/blogs/wiki/concepts/harness-engineering/) — ループの前提となる実行環境レイヤー
 - [グラフエンジニアリング](/blogs/wiki/concepts/graph-engineering/) — 1つのループで足りなくなった先の拡張
@@ -151,3 +154,4 @@ tags: ["ループエンジニアリング", "AIエージェント", "自動化",
 - [「Claude Fable 5 で LP を15分生成」を分解する — 改善ループを合格条件に落とす設計](/blogs/posts/2026/08/claude-fable-5-lp-improvement-loop/) — 2026-08-03（機械ゲート／人間ゲートの分離と SKILL.md への書き戻し）
 - [停止条件は測れても収束しない — AIエージェントのループ設計と「不動点」](/blogs/posts/2026/09/loop-convergence-design/) — 2026-09-18（合格条件の不動点）
 - [AI 仕様駆動開発の 2 つの spec-loop を比べる — 実装ループと要求確定ループ](/blogs/posts/2026/10/spec-loop-two-frameworks-comparison/) — 2026-10-25（人間のゲートとスクリプトのゲート）
+- [Claude Code の /goal と /loop はいつ止まるのか — 公式ドキュメントで確かめる停止条件](/blogs/posts/2026/12/claude-code-loop-stop-conditions/) — 2026-12-22

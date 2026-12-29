@@ -42,6 +42,7 @@ Kimi K3 は単一の Attention 方式に賭けず、2種類を層ごとに使い
 - [ローカル LLM の比較](/blogs/wiki/concepts/local-llm-comparison/) — ローカル実行可能なモデル
 - [サブクアドラティック Attention](/blogs/wiki/concepts/subquadratic-attention/) — 線形 Attention 系の系譜
 - [コンテキスト圧縮](/blogs/wiki/concepts/context-compression/) — 長文脈を扱う別のアプローチ
+- [MoE（Mixture of Experts）](/blogs/wiki/concepts/mixture-of-experts/) — 総パラメータとアクティブパラメータの違い
 
 ## ソース記事
 

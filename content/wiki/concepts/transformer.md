@@ -2,13 +2,14 @@
 title: "Transformer（トランスフォーマー）"
 description: "RNN をやめて Attention だけで系列を処理するニューラルネットワークのアーキテクチャ。並列に学習できることが現在の LLM の土台になった"
 date: 2026-11-15
-lastmod: 2026-11-15
+lastmod: 2026-12-29
 aliases: ["トランスフォーマー", "Self-Attention", "セルフアテンション", "Scaled Dot-Product Attention", "Multi-Head Attention", "マルチヘッドアテンション", "Positional Encoding", "位置の埋め込み", "Attention Is All You Need"]
 related_posts:
   - "/posts/2026/11/transformer-basics/"
   - "/posts/2026/10/ai-for-beginners-05-nlp/"
   - "/posts/2026/11/looped-transformer-nvidia-dory/"
   - "/posts/2026/05/subq-llm-subquadratic-sparse-attention/"
+  - "/posts/2026/12/mixture-of-experts-moe-total-vs-active-parameters/"
 tags: ["Transformer", "ニューラルネットワーク", "ディープラーニング", "llm", "アテンション", "自然言語処理"]
 ---
 
@@ -57,9 +58,11 @@ NumPy なら `scores = Q @ K.T / np.sqrt(d_k)` の 1 行で全ペアの関連度
 
 - **計算量 O(n²)**: Self-Attention は全単語ペアを計算するので、文章の長さ n の 2 乗で計算量が増える。長い文脈ではここが壁になり、一部のペアだけを計算する疎な Attention や線形 Attention などが研究されている（[Subquadratic Sparse Attention](/blogs/wiki/concepts/subquadratic-attention/)）
 - **深さ = パラメータ数**: 通常は層ごとに別の重みを持つので、深くするほどモデルが大きくなる。同じ層を重み共有のまま繰り返し通して深さだけを稼ぐのが [Looped Transformer](/blogs/wiki/concepts/looped-transformer/)
+- **計算量とパラメータ数の切り離し**: FFN を多数のエキスパートに分け、トークンごとに一部だけを計算するのが [MoE](/blogs/wiki/concepts/mixture-of-experts/)。計算量は減るが、必要メモリは総パラメータで決まる
 
 ## 関連ページ
 
+- [MoE（Mixture of Experts）](/blogs/wiki/concepts/mixture-of-experts/) — FFN を分割して一部だけを使う変種
 - [ニューラルネットワークの基礎](/blogs/wiki/concepts/neural-network-basics/) — パーセプトロンから MLP まで。FFN の土台
 - [Subquadratic Sparse Attention](/blogs/wiki/concepts/subquadratic-attention/) — O(n²) の Attention を軽くする改良
 - [Looped Transformer](/blogs/wiki/concepts/looped-transformer/) — 層を繰り返して深さを稼ぐ変種
@@ -72,3 +75,4 @@ NumPy なら `scores = Q @ K.T / np.sqrt(d_k)` の 1 行で全ペアの関連度
 - [自然言語処理の基礎をやさしく解説 — Microsoft AI-For-Beginners レッスン 13〜20](/blogs/posts/2026/10/ai-for-beginners-05-nlp/) — 2026-10-02（マルチヘッドアテンション、BERT）
 - [Looped Transformer とは？ 同じ層を繰り返して 4B モデルを深くする NVIDIA Dory1.0-4B](/blogs/posts/2026/11/looped-transformer-nvidia-dory/) — 2026-11-15（層の構成、FFN、KV キャッシュ）
 - [Claude Opus超えの新LLM「SubQ」— Subquadratic Sparse Attentionで1200万トークンを実現、コスト1/5に](/blogs/posts/2026/05/subq-llm-subquadratic-sparse-attention/) — 2026-05-08（O(n²) の壁）
+- [MoE（Mixture of Experts）とは？総パラメータとアクティブパラメータの違い、必要メモリを解説](/blogs/posts/2026/12/mixture-of-experts-moe-total-vs-active-parameters/) — 2026-12-28（FFN の分割）

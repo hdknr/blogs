@@ -48,6 +48,7 @@ tags: ["地方創生", "関係人口", "地域活性化", "二地域居住"]
 
 - [地域/グルメ記事一覧](/blogs/posts/)
 - [コミュニティ型サブスク](/blogs/wiki/concepts/community-subscription/) — 「関係」で継続を生む、事業側から見た同型の発想
+- [官民連携（PPP）](/blogs/wiki/concepts/public-private-partnership/) — 自治体支援で民間が担える分野
 
 ## ソース記事
 

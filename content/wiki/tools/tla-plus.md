@@ -2,8 +2,8 @@
 title: "TLA+ と TLC"
 description: "Leslie Lamport が考案した形式仕様記述言語 TLA+ と、そのモデル検査器 TLC。設計の到達しうる全状態を探索し、不変条件違反・デッドロック・活性の破れを反例トレースつきで返す。並行処理や分散システムの設計バグを実装前に見つける道具"
 date: 2026-11-09
-lastmod: 2026-12-16
-aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器", "PlusCal", "design accelerator", "TLC の終了コード", "UNCHANGED"]
+lastmod: 2026-12-29
+aliases: ["TLA+", "TLC", "tla2tools", "-dump dot", "状態グラフ", "tla2tools.jar", "TLAPS", "TLA+ Toolbox", "Temporal Logic of Actions", "モデル検査器", "PlusCal", "design accelerator", "TLC の終了コード", "UNCHANGED", "トレース検証"]
 related_posts:
   - "/posts/2026/11/tla-plus-tlc-model-checker/"
   - "/posts/2026/11/quint-formal-specification-language/"
@@ -17,6 +17,7 @@ related_posts:
   - "/posts/2026/12/tla-plus-design-accelerator/"
   - "/posts/2026/12/tlc-performance-issues/"
   - "/posts/2026/12/tla-plus-tlc-read-then-write-race/"
+  - "/posts/2026/12/specular-push-button-model-checking/"
 tags: ["TLA+", "TLC", "形式手法", "モデル検査", "ソフトウェア検証", "同時実行制御", "分散システム"]
 ---
 
@@ -146,6 +147,10 @@ TLA+ と同じ論理をプログラマ向けの構文で書ける [Quint](/blogs
 
 TLC の起動コマンドは環境で違うので、spec-loop は付属の `check-tlc.py` で**通るモデル**（終了コード 0 と `No error has been found`）と**違反するモデル**（`is violated`）の 2 つを実際に検査させてから「TLC が使える」とみなす。後者は、起動コマンドを書き間違えて何も検査していないのに「エラーなし」と言う状態を弾く[陽性対照](/blogs/wiki/concepts/positive-control/)。
 
+### 既存のコードから AI にモデルを書かせる
+
+[Specular](/blogs/wiki/tools/specular/) は、AI エージェントが既存のコードから TLA+ モデルを書き、TLC の反例を実コードのテストで再現する。上の「モデルと実装の差」は、実行記録をモデルが再現できるかを調べる**トレース検証**で縮める。ただし確かめられるのは記録した動きだけで、変換の正しさは保証されない。モデルは「リーダーが古くなったときの読み取り」のような場面ごとに小さく分け、状態爆発を避ける。
+
 ### ソフトウェア以外のモデル化：契約書
 
 契約の状態（発効・履行中・停止・解除）と、通知・支払い・期限経過によるアクションを TLA+ で書くと、「解除後に新たな履行義務が発生しない」のような不変条件や、終了状態なのにアクションが要求されるデッドロックを反例つきで検出できる。期日や計算式の両立は [SMT ソルバ](/blogs/wiki/concepts/smt-solver/) の担当。
@@ -153,6 +158,8 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 ## 関連ページ
 
 - [PStack](/blogs/wiki/tools/pstack/) — TLA+ を既定の検査器にして、形式検証をプロジェクト専用の Skill として組み込む
+- [Specular](/blogs/wiki/tools/specular/) — AI がコードから TLA+ モデルを書き、TLC でバグを探す
+- [プロパティベーステスト](/blogs/wiki/concepts/property-based-testing/) — 操作の順番を実装に当てて試すステートフルテスト
 - [状態遷移モデル（statechart）](/blogs/wiki/concepts/statechart/) — `-dump dot` の状態グラフを図の正本にする
 - [形式手法（Formal Methods）](/blogs/wiki/concepts/formal-methods/) — 道具の選び方と LLM との役割分担
 - [Quint](/blogs/wiki/tools/quint/) — TLA+ の論理を型付きの構文で書き、Apalache・TLC で検査する
@@ -178,3 +185,4 @@ TLC の起動コマンドは環境で違うので、spec-loop は付属の `chec
 - [TLA+ は「設計を加速する道具」—— Murat Demirbas が 8 つの実案件から引き出した教訓](/blogs/posts/2026/12/tla-plus-design-accelerator/) — 2026-12-11
 - [TLC はどこが遅いのか —— tlaplus/tlaplus の未解決の高速化 Issue を読む](/blogs/posts/2026/12/tlc-performance-issues/) — 2026-12-11
 - [TLA+ と TLC 入門 —「読み出した後、書く前に割り込まれる」バグを登録と退会の小さな例で見つける](/blogs/posts/2026/12/tla-plus-tlc-read-then-write-race/) — 2026-12-13
+- [Specular とは？AI が TLA+ モデルを書き、並行処理・分散システムのバグを見つけて再現するツール](/blogs/posts/2026/12/specular-push-button-model-checking/) — 2026-12-23
