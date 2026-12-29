@@ -82,6 +82,7 @@ Text-to-SQL は同じ要件でも毎回 SQL を作り直す（1 回数十秒、�
 
 ## 関連ページ
 
+- [不適切な出力処理](/blogs/wiki/concepts/improper-output-handling/) — LLM が書いた SQL を権限で制限する考え方
 - [オントロジー](/blogs/wiki/concepts/ontology/) — Text-to-SQL の意味の取り違えを防ぐ定義の層
 - [セマンティックレイヤー](/blogs/wiki/concepts/semantic-layer/) — 指標を定義済みの範囲で正確に答える経路
 - [AI ネイティブなデータ分析基盤](/blogs/wiki/concepts/ai-native-data-platform/) — チャットボットと分析基盤の 3 経路
