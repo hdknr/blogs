@@ -289,5 +289,5 @@ OWASP は 11 の対策を挙げています。筆者が目的ごとに整理し�
 - [EchoLeak](https://arxiv.org/abs/2509.10540)
 - [GitHub MCP の脆弱性（Invariant Labs）](https://invariantlabs.ai/blog/mcp-github-vulnerability)
 - [The lethal trifecta（Simon Willison 氏）](https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/)
-- 関連記事：[OWASP GenAI Security Project とは？](/blogs/posts/2026/12/owasp-genai-security-project-overview/)、[LLM05 Data and Model Poisoning（データポイズニング）](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/)
+- 関連記事：[OWASP GenAI Security Project とは？](/blogs/posts/2026/12/owasp-genai-security-project-overview/)、[LLM05 Data and Model Poisoning（データポイズニング）](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/)、[LLM10 Improper Output Handling（不適切な出力処理）](/blogs/posts/2026/12/owasp-llm10-2026-improper-output-handling/)
 - 関連 Wiki：[プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/)
