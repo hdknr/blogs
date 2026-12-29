@@ -1,7 +1,7 @@
 ---
 title: "claw-code-local — Claude Code風のAIコーディングエージェントをローカルLLMで動かす"
 date: 2026-04-05
-lastmod: 2026-04-05
+lastmod: 2026-12-29
 slug: "claw-code-local"
 draft: false
 source_url: "https://github.com/hdknr/blogs/issues/1#issuecomment-4188029033"
@@ -49,7 +49,8 @@ cargo build -p rusty-claude-cli --release
 curl -fsSL https://ollama.com/install.sh | sh
 
 # コーディング向けモデルをダウンロード・起動
-# qwen3-coder:30b は MoE アーキテクチャで、実際のアクティブパラメータは 3.3B のため比較的軽量
+# qwen3-coder:30b は MoE アーキテクチャで、アクティブパラメータが 3.3B のため計算量は少ない
+# （メモリは総パラメータ 30B 分が必要）
 ollama pull qwen3-coder:30b
 ollama serve
 ```
@@ -69,7 +70,7 @@ export ANTHROPIC_API_KEY="dummy"
 
 ## おすすめのローカルモデル
 
-ローカルで動かす場合、モデルの選択がコード生成品質を大きく左右します。MoE（Mixture of Experts）モデルは総パラメータ数が大きくても、推論時に活性化されるパラメータが少ないため、比較的少ない VRAM で動作します。
+ローカルで動かす場合、モデルの選択がコード生成品質を大きく左右します。MoE（Mixture of Experts）モデルは総パラメータ数が大きくても、推論時に活性化されるパラメータが少ないため、同じ総パラメータ数の Dense モデルより計算量が少なく、高速に動作します。ただし、必要なメモリはアクティブパラメータではなく総パラメータ数で決まります。
 
 | モデル（Ollama名） | アクティブパラメータ | 特徴 |
 |--------|-----------|------|
