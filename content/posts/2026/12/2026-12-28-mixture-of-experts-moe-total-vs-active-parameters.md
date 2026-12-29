@@ -1,11 +1,11 @@
 ---
-title: "MoE（Mixture of Experts）とは？総パラメータとアクティブパラメータの違いで理解する仕組みと必要メモリ"
+title: "MoE（Mixture of Experts）とは？総パラメータとアクティブパラメータの違い、必要メモリを解説"
 date: 2026-12-28
 lastmod: 2026-12-28
 slug: "mixture-of-experts-moe-total-vs-active-parameters"
 draft: false
 source_url: "https://github.com/hdknr/blogs/issues/694#issuecomment-8162670388"
-description: "MoE（Mixture of Experts）は、計算量をアクティブパラメータ分に抑えたまま総パラメータを増やす LLM の設計です。ルーターとエキスパートの仕組みを NumPy の実装で確かめ、必要メモリの見積もり方と、llama.cpp でエキスパートを CPU に置いて動かす方法まで解説します。"
+description: "MoE（Mixture of Experts）の計算量はアクティブパラメータ、必要メモリは総パラメータで決まります。仕組みを NumPy で確かめ、メモリの見積もり方と llama.cpp で CPU に分担させる方法を解説します。"
 categories: ["AI/LLM"]
 tags: ["MoE", "llm", "ローカルLLM", "llama.cpp", "DeepSeek"]
 ---
@@ -22,7 +22,7 @@ tags: ["MoE", "llm", "ローカルLLM", "llama.cpp", "DeepSeek"]
 
 ## Dense と MoE の違い
 
-従来の Dense（密）モデルは、どのトークンを処理するときも全パラメータを使います。MoE は、Transformer の各層にある FFN（フィードフォワードネットワーク。Attention の後で各トークンを個別に変換する部分）を複数の「エキスパート」に分け、トークンごとに一部だけを使います。
+従来の Dense（密）モデルは、どのトークンを処理するときも全パラメータを使います。MoE は、Transformer の各層にある FFN（フィードフォワードネットワーク。Attention の後で各トークンを個別に変換する部分）を複数の「エキスパート」に分け、トークンごとに一部だけを使います。Transformer と Attention の基本は「[Transformer 入門](/blogs/posts/2026/11/transformer-basics/)」で解説しています。
 
 窓口にたとえると、Dense は担当者全員で 1 件を処理する方式、MoE は受付が 8 人の中から 2 人を選んで任せる方式です。
 
@@ -133,7 +133,7 @@ gpt-oss の公称アクティブ数は 20b が 3.6B、120b が 5.1B で、上の
 | 1 トークンの計算量（速度の目安） | アクティブパラメータ |
 | 必要なメモリ（VRAM + RAM） | 総パラメータ × 量子化後のビット数 |
 
-量子化は、重みを少ないビット数で表して小さくする手法です。たとえば Mixtral 8x7B の重みは、16 ビットで約 93GB、4 ビットでも単純計算で約 23GB です。「13B 並みに速い」ことと「13B 並みの GPU で動く」ことは別の話です。
+量子化は、重みを少ないビット数で表して小さくする手法です。たとえば Mixtral 8x7B の重みは、16 ビットで約 93GB、4 ビットでも単純計算で約 23GB です。「13B 並みに速い」ことと「13B 並みの GPU で動く」ことは別の話です。極端な例が [Kimi K3](/blogs/posts/2026/08/kimi-k3-memory-architecture/) で、1 トークンで使うのは 896 個中 16 個のエキスパートだけですが、メモリには全部を載せる必要があります。
 
 実際の速度は、重みを置いたメモリの帯域にも左右されます。次の節で見積もります。
 
@@ -164,7 +164,7 @@ llama-server -hf ggml-org/gpt-oss-120b-GGUF -ngl all --n-cpu-moe 28
 
 VRAM が余っているなら、CPU 側に置いたエキスパートの一部を GPU にキャッシュする `--moe-cache-mib` も選べます。2026 年 10 月に入った新しいオプションなので、使えるかどうかは `llama-server --help` で確認してください。
 
-Apple Silicon の Mac は CPU と GPU がメモリを共有するため、この振り分け自体がほぼ不要です。大容量のユニファイドメモリと MoE の相性が良いのはこのためです。
+Apple Silicon の Mac は CPU と GPU がメモリを共有するため、この振り分け自体がほぼ不要です。大容量のユニファイドメモリと MoE の相性が良いのはこのためです。実例は、DeepSeek V4 Flash を Mac で動かす「[antirez の ds4](/blogs/posts/2026/05/antirez-ds4-deepseek-v4-flash/)」の記事で紹介しています。
 
 ## 主要 MoE モデルの総パラメータとアクティブパラメータ
 
@@ -181,7 +181,7 @@ Apple Silicon の Mac は CPU と GPU がメモリを共有するため、この
 | [DeepSeek-V4-Flash](https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash) | 284B | 13B | 256 + 共有 1 | 6 |
 | [DeepSeek-V4-Pro](https://huggingface.co/deepseek-ai/DeepSeek-V4-Pro) | 1.6T | 49B | 384 + 共有 1 | 6 |
 
-`26B A4B` や `35B-A3B` の `A` は Active の意味で、「総数 26B、アクティブ約 4B」と読みます。
+`26B A4B` や `35B-A3B` の `A` は Active の意味で、「総数 26B、アクティブ約 4B」と読みます。Gemma 4 26B A4B を手元で動かす手順は「[Unsloth で Gemma 4 26B を量子化](/blogs/posts/2026/04/unsloth-gemma4-quantization/)」にまとめています。
 
 2023 年末の Mixtral が「大きなエキスパートを 8 個」だったのに対し、その後は、より多くの小さなエキスパートに分ける設計が増えています。この方向を示したのが 2024 年 1 月の DeepSeekMoE 論文です。工夫は 2 つあります。
 
