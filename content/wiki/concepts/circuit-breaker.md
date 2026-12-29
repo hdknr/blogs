@@ -87,6 +87,7 @@ except Exception:
 
 ## 関連ページ
 
+- [際限のない消費](/blogs/wiki/concepts/unbounded-consumption/) — 自分の側の使いすぎを、費用や手順の上限で止める
 - [自律改善システムの設計と盲点](/blogs/wiki/concepts/autonomous-system-design/) — 観測と制御の分離、計器を正直に保つ規律
 - [グラフエンジニアリング](/blogs/wiki/concepts/graph-engineering/) — 失敗をノードに封じ込める設計
 - [エージェントループ設計](/blogs/wiki/concepts/agent-loop-design/) — 自走ループの構造
