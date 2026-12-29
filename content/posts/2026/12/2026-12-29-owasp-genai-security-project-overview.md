@@ -74,7 +74,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 | LLM07 | Misinformation | もっともらしい誤りを信じてしまう |
 | LLM08 | Hidden Context Exposure | システムプロンプトなど裏側の文脈が見える |
 | LLM09 | Vector and Embedding Weaknesses | RAG（外部文書を検索して回答に使う仕組み）などのベクトル検索まわりの弱点 |
-| LLM10 | Improper Output Handling | AI の出力を検証せずに後続処理へ渡す |
+| LLM10 | [Improper Output Handling](/blogs/posts/2026/12/owasp-llm10-2026-improper-output-handling/) | AI の出力を検証せずに後続処理へ渡す |
 
 2025 年版と比べて目立つのは、[Excessive Agency（過剰な代理権）](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/)が 6 位から 3 位に上がったことです。公式発表によると、2026 年版は専門家の判断に加え、数千件の実際のインシデントを調べた結果も反映しています。AI が「文章を返すもの」から「操作を実行するもの」に変わってきたことが、順位にも表れたと考えられます。
 
