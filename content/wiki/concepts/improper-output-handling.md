@@ -42,6 +42,7 @@ LLM の出力を、ほかの部品に渡す前の検証や無害化が不十分�
 
 ## 関連ページ
 
+- [隠れた文脈の露出](/blogs/wiki/concepts/hidden-context-exposure/) — 出力の形式が知られ、攻撃の手がかりになる場合
 - [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — 10 項目の全体像
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 出力を操る入口
 - [過剰な代理権](/blogs/wiki/concepts/excessive-agency/) — LLM に渡す権限の絞り方

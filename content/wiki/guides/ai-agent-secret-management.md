@@ -33,6 +33,7 @@ AI エージェント（Claude Code、Cursor）はローカルの .env から平
 
 ## 関連ページ
 
+- [隠れた文脈の露出](/blogs/wiki/concepts/hidden-context-exposure/) — システムプロンプトに API キーを置かない理由
 - [Claude Code](/blogs/wiki/tools/claude-code/) — シークレット管理が必要な環境
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — シークレット漏洩につながる攻撃
 - [Meta Muse](/blogs/wiki/tools/meta-muse/) — 代理トークンと出口での差し替え
