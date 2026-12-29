@@ -191,6 +191,8 @@ block
 
 しきい値には、呼び出し回数だけでなく、「返金額の累計」のような引数の合計値も使えます。1 回あたりは少額でも、積み重なれば気づけるわけです。上のコードの `AUTO_LIMIT` が、この考え方にあたります。
 
+この記事が扱うのは「できることの範囲」です。「使える量」に上限がなく、費用や計算資源が尽きる問題は、[LLM06 Unbounded Consumption（際限のない消費）](/blogs/posts/2026/12/owasp-llm06-2026-unbounded-consumption/)で解説しています。
+
 ## 2025 年版（LLM06:2025）からの変更点
 
 この項目は、2025 年版では [LLM06:2025](https://genai.owasp.org/llmrisk/llm062025-excessive-agency/) でした。2026 年版では 6 位から 3 位に上がっています。[Help Net Security の記事](https://www.helpnetsecurity.com/2026/08/06/owasp-2026-llm-top-10-released/)によると、2026 年版の順位は 2 つの要素で決まりました。重みは専門家の投票が 75%、実際のインシデント 6,639 件のデータが 25% です。過剰な代理権は、その両方が上昇を支持したとのことです。

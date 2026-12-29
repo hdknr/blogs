@@ -70,7 +70,7 @@ OWASP は、ソフトウェアのセキュリティ向上に取り組む非営�
 | LLM03 | [Excessive Agency](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) | AI に権限や自律性を与えすぎる |
 | LLM04 | [Supply Chain](/blogs/posts/2026/12/owasp-llm04-2026-supply-chain/) | 外部のモデルや部品に問題がある |
 | LLM05 | [Data and Model Poisoning](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) | データやモデルに毒を仕込まれる |
-| LLM06 | Unbounded Consumption | 使われすぎて費用や資源が尽きる |
+| LLM06 | [Unbounded Consumption](/blogs/posts/2026/12/owasp-llm06-2026-unbounded-consumption/) | 使われすぎて費用や資源が尽きる |
 | LLM07 | [Misinformation](/blogs/posts/2026/12/owasp-llm07-2026-misinformation/) | もっともらしい誤りを信じてしまう |
 | LLM08 | Hidden Context Exposure | システムプロンプトなど裏側の文脈が見える |
 | LLM09 | Vector and Embedding Weaknesses | RAG（外部文書を検索して回答に使う仕組み）などのベクトル検索まわりの弱点 |
