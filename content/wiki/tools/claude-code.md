@@ -225,6 +225,7 @@ API 面は 3 つ。`agent()` がノード 1 個（`schema` に JSON Schema を�
 - [Claude Code でセキュリティ監査をする](/blogs/wiki/guides/security-audit-with-claude-code/) — スキャナに検出を任せ、Claude はトリアージ
 - [fast-anything](/blogs/wiki/tools/fast-anything/) — 重い関数だけを Claude Code に Rust へ移植させるプラグイン
 - [agency-agents](/blogs/wiki/tools/agency-agents/) — サブエージェントのペルソナ集
+- [AI エージェントのブラウザ操作](/blogs/wiki/guides/ai-agent-browser-automation/) — Playwright MCP・CLI・Claude in Chrome の使い分けと権限設定
 - [AEL](/blogs/wiki/tools/ael/) — 仕様とコードのずれを検査し、hook で組み込める
 
 ## ソース記事

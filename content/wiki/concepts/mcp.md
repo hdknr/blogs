@@ -2,7 +2,7 @@
 title: "MCP (Model Context Protocol)"
 description: "LLM が外部ツール・データベースと通信するためのオープンプロトコル"
 date: 2026-04-06
-lastmod: 2026-12-06
+lastmod: 2026-12-29
 aliases: ["MCP", "Model Context Protocol"]
 related_posts:
   - "/posts/2026/03/openclaw-claude-code-setup/"
@@ -12,6 +12,7 @@ related_posts:
   - "/posts/2026/11/nvidia-auto-ontology/"
   - "/posts/2026/11/data-chatbot-and-data-platform/"
   - "/posts/2026/12/aws-context-ga/"
+  - "/posts/2026/12/ai-agent-browser-automation/"
 tags: ["mcp", "protocol", "agent", "integration"]
 ---
 
@@ -51,6 +52,14 @@ Anthropic が主導する、AI モデルと外部システムの連携のため�
 - **クラウドのクライアント**: 間にゲートウェイ（AgentCore Gateway など）を置き、受け口を OAuth（JWT）で認証して送信先へ署名し直す。ただしサーバーから見える権限はゲートウェイのロールになり、「問い合わせたユーザーの権限で絞る」性質が失われる。受け口がインターネットに公開される点、トークン更新を誰が持つか、長い処理のタイムアウトも設計に入る
 - **アプリ側で呼ぶ**: アプリが利用者の権限でサーバーを呼び、結果をツールの実行結果として LLM に渡す。ユーザーごとの権限が要るならこれが素直
 
+## ローカルの MCP サーバーは安全の境界ではない
+
+ブラウザを操作する Playwright MCP は、自身をセキュリティ境界ではないと明言し、ツールを実行してよいかの確認をクライアント側に委ねている。標準のツール群に任意コード実行（`browser_run_code_unsafe`）が含まれることもあるので、**サーバーを登録するときは、標準で有効なツールの一覧を確かめ、危険なものをクライアントの deny ルールで拒否する**。
+
+ツール定義によるコンテキストの消費は、Claude Code では標準で有効なツール検索が抑える。ツールの実行結果の分は残るので、反復作業では同じ機能の CLI が有利になることがある。
+
+詳細: [AI エージェントのブラウザ操作](/blogs/wiki/guides/ai-agent-browser-automation/)
+
 ## 関連ページ
 
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — MCP を利用してツール連携するシステム
@@ -68,3 +77,4 @@ Anthropic が主導する、AI モデルと外部システムの連携のため�
 - [NVIDIA Auto Ontology とは — オントロジー自動生成で AI エージェントの Text-to-SQL 精度を上げる](/blogs/posts/2026/11/nvidia-auto-ontology/) — 2026-11-15
 - [データ照会チャットボットはデータ分析基盤を作ってから？ツール呼び出し・Text-to-SQL・セマンティックレイヤーの関係と進め方](/blogs/posts/2026/11/data-chatbot-and-data-platform/) — 2026-11-15
 - [AWS Context が一般提供開始 — 業務知識をコンテキストグラフにして MCP でエージェントに渡す](/blogs/posts/2026/12/aws-context-ga/) — 2026-12-04
+- [AI エージェントにブラウザを操作させる方法：Playwright MCP・CLI・Claude in Chrome の選び方と安全設定](/blogs/posts/2026/12/ai-agent-browser-automation/) — 2026-12-29
