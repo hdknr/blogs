@@ -54,6 +54,7 @@ LLM には、これにあたる仕組みがありません。英国の国家サ�
 | [LLM02 Sensitive Information Disclosure](/blogs/posts/2026/12/owasp-llm02-2026-sensitive-information-disclosure/) | 機密情報が**出ていく**こと |
 | [LLM03 Excessive Agency](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) | だまされた LLM が、**大きな操作をできてしまう**こと |
 | [LLM05 Data and Model Poisoning](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) | 学習データや参照する文書、モデルが**汚染される**こと |
+| [LLM08 Hidden Context Exposure](/blogs/posts/2026/12/owasp-llm08-2026-hidden-context-exposure/) | 裏側の指示や仕組みが**知られる**こと |
 
 冒頭の例は、LLM01 を入口に LLM02 の被害が出たものです。実際の事故でも、このように複数の項目がつながることがあります。
 

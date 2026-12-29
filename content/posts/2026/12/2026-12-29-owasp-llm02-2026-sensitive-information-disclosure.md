@@ -61,7 +61,7 @@ OWASP は、多くの事故の背景に 2 つの構造的な問題があると�
 | 項目 | 対象 |
 |---|---|
 | LLM02 Sensitive Information Disclosure | 個人情報や認証情報など、守るべきデータが漏れること |
-| LLM08 Hidden Context Exposure | システムプロンプトやツールの定義など、裏側の仕組みが知られ、攻撃の手がかりになること |
+| [LLM08 Hidden Context Exposure](/blogs/posts/2026/12/owasp-llm08-2026-hidden-context-exposure/) | システムプロンプトやツールの定義など、裏側の仕組みが知られ、攻撃の手がかりになること |
 | LLM09 Vector and Embedding Weaknesses | 埋め込みから元の文章を復元するといった、技術的な手口 |
 
 システムプロンプトに API キーを書いていて、それが漏れた場合は、LLM08 と LLM02 の両方に関係します。
