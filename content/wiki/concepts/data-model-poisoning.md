@@ -56,6 +56,7 @@ PyTorch の `torch.load` は 2.6 から `weights_only=True` が既定。配布�
 
 ## 関連ページ
 
+- [LLM サプライチェーンリスク](/blogs/wiki/concepts/llm-supply-chain/) — 汚染されたモデルや部品が入り込む経路
 - [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — 10 項目の全体像
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 回答時に操る攻撃との違い
 - [RAG](/blogs/wiki/concepts/rag/) — 汚染の入口になる検索対象の文書
