@@ -2,7 +2,7 @@
 title: "プロンプトインジェクション"
 description: "ユーザー入力にシステムプロンプトを改ざんするコードを混在させる攻撃手法"
 date: 2026-04-06
-lastmod: 2026-12-16
+lastmod: 2026-12-29
 aliases: ["Prompt Injection", "間接プロンプトインジェクション", "pasted_content", "lethal trifecta", "危険な三点セット", "UNTRUSTED_TOOL_OUTPUT"]
 related_posts:
   - "/posts/2026/03/vibe-hacking/"
@@ -10,6 +10,7 @@ related_posts:
   - "/posts/2026/09/claude-opus-5-5-prompting/"
   - "/posts/2026/12/muse-ai-agent-security-design/"
   - "/posts/2026/12/decepticon-autonomous-red-team-agent/"
+  - "/posts/2026/12/ai-agent-browser-automation/"
 tags: ["セキュリティ", "llm", "脆弱性", "攻撃"]
 ---
 
@@ -72,6 +73,10 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 
 外部データに「信頼できない」と印を付けても、**外部データがエージェント自身のツール出力やステータスメッセージの形をまねる**と、境界のラベルそのものが混乱する。Muse のバグバウンティでは、Web ページがブラウジングツールのステータス表示を模倣して止まるべき操作をさせた報告に 9 万ドルが支払われた。`<pasted_content>` タグと同じく、ラベルは偽装されうる 1 枚のガードレールとして扱う。
 
+## ブラウザ操作での対策
+
+ブラウザを操作するエージェントは、信頼できないページを読みながら、クリックや送信もできる。Playwright MCP の公式セキュリティモデルは、**ページに誘導されたツール呼び出しを止めるのは MCP クライアントの役割**だとしており、接続先を絞る `--allowed-origins` も攻撃対策にはならない。任意コードを実行するツールは deny ルールで拒否し、取り消せない操作は人が承認し、機密性の高いアカウントのないプロファイルを使う（詳細は [AI エージェントのブラウザ操作](/blogs/wiki/guides/ai-agent-browser-automation/)）。
+
 ## 関連ページ
 
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — 攻撃対象となるシステム
@@ -90,3 +95,4 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 - [Claude Opus 5.5 の使い方 — 「よく考えて」を消し、effort と継続指示で長いタスクを回す](/blogs/posts/2026/09/claude-opus-5-5-prompting/) — 2026-09-30（`<pasted_content>` タグ）
 - [Meta の AI エージェント Muse のセキュリティ設計を読む — 「侵害される前提」の隔離と 100 万ドル超のバグバウンティ](/blogs/posts/2026/12/muse-ai-agent-security-design/) — 2026-12-15
 - [Decepticon とは？ 専門 AI エージェント群が攻撃チェーンを自律実行する OSS レッドチームツール](/blogs/posts/2026/12/decepticon-autonomous-red-team-agent/) — 2026-12-14
+- [AI エージェントにブラウザを操作させる方法：Playwright MCP・CLI・Claude in Chrome の選び方と安全設定](/blogs/posts/2026/12/ai-agent-browser-automation/) — 2026-12-29
