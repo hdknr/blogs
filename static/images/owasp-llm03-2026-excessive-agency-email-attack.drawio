@@ -1,0 +1,46 @@
+<mxfile host="app.diagrams.net" agent="Claude Code" version="26.0.0">
+  <diagram id="email-attack" name="Email Attack">
+    <mxGraphModel dx="1200" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1120" pageHeight="500" math="0" shadow="0">
+      <root>
+        <mxCell id="0"/>
+        <mxCell id="1" parent="0"/>
+        <mxCell id="n_title" value="メールアシスタントの乗っ取りと、止められる3つのポイント" style="text;html=1;fontSize=20;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="160" y="20" width="800" height="40" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_mail" value="&lt;b&gt;攻撃メール&lt;/b&gt;&lt;br&gt;AIへの指示を&lt;br&gt;仕込んである" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="40" y="110" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_agent" value="&lt;b&gt;LLMエージェント&lt;/b&gt;&lt;br&gt;要約するつもりが&lt;br&gt;指示に従ってしまう" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="330" y="110" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_tool" value="&lt;b&gt;メールツール&lt;/b&gt;&lt;br&gt;読み取り＋送信" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="620" y="110" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_attacker" value="&lt;b&gt;攻撃者&lt;/b&gt;&lt;br&gt;機密情報を&lt;br&gt;受け取る" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="910" y="110" width="170" height="90" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_read" value="読み込む" style="endArrow=block;html=1;strokeColor=#b85450;strokeWidth=2;fontSize=14;verticalAlign=bottom;labelBackgroundColor=none;" edge="1" parent="1" source="n_mail" target="n_agent">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_call" value="転送を命令" style="endArrow=block;html=1;strokeColor=#b85450;strokeWidth=2;fontSize=14;verticalAlign=bottom;labelBackgroundColor=none;" edge="1" parent="1" source="n_agent" target="n_tool">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="e_send" value="送信" style="endArrow=block;html=1;strokeColor=#b85450;strokeWidth=2;fontSize=14;verticalAlign=bottom;labelBackgroundColor=none;" edge="1" parent="1" source="n_tool" target="n_attacker">
+          <mxGeometry relative="1" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_group" value="どれか1つでも実施すれば、自動転送は成立しない" style="rounded=1;arcSize=5;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#999999;fontStyle=1;fontSize=16;verticalAlign=top;spacingTop=10;dashed=1;fontColor=#333333;" vertex="1" parent="1">
+          <mxGeometry x="40" y="260" width="1040" height="190" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_func" value="&lt;b&gt;① 機能を削る&lt;/b&gt;&lt;br&gt;読み取り機能だけの&lt;br&gt;ツールを使う" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="70" y="320" width="300" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_perm" value="&lt;b&gt;② 権限を削る&lt;/b&gt;&lt;br&gt;読み取り専用スコープの&lt;br&gt;OAuthで接続する" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="410" y="320" width="300" height="100" as="geometry"/>
+        </mxCell>
+        <mxCell id="n_auto" value="&lt;b&gt;③ 自律性を削る&lt;/b&gt;&lt;br&gt;下書きまでにとどめ、&lt;br&gt;送信ボタンは人が押す" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=15;" vertex="1" parent="1">
+          <mxGeometry x="750" y="320" width="300" height="100" as="geometry"/>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
