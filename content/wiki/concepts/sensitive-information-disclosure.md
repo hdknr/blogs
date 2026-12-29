@@ -57,6 +57,7 @@ API を使うだけのアプリなら、2 番目と 3 番目から確認する�
 
 ## 関連ページ
 
+- [隠れた文脈の露出](/blogs/wiki/concepts/hidden-context-exposure/) — 裏側の指示や仕組みが知られる問題
 - [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — 10 項目の全体像
 - [RAG](/blogs/wiki/concepts/rag/) — 権限の確認が要る検索の仕組み
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 漏洩の入口になる攻撃

@@ -52,6 +52,7 @@ LLM の出力が予想外だったり、操作されたりしたときに、**�
 
 ## 関連ページ
 
+- [隠れた文脈の露出](/blogs/wiki/concepts/hidden-context-exposure/) — 権限の確認を、システムプロンプトに頼らない
 - [際限のない消費](/blogs/wiki/concepts/unbounded-consumption/) — 使える量に上限がない問題
 - [誤情報](/blogs/wiki/concepts/misinformation/) — AI の誤った主張を、実行の前に照合する
 - [不適切な出力処理](/blogs/wiki/concepts/improper-output-handling/) — 出力をそのまま実行や表示に渡す問題

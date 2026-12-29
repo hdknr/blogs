@@ -13,6 +13,7 @@ related_posts:
   - "/posts/2026/12/owasp-llm05-2026-data-model-poisoning/"
   - "/posts/2026/12/owasp-llm06-2026-unbounded-consumption/"
   - "/posts/2026/12/owasp-llm07-2026-misinformation/"
+  - "/posts/2026/12/owasp-llm08-2026-hidden-context-exposure/"
   - "/posts/2026/12/owasp-llm10-2026-improper-output-handling/"
 tags: ["owasp", "security", "llm", "agent"]
 ---
@@ -34,7 +35,7 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 | LLM05 | [Data and Model Poisoning](/blogs/wiki/concepts/data-model-poisoning/) | データやモデルが汚染される |
 | LLM06 | [Unbounded Consumption](/blogs/wiki/concepts/unbounded-consumption/) | 使われすぎて費用や資源が尽きる |
 | LLM07 | [Misinformation](/blogs/wiki/concepts/misinformation/) | もっともらしい誤りを信じてしまう |
-| LLM08 | Hidden Context Exposure | システムプロンプトなど裏側の文脈が見える |
+| LLM08 | [Hidden Context Exposure](/blogs/wiki/concepts/hidden-context-exposure/) | システムプロンプトなど裏側の文脈が見える |
 | LLM09 | Vector and Embedding Weaknesses | RAG などのベクトル検索まわりの弱点 |
 | LLM10 | [Improper Output Handling](/blogs/wiki/concepts/improper-output-handling/) | 出力を検証せずに後続処理へ渡す |
 
@@ -51,13 +52,14 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 | Data and Model Poisoning | LLM04 | LLM05 |
 | Unbounded Consumption | LLM10 | LLM06 |
 | Misinformation | LLM09 | LLM07 |
+| Hidden Context Exposure（旧 System Prompt Leakage） | LLM07 | LLM08 |
 | Improper Output Handling | LLM05 | LLM10 |
 
 順位の決め方は、Help Net Security によると、専門家の投票が 75%、実際のインシデント 6,639 件のデータが 25%。
 
 ### 似た項目の見分け方
 
-- **入ってくる** → LLM01、**出ていく** → LLM02、**大きな操作ができてしまう** → LLM03、**外部のものを信用して取り込む** → LLM04、**汚染が残り続ける** → LLM05、**使われすぎて尽きる** → LLM06、**誤りを信じて動く** → LLM07、**出力を確かめずに渡す** → LLM10
+- **入ってくる** → LLM01、**出ていく** → LLM02、**大きな操作ができてしまう** → LLM03、**外部のものを信用して取り込む** → LLM04、**汚染が残り続ける** → LLM05、**使われすぎて尽きる** → LLM06、**誤りを信じて動く** → LLM07、**裏側の仕組みが知られる** → LLM08、**出力を確かめずに渡す** → LLM10
 - 実際の事故では、複数の項目がつながることがある。例：間接インジェクション（LLM01）を入口に、過剰な送信権限（LLM03）を使って、情報が漏れる（LLM02）
 
 ## エージェント版 Top 10
@@ -105,6 +107,7 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 - [データポイズニング](/blogs/wiki/concepts/data-model-poisoning/) — LLM05
 - [際限のない消費](/blogs/wiki/concepts/unbounded-consumption/) — LLM06
 - [誤情報](/blogs/wiki/concepts/misinformation/) — LLM07
+- [隠れた文脈の露出](/blogs/wiki/concepts/hidden-context-exposure/) — LLM08
 - [不適切な出力処理](/blogs/wiki/concepts/improper-output-handling/) — LLM10
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — エージェント版 Top 10 の対象
 - [セキュリティ体制](/blogs/wiki/concepts/security-governance/) — 組織で回すための役割分担
@@ -119,4 +122,5 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 - [Data and Model Poisoning とは？ OWASP LLM05:2026 の手口と対策](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) — 2026-12-29
 - [Unbounded Consumption とは？ OWASP LLM06:2026 の原因と対策](/blogs/posts/2026/12/owasp-llm06-2026-unbounded-consumption/) — 2026-12-29
 - [Misinformation とは？ OWASP LLM07:2026 の実例と対策](/blogs/posts/2026/12/owasp-llm07-2026-misinformation/) — 2026-12-29
+- [Hidden Context Exposure とは？ OWASP LLM08:2026 システムプロンプト漏洩の対策](/blogs/posts/2026/12/owasp-llm08-2026-hidden-context-exposure/) — 2026-12-29
 - [Improper Output Handling とは？ OWASP LLM10:2026 の原因と対策](/blogs/posts/2026/12/owasp-llm10-2026-improper-output-handling/) — 2026-12-29
