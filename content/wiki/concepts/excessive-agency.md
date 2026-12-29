@@ -52,6 +52,7 @@ LLM の出力が予想外だったり、操作されたりしたときに、**�
 
 ## 関連ページ
 
+- [誤情報](/blogs/wiki/concepts/misinformation/) — AI の誤った主張を、実行の前に照合する
 - [不適切な出力処理](/blogs/wiki/concepts/improper-output-handling/) — 出力をそのまま実行や表示に渡す問題
 - [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — 10 項目の全体像
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — 主な引き金

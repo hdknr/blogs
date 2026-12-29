@@ -77,6 +77,7 @@ GMO ペパボのレビューループでは、6 体のレビュアーの指摘�
 
 ## 関連ページ
 
+- [誤情報](/blogs/wiki/concepts/misinformation/) — AI の主張や完了報告を、外の記録と照合してから実行する
 - [陽性対照（ポジティブコントロール）](/blogs/wiki/concepts/positive-control/) — 確かめる役が働いていることを確かめる
 - [マルチエージェント調整パターン](/blogs/wiki/concepts/multi-agent-coordination-patterns/) — Generator-Verifier と、エージェント間メッセージの注意点
 - [グラフエンジニアリング](/blogs/wiki/concepts/graph-engineering/) — 検証ノードをエッジに置く設計、敵対的検証
