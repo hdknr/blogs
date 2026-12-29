@@ -30,7 +30,7 @@ Claude Code のような AI エージェントには、画面の動作確認や�
 | [Playwright](https://playwright.dev/) | Microsoft | ブラウザを自動操作するライブラリ。E2E テストで広く使われる |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Microsoft | Playwright の操作を MCP のツールとして AI に渡すサーバー |
 | [Playwright CLI](https://github.com/microsoft/playwright-cli) | Microsoft | Playwright の操作をシェルのコマンドとして AI に渡すツール |
-| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | Anthropic | 手元の Chrome や Edge など、Chromium 系ブラウザを Claude に操作させる拡張機能 |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | Anthropic | 手元の Chrome を Claude に操作させる拡張機能（Edge などの扱いは後述） |
 
 ### 用語
 
@@ -133,16 +133,18 @@ playwright-cli close
 - Claude in Chrome 拡張機能 1.0.36 以降
 - Anthropic の有料プラン（Pro、Max、Ultra、Team、Enterprise）と、`/login` でのサインイン
 
-名前に Chrome と付きますが、Chrome 以外の Chromium 系ブラウザでも使えます。
+対応ブラウザは、2 つの公式ページで説明が食い違っています。
 
-| ブラウザ | 対応 |
-| --- | --- |
-| Google Chrome | ○ |
-| Microsoft Edge | ○ |
-| Brave、Arc、Vivaldi、Opera | ○（Chromium 系として公式ドキュメントに記載） |
-| Firefox、Safari | 記載なし（Chromium 系ではない） |
+| ブラウザ | [Claude Code のドキュメント](https://code.claude.com/docs/en/chrome) | [拡張機能のヘルプ](https://support.claude.com/en/articles/12012173-get-started-with-claude-in-chrome) |
+| --- | --- | --- |
+| Google Chrome | 対応 | 対応 |
+| Microsoft Edge | 対応 | 対象外 |
+| Brave、Arc、Vivaldi、Opera | 対応 | 対象外 |
+| Firefox、Safari | 記載なし | 記載なし |
 
-Firefox や、Safari と同じ WebKit 系のエンジンで確認したい場合は、Playwright MCP か CLI を使います。
+確実なのは Google Chrome です。Claude Code から使うなら Edge や Brave なども候補になりますが、先に動作を確かめてください。
+
+Firefox と Safari には別の手段があります。この後の「Firefox・Safari を使う場合」で説明します。
 
 API キーでの認証、Amazon Bedrock などの外部プロバイダー、WSL には対応していません。
 
@@ -155,6 +157,37 @@ claude --chrome
 接続の確認や再接続には、セッション内で `/chrome` を使います。`/chrome` から常時有効にもできます。ただし、ブラウザ用のツールと説明が読み込まれたままになり、コンテキストの使用量が増えます。必要なときだけ `--chrome` を付けるほうが無駄がありません。
 
 ログイン画面や CAPTCHA に当たると、Claude は止まって人に対応を求めます。
+
+### Firefox・Safari を使う場合
+
+Firefox と Safari には、それぞれの開発元が公式の MCP サーバーを用意しています。実物のブラウザを操作させたいなら、これが第一候補です。
+
+| やりたいこと | Firefox | Safari |
+| --- | --- | --- |
+| 実物のブラウザで確認・操作 | Firefox MCP（Mozilla） | Safari MCP サーバー（Apple） |
+| 普段のログイン状態を使う | `--connect-existing` で可能 | 公式ドキュメントに手段の記載なし |
+| 複数ブラウザの自動テスト | Playwright Test の `firefox` プロジェクト | Playwright Test の `webkit` プロジェクト |
+
+**Firefox** では、[Firefox MCP](https://github.com/mozilla/firefox-mcp) を登録します。Firefox 153 以降と Node.js 20.19 以降が必要です。
+
+```bash
+claude mcp add firefox -- npx @mozilla/firefox-mcp@latest
+```
+
+`--marionette --remote-debugging-port` を付けて起動した Firefox には、`--connect-existing` で接続することもできます。ただし、Mozilla は普段のプロファイルで使わないよう警告しています。専用のプロファイルを作り、必要なサイトだけにログインしてください。
+
+**Safari** では、Safari 27 以降に内蔵された [Safari MCP サーバー](https://developer.apple.com/documentation/safari-developer-tools/connecting-an-ai-agent-to-safari)を使います。登録の前に、Safari の設定で次の 2 つを有効にします。
+
+1. 「詳細」タブの「Show features for web developers」（Web デベロッパ向けの機能を表示）
+2. 1 で現れるデベロッパ向けタブの「Allow remote automation and external agents」
+
+```bash
+claude mcp add safari-mcp -- "/usr/bin/safaridriver" --mcp
+```
+
+[WebKit の公式ブログ](https://webkit.org/?p=18136)によると、このサーバーは自動入力や他の閲覧情報といった Safari 内の個人情報にアクセスできません。一方、普段のログイン状態を引き継げるという記載はありません。用途は、自分のサイトの動作確認やデバッグと考えるのがよいでしょう。
+
+**Playwright** が動かすのは、独自の変更を加えた Firefox と WebKit です。[市販版の Firefox や Safari は操作できません](https://playwright.dev/docs/browsers)。Safari に近い結果が必要なら、macOS 上で WebKit を動かします。
 
 ## 手順が固まったら Playwright スクリプトにする
 
@@ -209,7 +242,7 @@ Playwright Test を導入済みのプロジェクトなら、以降は `npx play
 
 `Bash(...)` の行は CLI 用です。`run-code` は任意のコードを、`eval` はページ内の JavaScript を実行します。`*` を挟んだ行は、`-s=名前` などのオプションが間に入る場合に備えたものです。
 
-CLI のスキルを入れた場合、この設定は特に重要です。スキルの定義は `playwright-cli` と `npx playwright` のコマンドを事前に許可しているため、拒否しておかないと `run-code` も確認なしで実行されます。
+CLI のスキルを入れた場合、この設定は特に重要です。スキルの定義は `playwright-cli` と `npx playwright` のコマンドを事前に許可しています。そのため、拒否しておかないと、スキルが呼び出されたターンでは `run-code` も確認なしで実行されることがあります。
 
 この設定には限界もあります。
 
@@ -243,6 +276,7 @@ claude mcp remove playwright
 ## まとめ
 
 - ログイン済みの Chrome が必要なら **Claude in Chrome**、反復操作なら **Playwright CLI**、ページ構造を見ながらの探索なら **Playwright MCP** を選びます。
+- 実物の Firefox や Safari を操作させるなら、Mozilla と Apple の公式 MCP サーバーを使います。
 - 手順が固まったら、Playwright のスクリプトにして AI の判断を外します。
 - `browser_run_code_unsafe` は標準で使える状態なので、明示的に拒否します。
 - 機密性の高いアカウントは別プロファイルに分け、取り消せない操作は人が承認します。
@@ -254,6 +288,8 @@ claude mcp remove playwright
 - [Playwright MCP（GitHub）](https://github.com/microsoft/playwright-mcp)
 - [Playwright MCP のセキュリティモデル](https://github.com/microsoft/playwright-mcp/blob/main/SECURITY_MODEL.md)
 - [Playwright CLI（GitHub）](https://github.com/microsoft/playwright-cli)
+- [Firefox MCP（GitHub）](https://github.com/mozilla/firefox-mcp)
+- [Connecting an AI agent to Safari](https://developer.apple.com/documentation/safari-developer-tools/connecting-an-ai-agent-to-safari)
 - [Use Claude Code with Chrome](https://code.claude.com/docs/en/chrome)
 - [Claude Code の MCP 設定](https://code.claude.com/docs/en/mcp)
 - [Claude Code の権限設定](https://code.claude.com/docs/en/permissions)
