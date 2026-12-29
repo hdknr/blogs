@@ -82,6 +82,7 @@ Marketing Hub Professional は年契約で初年度 $12,600（オンボーディ
 - [インバウンドマーケティング](/blogs/wiki/concepts/inbound-marketing/) — HubSpot の根幹思想
 - [EU/UK 宛メールのトラッキング同意設計](/blogs/wiki/guides/hubspot-eu-email-consent/) — 法令の3層整理と製品仕様
 - [メール認証（SPF/DKIM/DMARC）](/blogs/wiki/concepts/email-authentication/) — 到達性の前提
+- [LINE](/blogs/wiki/tools/line/) — LIFF で LINE の友だちとコンタクトを紐づける
 
 ## ソース記事
 
