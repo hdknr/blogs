@@ -9,6 +9,7 @@ related_posts:
   - "/posts/2026/12/owasp-llm01-2026-prompt-injection/"
   - "/posts/2026/12/owasp-llm02-2026-sensitive-information-disclosure/"
   - "/posts/2026/12/owasp-llm03-2026-excessive-agency/"
+  - "/posts/2026/12/owasp-llm04-2026-supply-chain/"
   - "/posts/2026/12/owasp-llm05-2026-data-model-poisoning/"
 tags: ["owasp", "security", "llm", "agent"]
 ---
@@ -26,7 +27,7 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 | LLM01 | [Prompt Injection](/blogs/wiki/concepts/prompt-injection/) | 入力に紛れた指示で AI が操られる |
 | LLM02 | [Sensitive Information Disclosure](/blogs/wiki/concepts/sensitive-information-disclosure/) | 機密情報や個人情報が漏れる |
 | LLM03 | [Excessive Agency](/blogs/wiki/concepts/excessive-agency/) | AI に権限や自律性を与えすぎる |
-| LLM04 | Supply Chain | 外部のモデルや部品に問題がある |
+| LLM04 | [Supply Chain](/blogs/wiki/concepts/llm-supply-chain/) | 外部のモデルや部品に問題がある |
 | LLM05 | [Data and Model Poisoning](/blogs/wiki/concepts/data-model-poisoning/) | データやモデルが汚染される |
 | LLM06 | Unbounded Consumption | 使われすぎて費用や資源が尽きる |
 | LLM07 | Misinformation | もっともらしい誤りを信じてしまう |
@@ -50,7 +51,7 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 
 ### 似た項目の見分け方
 
-- **入ってくる** → LLM01、**出ていく** → LLM02、**大きな操作ができてしまう** → LLM03、**汚染が残り続ける** → LLM05
+- **入ってくる** → LLM01、**出ていく** → LLM02、**大きな操作ができてしまう** → LLM03、**外部のものを信用して取り込む** → LLM04、**汚染が残り続ける** → LLM05
 - 実際の事故では、複数の項目がつながることがある。例：間接インジェクション（LLM01）を入口に、過剰な送信権限（LLM03）を使って、情報が漏れる（LLM02）
 
 ## エージェント版 Top 10
@@ -94,6 +95,7 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 - [プロンプトインジェクション](/blogs/wiki/concepts/prompt-injection/) — LLM01
 - [機密情報漏洩](/blogs/wiki/concepts/sensitive-information-disclosure/) — LLM02
 - [過剰な代理権](/blogs/wiki/concepts/excessive-agency/) — LLM03
+- [LLM サプライチェーンリスク](/blogs/wiki/concepts/llm-supply-chain/) — LLM04
 - [データポイズニング](/blogs/wiki/concepts/data-model-poisoning/) — LLM05
 - [AI エージェント](/blogs/wiki/concepts/ai-agent/) — エージェント版 Top 10 の対象
 - [セキュリティ体制](/blogs/wiki/concepts/security-governance/) — 組織で回すための役割分担
@@ -104,4 +106,5 @@ OWASP GenAI Security Project は、生成 AI のセキュリティの手引き�
 - [Prompt Injection とは？ OWASP LLM01:2026 の手口と対策](/blogs/posts/2026/12/owasp-llm01-2026-prompt-injection/) — 2026-12-29
 - [Sensitive Information Disclosure とは？ OWASP LLM02:2026 の原因と対策](/blogs/posts/2026/12/owasp-llm02-2026-sensitive-information-disclosure/) — 2026-12-29
 - [Excessive Agency とは？ OWASP LLM03:2026 の原因と7つの対策](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) — 2026-12-29
+- [LLM のサプライチェーンリスクとは？ OWASP LLM04:2026 Supply Chain の手口と対策](/blogs/posts/2026/12/owasp-llm04-2026-supply-chain/) — 2026-12-29
 - [Data and Model Poisoning とは？ OWASP LLM05:2026 の手口と対策](/blogs/posts/2026/12/owasp-llm05-2026-data-model-poisoning/) — 2026-12-29

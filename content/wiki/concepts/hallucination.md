@@ -107,6 +107,7 @@ Anthropic の公式ドキュメントが挙げる基本の対策は、「分か�
 
 ## 関連ページ
 
+- [LLM サプライチェーンリスク](/blogs/wiki/concepts/llm-supply-chain/) — 架空のパッケージ名を悪用するスロップスクワッティング
 - [グラウンディング](/blogs/wiki/concepts/grounding/) — 外部の根拠に結びつける 4 つの方式
 - [RAG](/blogs/wiki/concepts/rag/) — グラウンディングの代表的な実装
 - [オーバーエンジニアリング](/blogs/wiki/concepts/overengineering/) — 事実ではなく依頼の範囲とのずれ

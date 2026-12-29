@@ -33,6 +33,7 @@ cc-sdd を軸にした AI 駆動開発フローの事例では、Takumi Guard �
 
 ## 関連ページ
 
+- [LLM サプライチェーンリスク](/blogs/wiki/concepts/llm-supply-chain/) — AI が提案したパッケージの確かめ方と、モデル側の対策
 - [cc-sdd](/blogs/wiki/tools/cc-sdd/) — Takumi Guard を組み込んだ開発フローの事例
 - [必須コードレビューの代替](/blogs/wiki/concepts/code-review-alternatives/) — 依存関係スキャンなど、レビューを機械に移す手段
 - [要求仕様書作成ループ](/blogs/wiki/concepts/requirements-spec-loop/) — spec-loop / dev-loop に依存パッケージの関門がないという指摘
