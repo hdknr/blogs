@@ -30,7 +30,7 @@ Claude Code のような AI エージェントには、画面の動作確認や�
 | [Playwright](https://playwright.dev/) | Microsoft | ブラウザを自動操作するライブラリ。E2E テストで広く使われる |
 | [Playwright MCP](https://github.com/microsoft/playwright-mcp) | Microsoft | Playwright の操作を MCP のツールとして AI に渡すサーバー |
 | [Playwright CLI](https://github.com/microsoft/playwright-cli) | Microsoft | Playwright の操作をシェルのコマンドとして AI に渡すツール |
-| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | Anthropic | 手元の Chrome を Claude に操作させる拡張機能 |
+| [Claude in Chrome](https://code.claude.com/docs/en/chrome) | Anthropic | 手元の Chrome や Edge など、Chromium 系ブラウザを Claude に操作させる拡張機能 |
 
 ### 用語
 
@@ -129,9 +129,20 @@ playwright-cli close
 
 次の条件を満たす必要があります。
 
-- Chrome、Edge、Brave などの Chromium 系ブラウザ
+- 対応ブラウザ（下の表を参照）
 - Claude in Chrome 拡張機能 1.0.36 以降
 - Anthropic の有料プラン（Pro、Max、Ultra、Team、Enterprise）と、`/login` でのサインイン
+
+名前に Chrome と付きますが、Chrome 以外の Chromium 系ブラウザでも使えます。
+
+| ブラウザ | 対応 |
+| --- | --- |
+| Google Chrome | ○ |
+| Microsoft Edge | ○ |
+| Brave、Arc、Vivaldi、Opera | ○（Chromium 系として公式ドキュメントに記載） |
+| Firefox、Safari | 記載なし（Chromium 系ではない） |
+
+Firefox や、Safari と同じ WebKit 系のエンジンで確認したい場合は、Playwright MCP か CLI を使います。
 
 API キーでの認証、Amazon Bedrock などの外部プロバイダー、WSL には対応していません。
 
