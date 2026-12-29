@@ -107,6 +107,7 @@ Meta Muse は「インジェクションは業界全体で未解決」と認め�
 
 ## 関連ページ
 
+- [不適切な出力処理](/blogs/wiki/concepts/improper-output-handling/) — だまされた LLM の出力を、出口で止める対策
 - [OWASP LLM Top 10](/blogs/wiki/concepts/owasp-llm-top-10/) — LLM01 としての位置づけ
 - [過剰な代理権](/blogs/wiki/concepts/excessive-agency/) — だまされても大きな操作をさせない
 - [機密情報漏洩](/blogs/wiki/concepts/sensitive-information-disclosure/) — 起こりうる被害
