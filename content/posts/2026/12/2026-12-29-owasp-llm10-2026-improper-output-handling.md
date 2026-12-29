@@ -53,7 +53,7 @@ LLM も同じです。出力の中身は、利用者の質問や、LLM が読ん
 | 項目 | 対象 |
 |---|---|
 | [LLM01 Prompt Injection（プロンプトインジェクション）](/blogs/posts/2026/12/owasp-llm01-2026-prompt-injection/) | LLM に**入ってくる**ものの問題。紛れた指示が LLM を操る |
-| LLM07 Misinformation | 出力の**内容**が間違っている問題 |
+| [LLM07 Misinformation](/blogs/posts/2026/12/owasp-llm07-2026-misinformation/) | 出力の**内容**が間違っている問題 |
 | LLM10 Improper Output Handling | 出力の**渡し方**の問題。内容を確かめずに、実行や表示をしてしまう |
 | [LLM03 Excessive Agency](/blogs/posts/2026/12/owasp-llm03-2026-excessive-agency/) | LLM に与えた**権限や自律性**が大きすぎる問題 |
 
