@@ -45,6 +45,7 @@ Facebook Shops / Pinterest（同じ送客型）、メルカリ/ラクマ（C2C �
 - [EC 一元管理（OMS/WMS）](/blogs/wiki/concepts/ec-order-management/) — 完結型の注文・在庫を束ねる基盤
 - [LOGILESS](/blogs/wiki/tools/logiless/) — 受注・在庫・出荷を一体で自動化する OMS/WMS
 - [キュレーション型EC・リテールDX](/blogs/wiki/concepts/curated-ec/) — EC の差別化アプローチ
+- [LINE](/blogs/wiki/tools/line/) — Lineup の土台になる公式アカウントとミニアプリ
 
 ## ソース記事
 
